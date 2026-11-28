@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #90), and add it to the index.
+(next: #94), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -66,6 +66,10 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#87](#87) Jump strip: the colour legend becomes a row of jump pills, one per group (supersedes #63's legend)
 - [#88](#88) Suggestions as you type: the header field is a combobox over `/api/suggest` (supersedes #77's plain field)
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
+- [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+- [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+- [#92](#92) Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+- [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
 
 ---
 
@@ -4713,3 +4717,145 @@ no errors in the backend log. Latency of `/api/suggest` measured on the VM
 through Caddy (1 GB, 1 CPU): 54-81 ms for `Ent`, `Entsch`, `Fra`, `Sport`,
 `Verantw`; the very first request after the restart took 749 ms (cold).
 Smoke traffic: 3 lookups (`Entscheidung` twice, `zzzqqq`), 1 check.
+
+<a id="90"></a>
+## 90. `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+
+**Date.** 2026-11-28. Branch `frontend-bug-treffen-chip-panel-and-labels`.
+Defects 2, 6 and 7 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`
+(branch `docs-feature-ui-audit-2026-11-28-treffen`); the user approved them.
+
+**Problem.**
+- The reading panel (#84) sits after the whole chip row, so on a phone a tap on
+  *der Vertreter (sich)* opened its sentences 316 px below the tap.
+- On a verb page the jump pills read "Substantive", "mit Präposition",
+  "als Subjekt" while the cards read "Substantiv + treffen",
+  "Präposition + Substantiv + treffen", "Substantiv als Subjekt"; the first
+  pill (the object group) looked like the third.
+- The border of an unselected chip (#81, #86) measured 1.3:1 on the tint.
+
+**Decision.**
+- After a tap, if the opened panel's top is below the middle of the viewport,
+  `scrollIntoView({ block: 'nearest' })` brings it in (`PartnerChips`,
+  `lib/panelScroll.ts`); `behavior: 'auto'` under `prefers-reduced-motion:
+  reduce`. The panel has `scroll-mt-20`, clear of the sticky header. The
+  stronger fix (render the panel after the row that holds the open chip) is not
+  built.
+- Verb pages name the object pill "Objekt" (`lib/jumpGroups.ts`); noun pages
+  keep "Verben".
+- The unselected chip's border is `--pos-c` at 70% mixed into `--border`
+  (was 28%). The audit proposed 55%; measured, that gave 2.5-2.8:1 in light,
+  so 70% was used (3.06-3.58:1 light, 4.8-5.5:1 dark, against the card tint).
+
+**Supersedes.** Nothing; adjusts #81's and #86's chip border and #87's labels.
+No data, API or dependency change.
+
+**Checked.** `npm test` (184), typecheck, frontend lint and build. Headless
+Chrome at 360 and 1280 px, light and dark: tapping *Vertreter* at 360 px
+moves the panel from y 616 to y 358 (bottom on the screen edge); the open
+chip then sits under the sticky header (the "nearest" rule), which is the
+known limit of the small fix.
+
+<a id="91"></a>
+## 91. Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+
+**Date.** 2026-11-28. Branch `frontend-feature-chip-weight`. Signature move 2
+of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`; the user
+approved it.
+
+**Problem.** Ten chips in a row look equally good, although the ranking (#60)
+is lopsided: on `/wort/treffen` *die Entscheidung* (LL 11731) is 12.7x its
+runner-up.
+
+**Decision.**
+- A 3 px bar along the bottom inner edge of every chip, in the card's class
+  colour (in the page ground on the open chip), clipped to the pill. Its width
+  is `ln(value) / ln(strongest value in the group)` (`lib/chipWeight.ts`, with
+  a test): *Vereinbarung* (926) 73%, *Vorsorge* (335) 62%.
+- Verb-noun chips use `score`; other sections use `significance`. Each group is
+  scaled on its own; LL and logDice are never put on one scale (CLAUDE.md).
+- The bar is `aria-hidden` with no `title`: no number is shown.
+- A group with one chip draws no bar (a full bar would claim "strongest" with
+  nothing to compare it with; the audit did not say).
+
+**Supersedes.** Nothing; gives a visible meaning to the order #60 and #43
+already rank by. No data, API or dependency change.
+
+**Checked.** `npm test`, typecheck, frontend lint and build; headless Chrome at
+360 and 1280 px, light and dark, on `/wort/treffen`, `/wort/Frage`,
+`/wort/Entscheidung`.
+
+<a id="92"></a>
+## 92. Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+
+**Date.** 2026-11-28. Branch `frontend-feature-verb-forms-line`. Signature move
+1 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 5); the user approved it, including the two supersessions below.
+
+**Problem.** The headword was black like any h1, and a verb page said nothing
+that is true only of verbs: a learner who meets *traf* or *getroffen* in the
+sentences has nowhere to see it is the verb they looked up.
+
+**Decision.**
+- On pages with lab pairs, the h1 takes the word-class colour of the searched
+  side: `--pos-verb` for a verb, `--pos-noun` for a noun (the article stays
+  muted). Other headwords stay foreground.
+- On a verb page, one line under it: the small label "In den Sätzen:" and the
+  forms in serif, muted, separated by " · " (`type-forms`). They are the
+  `searchWord`s of the page's example sentences (verb pairs and other
+  sections), lower-cased, without the headword and its lemma, most frequent
+  first, plain letters only (`lib/verbForms.ts`, with a test). The line is
+  hidden when no form differs from the headword. Not a conjugation table; the
+  label says so. Labelled forms (*er trifft, er traf, hat getroffen*) need the
+  backend (product-builder candidate 3 of the audit).
+
+**Supersedes.** #63 (quiet colour: colour only in the words of a sentence) and
+the part of #82 that sets headings in the foreground colour; colour now also
+marks the headword. Group headings stay as #86 set them. No data, API or
+dependency change.
+
+**Checked.** Contrast measured in the browser: h1 verb 5.06:1 light / 10.25:1
+dark, noun 5.96:1 / 10.26:1; forms line and label 4.74:1 light / 7.66:1 dark.
+`/wort/treffen` shows *getroffen · trifft · traf · trafen*; `/wort/Frage` and
+`/wort/Entscheidung` get the blue headword and no line. No horizontal
+overflow at 360 px.
+
+<a id="93"></a>
+## 93. Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
+
+**Date.** 2026-11-28. Branch `frontend-feature-sich-split`. Signature move 3 of
+`docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 4); the user approved it, including the two supersessions below. The
+"muted (sich)" variant of defect 4 is not built.
+
+**Problem.** *treffen* means *meet*, *hit*, *affect* and *decide*, and the
+page mixed them. Four chips ended in an unexplained "(sich)" (*der Vertreter
+(sich)*), which an A2 learner reads as noise, yet it is the biggest sense
+split the data already marks.
+
+**Decision.**
+- On a verb page, a group whose chips are partly reflexive (chip text with
+  "(sich)" or starting with "sich ", `lib/sichSplit.ts`, with a test) is shown
+  as two rows, each under a small serif sublabel and split by a hairline:
+  the lemma (*treffen*) first, then *sich treffen*. The dominant sense keeps
+  leading; each row stays in rank order.
+- Inside the reflexive row the chip drops its "(sich)" or leading "sich ":
+  *der Vertreter*, *zu einem Gespräch*. The open phrase keeps its "sich"
+  (*Vertreter ... sich treffen*). The open panel appears under the row that
+  holds the open chip; one chip is still open per group. Chip bars (#91) are
+  still scaled to the strongest chip of the whole group, not per row.
+- A group of one kind is not split and keeps the chip text as before; noun
+  pages are unchanged.
+- The rows are `role="group"` named by the sublabel (the visible sublabel is
+  `aria-hidden` so it is not read twice).
+
+**Supersedes.** The chip text of #69 ("(sich)" inside the chip) where a group
+is split, and #60's single ranked row per group. Sense labels beyond
+*sich treffen* need the backend (product-builder candidate 4 of the audit);
+`PartnerChips`' `subgroup` label is where they would plug in. No data, API or
+dependency change.
+
+**Checked.** Headless Chrome on `/wort/treffen`, 360 and 1280 px, light and
+dark: the prepositional and subject groups split; tapping *der Vertreter*
+opens "Vertreter ... sich treffen" in the *sich treffen* row; sublabel
+contrast 5.45:1 light, 7.09:1 dark; no horizontal overflow.

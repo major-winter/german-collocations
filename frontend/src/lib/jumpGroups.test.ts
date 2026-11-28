@@ -37,9 +37,12 @@ test('a noun page lists verb-noun groups first, then the word-class sections, as
   );
 });
 
-test('a verb page names its verb-noun partners Substantive', () => {
-  const groups = jumpGroups(page('verb', [pair('obj'), pair('nsubj')], []));
-  assert.deepEqual(groups.map((g) => [g.label, g.pos]), [['Substantive', 'noun'], ['als Subjekt', 'noun']]);
+test('a verb page names its groups like its cards: Objekt, mit Präposition, als Subjekt', () => {
+  const groups = jumpGroups(page('verb', [pair('obj'), pair('obl'), pair('nsubj')], []));
+  assert.deepEqual(
+    groups.map((g) => [g.label, g.pos]),
+    [['Objekt', 'noun'], ['mit Präposition', 'noun'], ['als Subjekt', 'noun']],
+  );
 });
 
 test('a page without lab pairs lists only the sections', () => {

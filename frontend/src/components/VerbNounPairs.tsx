@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { chipParts } from '@/lib/chipParts.ts';
+import { chipWeights } from '@/lib/chipWeight.ts';
+import { chipWithoutSich, sichSplit, sichSublabels } from '@/lib/sichSplit.ts';
 import { highlightCollocates } from '@/lib/highlight.tsx';
 import { headingId, verbNounGroupId } from '@/lib/jumpGroups.ts';
 import { groupPairs, headingParts, initialOpen, openAfterClick } from '@/lib/verbNounGroups.ts';
@@ -70,7 +72,13 @@ function OpenPair({ pair, side, lemma, colors }: {
  * the open chip again keeps it open.
  */
 export function VerbNounPairs({ data }: VerbNounPairsProps) {
-    const groups = groupPairs(data.pairs);
+    // Decision #93: on a verb page a group with reflexive and other chips is split in two rows.
+    const sublabels = sichSublabels(data.lemma);
+    const groups = groupPairs(data.pairs).map((group) => {
+        if (data.side !== 'verb') return { ...group, firstReflexive: null };
+        const { pairs, firstReflexive } = sichSplit(group.pairs);
+        return { ...group, pairs, firstReflexive };
+    });
     const [openChip, setOpenChip] = useState(() => initialOpen(groups));
 
     if (groups.length === 0) return null;
@@ -84,8 +92,10 @@ export function VerbNounPairs({ data }: VerbNounPairsProps) {
 
     return (
         <section className="mb-6 flex flex-col gap-4">
-            {groups.map(({ relation, pairs }) => {
+            {groups.map(({ relation, pairs, firstReflexive }) => {
                 const openIndex = openChip[relation];
+                // Decision #91: weights compare LL scores inside this group only.
+                const weights = chipWeights(pairs.map((pair) => pair.score));
                 return (
                     <div key={relation} id={verbNounGroupId(relation)} data-pos={partnerSection(data.side)} className="pos-card">
                         <h3 id={headingId(verbNounGroupId(relation))} tabIndex={-1} className="pos-card-heading">
@@ -96,7 +106,9 @@ export function VerbNounPairs({ data }: VerbNounPairsProps) {
                         <PartnerChips
                             chips={pairs.map((pair, chipIndex) => ({
                                 key: pair.phrase,
-                                label: chipParts(pair.chip, pair.chipArticle).map((part, partIndex) => (
+                                weight: weights[chipIndex],
+                                subgroup: firstReflexive === null ? undefined : chipIndex < firstReflexive ? sublabels.plain : sublabels.reflexive,
+                                label: chipParts(firstReflexive === null ? pair.chip : chipWithoutSich(pair.chip), pair.chipArticle).map((part, partIndex) => (
                                     <span
                                         key={partIndex}
                                         className={cn(part.muted && openIndex !== chipIndex && 'text-muted-foreground')}
