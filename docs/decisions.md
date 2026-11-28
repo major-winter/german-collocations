@@ -5013,3 +5013,39 @@ the noun's written form and `examples[].searchWord` the participle.
 
 **Deploy.** Rebuild backend (and frontend if it consumes the fields) and
 restart with `up -d`; nothing to load, no migration.
+
+### Follow-up: deployed to production (2026-11-29)
+
+Merge `c82a16a` of `main` (branch `release-treffen-2026-11-29`), carrying
+#90 (small `/wort/treffen` fixes), #91 (chip weight bar), #92 (Formenzeile,
+Wiktionary attribution in the Impressum), #93 (mit sich / ohne sich rows),
+#94 (`verb_forms`) and #95 (passive phrases, `voice`, `reflexive`, own-form
+example order). Server checkout moved from `61d9ed4` to `c82a16a`.
+
+**Data and migration.** `data/verb_forms.tsv` (gitignored; 14,387 lines,
+739,859 bytes) was copied to `/root/german-collocations/data/` with `scp`.
+`migrate`, `load-verb-forms`, `backend` and `frontend` were built together
+with `--profile manual` (17:40:37-17:41:08 UTC). `dc run --rm migrate`
+applied `020_add_verb_forms.sql` (1 migration). `dc --profile manual run
+--rm load-verb-forms` loaded 14,387 verb forms, 0 malformed lines; 194 of
+3,169 lab verbs have no forms (the same 194 as in dev). Then
+`dc up -d`: backend started 17:41:40, image built 17:40:43; frontend started
+17:41:39, image built 17:41:07. The `IMPRESSUM_*` variables were present.
+Memory on the VM stayed between 105 and 301 MB free (swap in use, 181-285 MB)
+during the build, migration and load; nothing was killed.
+
+**Checked.** `npm test` (227, also on the merged `main`), typecheck, frontend
+lint and build, `test:db` (57). Live: `/`, `/wort/treffen`, `/wort/Frage`,
+`/impressum` 200; `/api/suggest?q=Entsch` 200; `/api/collocations/zzzqqq` 404;
+`/api/check?q=Sport%20machen` 200; `/api/collocations/Entscheidung` 200 and
+contains `treffen`; `/api/collocations/treffen` has
+`verbNounPairs.forms` = trifft / traf / getroffen / haben and the passive
+phrase "von einer Kugel getroffen werden"; the served bundle
+`index-D8NiaKMy.js` contains the Wiktionary attribution; the backend log shows
+only "listening on 3000". Smoke traffic: 5 lookups (`Entscheidung`, `treffen`
+three times, `zzzqqq`), 1 check.
+
+**Rollback.** Code: on the VM `git checkout 61d9ed4`, then
+`dc build backend frontend` and `dc up -d --no-deps backend frontend`. The
+`verb_forms` table stays (additive, unused by the old code); do not drop it
+unless asked.
