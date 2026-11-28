@@ -5290,3 +5290,24 @@ the case rules), 2 service tests, 3 database tests, 5 frontend tests.
 
 **Deploy.** Rebuild and restart backend and frontend; no migration, no data
 load. A response without `rektion` (older backend) shows no line.
+
+### Follow-up: deployed to production (2026-11-29, #99)
+
+Merge `04e2036` of `main` (branch `backend-feature-verb-rektion`, head
+`93a00d1`; the conflict with #96-#98 was in this file only). The server went
+from `e4d8645` (rollback target) to `04e2036`. No migration, no data load: the
+`verb_prepositions` table on production was verified identical to dev first.
+
+- Built `backend` and `frontend` (images 18:09:27 and 18:09:43 UTC), restarted
+  both with `up -d --no-deps` (StartedAt 18:10:04 and 18:10:05 UTC, after the
+  builds). Backend log: `listening on 3000`, no errors.
+- `/`, `/wort/warten`, `/wort/treffen`, `/wort/Frage`, `/api/suggest?q=Entsch`,
+  `/api/check?q=Sport%20machen`: 200; `/api/collocations/zzzqqq`: 404.
+- `/api/collocations/warten`: `rektion` = `[auf + Akkusativ]`; `treffen` and
+  `Entscheidung`: `rektion` is an empty list (no line); `treffen` still in
+  `Entscheidung`'s partners.
+- Served bundle `index-BbmL-H4E.js` contains "Mit Präposition".
+- Latency of a verb lookup: first (cold) request 2.0 s for `warten`, 2.7 s for
+  `treffen`, 0.77 s for `Entscheidung`; repeated requests 0.23-0.27 s.
+- Smoke traffic in `usage_counts`: 7 lookups (`warten` x3, `treffen` x2,
+  `Entscheidung`, `zzzqqq`) and 1 check (`Sport machen`).
