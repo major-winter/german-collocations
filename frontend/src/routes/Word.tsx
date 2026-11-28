@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { resultKeys } from "../lib/resultKeys.ts";
 import { jumpGroups } from "../lib/jumpGroups.ts";
 import { checkHintExample } from "../lib/collocationCheck.ts";
+import { ADJECTIVE_FORMS_LABEL, adjectiveFormsLine, nounFormsLine } from "../lib/nounForms.ts";
 import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
 import { verbForms } from "../lib/verbForms.ts";
 import { wordClassStyle } from "../lib/wordClass.ts";
@@ -196,6 +197,8 @@ function WordPage({
 
     const forms = verbForms(state.data);
     const rektion = rektionItems(state.data.rektion ?? []);
+    const nounLine = nounFormsLine(state.data.verbNounPairs?.article, state.data.nounForms);
+    const adjectiveLine = adjectiveFormsLine(state.data.adjectiveForms);
     // Decision #92: the headword wears its word class colour, on noun and verb pages only.
     const headwordColor = state.data.verbNounPairs ? wordClassStyle(state.data.verbNounPairs.side).text : "";
 
@@ -219,6 +222,19 @@ function WordPage({
                     </span>
                 )}
             </div>
+            {/* Decision #101: a noun's genitive and plural, no label (it reads as grammar: des Raumes · die Räume). */}
+            {nounLine && (
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="type-forms">{nounLine}</span>
+                </p>
+            )}
+            {/* Decision #101: an adjective's degrees. */}
+            {adjectiveLine && (
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs text-muted-foreground">{ADJECTIVE_FORMS_LABEL}</span>
+                    <span className="type-forms">{adjectiveLine}</span>
+                </p>
+            )}
             {/* Decision #92: Formenzeile - the verb's forms found in the sentences below. */}
             {forms.length > 0 && (
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
