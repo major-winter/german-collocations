@@ -228,6 +228,33 @@ test("a noun page gets its lab pairs, with up to 3 examples in rank order (#60)"
   );
 });
 
+test("a verb page carries the verb's forms, a noun page none (#94)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.word("Entscheidung", { pos: "NOUN" });
+  await seed.labPair("treffen", "Entscheidung");
+  await seed.verbForms("treffen", { praesens: "trifft", praeteritum: "traf", partizip: "getroffen", hilfsverb: "haben" });
+
+  const verb = await lookup.lookup("treffen");
+  assert.deepEqual(verb!.verbNounPairs!.forms, {
+    praesens: "trifft", praeteritum: "traf", partizip: "getroffen", hilfsverb: "haben",
+  });
+  const noun = await lookup.lookup("Entscheidung");
+  assert.equal(noun!.verbNounPairs!.forms, null);
+});
+
+test("a verb without a forms row has forms null (#94)", async () => {
+  await seed.word("stellen", { pos: "VERB" });
+  await seed.labPair("stellen", "Frage");
+  assert.equal((await lookup.lookup("stellen"))!.verbNounPairs!.forms, null);
+});
+
+test("forms are found for a verb that only has reflexive pairs (#94)", async () => {
+  await seed.word("befinden", { pos: "VERB" });
+  await seed.labPair("sich befinden", "Ort");
+  await seed.verbForms("befinden", { praesens: "befindet", praeteritum: "befand", partizip: "befunden", hilfsverb: "haben" });
+  assert.equal((await lookup.lookup("befinden"))!.verbNounPairs!.forms?.praeteritum, "befand");
+});
+
 test("a verb page also finds the verb's reflexive pairs (#60)", async () => {
   await seed.word("stellen", { pos: "VERB" });
   await seed.labPair("stellen", "Frage", { score: 10 });
@@ -276,7 +303,7 @@ test("a noun page never shows adjacent verbs, even with no lab pairs (#60)", asy
 
   const result = await lookup.lookup("Kritik");
   assert.deepEqual(result!.collocations, []);
-  assert.deepEqual(result!.verbNounPairs, { side: "noun", lemma: "Kritik", article: null, pairs: [] });
+  assert.deepEqual(result!.verbNounPairs, { side: "noun", lemma: "Kritik", article: null, pairs: [], forms: null });
 });
 
 test("a verb page shows each noun's article on its chip (#69)", async () => {

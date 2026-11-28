@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { CollocationEntry, CollocationSection, VerbNounRelation } from "@collocations/types";
+import type { CollocationEntry, CollocationSection, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -469,5 +469,13 @@ export class PgCollocationStore implements CollocationStore {
           ? { sentence: row.sentence, verbSurface: row.verbSurface, nounSurface: row.nounSurface }
           : null,
     );
+  }
+
+  async findVerbForms(lemma: string): Promise<VerbForms | null> {
+    const result = await this.#pool.query<VerbForms>(
+      `SELECT praesens, praeteritum, partizip, hilfsverb FROM verb_forms WHERE verb = $1`,
+      [lemma],
+    );
+    return result.rows[0] ?? null;
   }
 }

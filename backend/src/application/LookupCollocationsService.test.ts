@@ -15,6 +15,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findAdjacencyCollocations: async () => [],
     findAdjectiveAttributes: async () => [],
     findLabVerbPairs: async () => [],
+    findVerbForms: async () => null,
     ...overrides,
   };
 }
@@ -58,6 +59,36 @@ test("falls back from the searched word to its lemma for lab pairs", async () =>
   const result = await service.lookup("Kritiken");
   assert.deepEqual(asked, ["Kritiken", "Kritik"]);
   assert.equal(result?.verbNounPairs?.lemma, "Kritik");
+});
+
+test("a verb page asks for the forms of the lemma that matched, without sich (#94)", async () => {
+  const pair: LabVerbPair = {
+    relation: "obj", verb: "sich befinden", prep: "", noun: "Ort", phraseNoun: "Ort", nounArticle: "der",
+    score: 1, pairFreq: 2, examples: [],
+  };
+  const asked: string[] = [];
+  const forms = { praesens: "befindet", praeteritum: "befand", partizip: "befunden", hilfsverb: "haben" as const };
+  const service = new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 1, text: "befinden" }, pos: "VERB" }),
+      findLabVerbPairs: async (_side, lemma) => (lemma === "befinden" ? [pair] : []),
+      findVerbForms: async (lemma) => {
+        asked.push(lemma);
+        return forms;
+      },
+    }),
+  );
+  const result = await service.lookup("befinden");
+  assert.deepEqual(asked, ["befinden"]);
+  assert.deepEqual(result?.verbNounPairs?.forms, forms);
+});
+
+test("a noun page never asks for verb forms (#94)", async () => {
+  const service = new LookupCollocationsService(
+    fakeStore({ findVerbForms: async () => { throw new Error("must not be called"); } }),
+  );
+  const result = await service.lookup("Kritik");
+  assert.equal(result?.verbNounPairs?.forms, null);
 });
 
 test("a noun page drops the adjacency verb section in favour of lab pairs", async () => {
