@@ -48,7 +48,7 @@ function OpenPair({ pair, side, lemma, colors }: {
 
     return (
         <ReadingPanel>
-            <SpokenLine text={pair.phrase} className="type-reading-phrase">
+            <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
                 {highlightCollocates(pair.phrase, searchedWord, partnerWord, colors.partner, colors.searched)}
             </SpokenLine>
             {pair.examples.map((example, exampleIndex) => (

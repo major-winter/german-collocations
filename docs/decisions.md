@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #100), and add it to the index.
+(next: #101), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -76,6 +76,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#97](#97) Vorlesen: a speaker icon on the open phrase and every example sentence, using only an on-device German voice (`localService === true`); no such voice, no icon
 - [#98](#98) Kompakte Pruefung: a failed check shows the struck phrase and the best correction, the other suggestions in a `<details>` (changes the layout of #70/#74/#76)
 - [#99](#99) Rektion line on verb pages ("Mit Präposition: auf + Akk."): resumes #52, supersedes its ranking and display, adds a method to the #68 port
+- [#100](#100) Satzbild: the open phrase is one 22 px line with its speaker icon, sentences are 19 px with German hyphenation, the reading panel loses its plate (refines #84 and #86; fixes the known icon wrap of #97)
 
 ---
 
@@ -5311,3 +5312,50 @@ from `e4d8645` (rollback target) to `04e2036`. No migration, no data load: the
   `treffen`, 0.77 s for `Entscheidung`; repeated requests 0.23-0.27 s.
 - Smoke traffic in `usage_counts`: 7 lookups (`warten` x3, `treffen` x2,
   `Entscheidung`, `zzzqqq`) and 1 check (`Sport machen`).
+
+<a id="100"></a>
+## 100. Satzbild: the sentence gets the width it needs (refines #84 and #86, fixes the known cost of #97)
+
+**Date.** 2026-11-29. Branch `frontend-feature-sentence-picture`. Design 4,
+variant B "Offen" of the 2026-11-29 round of ten designs; the user approved
+building it. Variant A (a plate that reaches the card edge) was not chosen.
+
+**Dependencies.** Branched from `frontend-feature-compact-check` (#96-#98, being
+merged to `main`). #99 (the Rektion line, `product-builder`) is on another
+unmerged branch; this entry does not depend on its content, it only leaves the
+number to it.
+
+**Problem.** The text column in an open panel was 258 px at 360 px: the 24 px
+phrase *Entscheidungen treffen* wrapped to two lines, and #97's trailing speaker
+icon then sat on a line of its own. German compounds broke badly in 258 px.
+
+**Decision.**
+- **Refines #84 and #86:** the panel keeps its noun-blue bar, but #86's plate of
+  the page ground is gone. The panel sits on the card's tint, with 14 px between
+  bar and text and a 4 px overhang on the right (`ReadingPanel`). #84's bar,
+  serif and upright sentences stand.
+- Open phrase: 22 px (was 24), `text-wrap: balance`. Sentences: 19 px / 1.55
+  leading (was 18 px, relaxed), `text-wrap: pretty`, `hyphens: auto` (the line
+  already has `lang="de"`). `type-reading-phrase`, `type-example` in `index.css`.
+- **The icon fix (#97's known cost).** The open phrase is a flex row
+  (`SpokenLine row`): text and speaker button, the button aligned to the first
+  line, so it can no longer wrap onto a line of its own, whatever the font. The
+  row button gives 12 px of its 44 px hit area to the card padding, which leaves
+  the phrase 244 px. *Entscheidungen treffen* is 241 px in the Georgia-class
+  serif: one line at 360 px. A longer phrase (254 px) wraps to two balanced lines
+  with the icon beside the first. Sentences keep the inline icon after the last
+  word.
+- The playing wash (#97) was noun blue 8 % over the page ground, which was the
+  plate; it is now the page ground with 4 % noun blue, because a blue wash over
+  a tint put the adjective colour at 3.96:1.
+
+**Contrast (computed from the tokens, WCAG 2.1).** Text on the tint (it used to
+sit on the page ground): light 15.0 to 15.6, dark 12.3 to 12.6. Muted speaker
+icon on the tint: light 5.2 to 5.4, dark 6.1 to 6.2 (needs 3:1). Word-class
+colour on the playing wash: light 4.61 (adjective) to 5.74, dark 7.7 to 9.7.
+Playing button: page ground on noun blue 5.57 light, 9.43 dark. The bar on the
+noun tint: 5.33 light, 7.95 dark.
+
+**Cost.** None: no dependency, no font, no request. An open panel is shorter
+(the *treffen* page 2,273 to 2,212 px at 360 px).
+

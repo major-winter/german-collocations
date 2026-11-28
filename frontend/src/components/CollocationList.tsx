@@ -25,7 +25,7 @@ function OpenEntry({ word, entry, section }: { word: string; entry: CollocationE
         // No example sentence: the bare pair, so the chip still opens to something.
         return (
             <ReadingPanel>
-                <SpokenLine text={`${word} ${entry.word}`} className="type-reading-phrase">
+                <SpokenLine text={`${word} ${entry.word}`} className="type-reading-phrase" row>
                     <span className="font-semibold">{word}</span> <span className={partnerColor}>{entry.word}</span>
                 </SpokenLine>
                 <p className="text-sm text-muted-foreground">Noch keine Beispielsätze.</p>
