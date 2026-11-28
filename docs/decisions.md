@@ -5074,7 +5074,7 @@ lint and build; `test:db` not run (no backend change). Live: `/`,
 `/api/check?q=Sport%20machen` 200; `/api/collocations/Entscheidung` 200 and
 contains `treffen`; the served bundle `index-BGXHagvn.js` contains "Anhören"
 (the read-aloud button's label) and "weitere Vorschläge"; the backend log has
-no errors. Smoke traffic: 2 lookups (`Entscheidung`, `zzzqqq`), 1 check, 2
+no errors. Smoke traffic: 3 lookups (`Entscheidung` twice, `zzzqqq`), 1 check, 2
 suggest calls (the `/wort/...` page requests are served by the frontend and the
 SPA's own API calls do not run in curl).
 
