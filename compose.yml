@@ -168,6 +168,34 @@ services:
     command: ['node', 'scripts/load-verb-forms.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
+  load-noun-forms:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data:ro        # noun_forms.tsv (tools/noun-forms)
+    command: ['node', 'scripts/load-noun-forms.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
+  load-adjective-forms:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data:ro        # adjective_forms.tsv (tools/noun-forms)
+    command: ['node', 'scripts/load-adjective-forms.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
   load-adjective-attributes:
     build:
       context: .
