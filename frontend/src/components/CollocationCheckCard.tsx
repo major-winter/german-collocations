@@ -11,6 +11,8 @@ import {
     phraseParts,
     historyStateWithoutCheck,
     preloadedCheck,
+    betterWith,
+    moreSuggestionsLabel,
     unusualReason,
     verdictLabel,
     type PartnerKind,
@@ -54,32 +56,15 @@ function typedPhrase(check: Parsed): CheckPhrase {
     return { phrase: check.phrase, nounWord, partnerWord: partnerTyped(check) };
 }
 
-function Verdict({ check }: { check: Parsed }) {
-    const partner = partnerKind(check);
+// The explanation, the suggestions and the footnote: every verdict except an
+// unusual one with a correction to offer (that is BestCorrection, #98).
+function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) {
     // An adjective is named as typed: the tagger's lemmas read oddly in a
     // sentence ("erster", "reg" for "rege").
     const partnerLemma = check.relation === 'amod' ? check.adjectiveTyped.toLowerCase() : (check.verb ?? check.verbTyped);
     const typical = partner === 'adjective' ? 'typisches Adjektiv' : 'typisches Verb';
     return (
         <>
-            <span
-                className={cn(
-                    // A label, not a pill: the chips below are the tappable shapes (B3).
-                    'inline-block text-xs font-semibold uppercase tracking-wide',
-                    check.verdict === 'usual' ? 'text-foreground' : 'text-muted-foreground',
-                )}
-            >
-                {verdictLabel(check.verdict)}
-            </span>
-            <p className="font-serif text-xl mt-2 mb-1.5">
-                {check.verdict === 'unusual' ? (
-                    <s className="decoration-muted-foreground">
-                        <Phrase phrase={typedPhrase(check)} partner={partner} />
-                    </s>
-                ) : (
-                    <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
-                )}
-            </p>
             <p className="text-sm text-muted-foreground mb-2.5 leading-snug">
                 {check.verdict === 'usual' && (
                     <>Eine gängige Verbindung.{check.suggestions.length > 0 && ' Noch häufiger:'}</>
@@ -141,6 +126,85 @@ function Verdict({ check }: { check: Parsed }) {
                         </>
                     )}
                 </p>
+            )}
+        </>
+    );
+}
+
+// Decision #98 "Kompakte Pruefung": a failed check shows the struck phrase, one
+// short line and the best correction, big and tappable; the other suggestions
+// sit in a real <details>, so a screen reader finds them too.
+function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKind }) {
+    const [best, ...others] = check.suggestions;
+    const withWord = betterWith(check);
+    return (
+        <>
+            <p className="text-sm text-muted-foreground mb-1 leading-snug">
+                {withWord === null ? (
+                    <>Besser so:</>
+                ) : (
+                    <>
+                        Besser mit <i>{withWord}</i>:
+                    </>
+                )}
+            </p>
+            {/* inline-block, not inline-flex: a flex link made of spans swallows the spaces between the words. */}
+            <p className="mb-1">
+                <Link
+                    to={{ search: checkSearch(best.phrase) }}
+                    className="inline-block py-2 font-serif text-2xl leading-tight underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground">
+                    <Phrase phrase={best} partner={partner} />
+                </Link>
+            </p>
+            {others.length > 0 && (
+                <details>
+                    <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground underline underline-offset-4 marker:content-none [&::-webkit-details-marker]:hidden">
+                        {moreSuggestionsLabel(others.length)}
+                    </summary>
+                    <ul className="font-serif text-lg list-none p-0 mb-1">
+                        {others.map((s) => (
+                            <li key={s.phrase}>
+                                <span className="text-muted-foreground">→ </span>
+                                <Link
+                                    to={{ search: checkSearch(s.phrase) }}
+                                    className="inline-block py-2 underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground">
+                                    <Phrase phrase={s} partner={partner} />
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                </details>
+            )}
+        </>
+    );
+}
+
+function Verdict({ check }: { check: Parsed }) {
+    const partner = partnerKind(check);
+    return (
+        <>
+            <span
+                className={cn(
+                    // A label, not a pill: the chips below are the tappable shapes (B3).
+                    'inline-block text-xs font-semibold uppercase tracking-wide',
+                    check.verdict === 'usual' ? 'text-foreground' : 'text-muted-foreground',
+                )}
+            >
+                {verdictLabel(check.verdict)}
+            </span>
+            <p className="font-serif text-xl mt-2 mb-1.5">
+                {check.verdict === 'unusual' ? (
+                    <s className="decoration-muted-foreground">
+                        <Phrase phrase={typedPhrase(check)} partner={partner} />
+                    </s>
+                ) : (
+                    <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
+                )}
+            </p>
+            {check.verdict === 'unusual' && check.suggestions.length > 0 ? (
+                <BestCorrection check={check} partner={partner} />
+            ) : (
+                <PlainBody check={check} partner={partner} />
             )}
         </>
     );

@@ -54,27 +54,27 @@
 
 :root {
   --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
+  --background: oklch(0.978 0.012 85);
+  --foreground: oklch(0.22 0.02 60);
+  --card: oklch(0.995 0.005 85);
+  --card-foreground: oklch(0.22 0.02 60);
+  --popover: oklch(0.995 0.005 85);
+  --popover-foreground: oklch(0.22 0.02 60);
+  --primary: oklch(0.22 0.02 60);
+  --primary-foreground: oklch(0.978 0.012 85);
+  --secondary: oklch(0.95 0.008 85);
+  --secondary-foreground: oklch(0.22 0.02 60);
+  --muted: oklch(0.95 0.008 85);
+  --muted-foreground: oklch(0.5 0.02 70);
+  --accent: oklch(0.94 0.012 85);
+  --accent-foreground: oklch(0.22 0.02 60);
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.87 0 0); /* B3: was 0.922 (1.26:1), faint on a sunlit phone */
-  --input: oklch(0.922 0 0);
+  --border: oklch(0.86 0.015 80); /* B3: was 0.922 (1.26:1), faint on a sunlit phone */
+  --input: oklch(0.9 0.012 80);
   /* Ankunft: the text field's edge is a UI component, so it needs 3:1 (was --input, 1.26:1). */
-  --field-border: oklch(0.60 0 0);
+  --field-border: oklch(0.58 0.02 70);
   /* Darker than shadcn's 0.708 so focus outlines reach 3:1 on white. */
-  --ring: oklch(0.45 0 0);
+  --ring: oklch(0.42 0.03 60);
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
@@ -92,39 +92,39 @@
      swatches - see docs/decisions.md. Light-mode lightness is lowered to
      pass WCAG AA (4.5:1) for small text on white and on the open chip. */
   --pos-noun: oklch(0.50 0.16 250);
-  --pos-verb: oklch(0.55 0.14 58);
+  --pos-verb: oklch(0.53 0.14 58);
   --pos-adjective: oklch(0.52 0.14 145);
   --pos-preposition: oklch(0.50 0.16 300);
   --pos-other: oklch(0.50 0 0);
   /* Decision #86: the tint behind a word-class group. Lightness 0.965 and
      chroma 0.017 keep every pos colour above 4.5:1 on its own tint. */
-  --tint-noun: oklch(0.965 0.017 250);
-  --tint-verb: oklch(0.965 0.017 65);
-  --tint-adjective: oklch(0.965 0.017 145);
-  --tint-preposition: oklch(0.965 0.017 300);
-  --tint-other: oklch(0.965 0 0);
+  --tint-noun: oklch(0.962 0.018 250);
+  --tint-verb: oklch(0.962 0.018 65);
+  --tint-adjective: oklch(0.962 0.018 145);
+  --tint-preposition: oklch(0.962 0.018 300);
+  --tint-other: oklch(0.95 0.004 85);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
+  --background: oklch(0.2 0.01 70);
+  --foreground: oklch(0.93 0.01 85);
+  --card: oklch(0.24 0.01 70);
+  --card-foreground: oklch(0.93 0.01 85);
+  --popover: oklch(0.24 0.01 70);
+  --popover-foreground: oklch(0.93 0.01 85);
+  --primary: oklch(0.9 0.01 85);
+  --primary-foreground: oklch(0.22 0.01 70);
+  --secondary: oklch(0.28 0.01 70);
+  --secondary-foreground: oklch(0.93 0.01 85);
+  --muted: oklch(0.28 0.01 70);
+  --muted-foreground: oklch(0.72 0.012 80);
+  --accent: oklch(0.3 0.01 70);
+  --accent-foreground: oklch(0.93 0.01 85);
   --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 16%); /* B3: was 10% */
-  --input: oklch(1 0 0 / 15%);
-  --field-border: oklch(0.55 0 0);
-  --ring: oklch(0.708 0 0);
+  --border: oklch(1 0.01 80 / 17%); /* B3: was 10% */
+  --input: oklch(1 0.01 80 / 15%);
+  --field-border: oklch(0.58 0.012 75);
+  --ring: oklch(0.75 0.02 80);
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -143,11 +143,11 @@
   --pos-adjective: oklch(0.80 0.15 145);
   --pos-preposition: oklch(0.78 0.16 300);
   --pos-other: oklch(0.75 0 0);
-  --tint-noun: oklch(0.255 0.03 250);
-  --tint-verb: oklch(0.255 0.03 65);
-  --tint-adjective: oklch(0.255 0.03 145);
-  --tint-preposition: oklch(0.255 0.03 300);
-  --tint-other: oklch(0.255 0 0);
+  --tint-noun: oklch(0.265 0.03 250);
+  --tint-verb: oklch(0.265 0.03 65);
+  --tint-adjective: oklch(0.265 0.03 145);
+  --tint-preposition: oklch(0.265 0.03 300);
+  --tint-other: oklch(0.265 0.005 80);
 }
 
 @layer base {
@@ -297,6 +297,35 @@
 @utility type-lemma {
   @apply font-serif text-lg;
 }
+/* Decision #97: the trailing speaker button of a line of German. The tap
+   area is 44 px square (padding plus negative margins, so no line grows);
+   the drawn circle is 28 px. Playing: a soft noun-blue wash on the line and a
+   solid circle. A colour change only, so reduced motion needs nothing. */
+.speak-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem -0.5rem -0.75rem 0.125rem;
+  padding: 0.5rem;
+  background-clip: content-box;
+  border-radius: 999px;
+  vertical-align: middle;
+  color: var(--muted-foreground);
+}
+.speak-button:hover { color: var(--foreground); }
+.speak-button-on,
+.speak-button-on:hover {
+  background-color: var(--pos-noun);
+  color: var(--background);
+}
+.speaking {
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--pos-noun) 8%, var(--background));
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--pos-noun) 8%, var(--background));
+}
+
 /* Decision #92: the verb forms line under the headword. */
 @utility type-forms {
   @apply font-serif text-lg text-muted-foreground;

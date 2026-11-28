@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #96), and add it to the index.
+(next: #99), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -72,6 +72,9 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
 - [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
 - [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
+- [#96](#96) Papier und Tinte: a warm paper ground and ink-dark night replace the neutral grey palette (supersedes #63's neutral palette and the tint values of #86)
+- [#97](#97) Vorlesen: a speaker icon on the open phrase and every example sentence, using only an on-device German voice (`localService === true`); no such voice, no icon
+- [#98](#98) Kompakte Pruefung: a failed check shows the struck phrase and the best correction, the other suggestions in a `<details>` (changes the layout of #70/#74/#76)
 
 ---
 
@@ -5049,3 +5052,119 @@ three times, `zzzqqq`), 1 check.
 `dc build backend frontend` and `dc up -d --no-deps backend frontend`. The
 `verb_forms` table stays (additive, unused by the old code); do not drop it
 unless asked.
+
+<a id="96"></a>
+## 96. Papier und Tinte: a warm reading ground (supersedes #63's neutral palette and the tint values of #86)
+
+**Date.** 2026-11-29. Branch `frontend-feature-paper-and-ink`. Design 1,
+variant A "Papier" of the 2026-11-29 round of ten designs; the user approved
+it (variant B, an ink header band, was not chosen).
+
+**Problem.** The shell was pure white or near-black with grey neutrals (#63):
+the only identity was the word-class colours and the serif. White behind long
+serif sentences is tiring on a phone at night, and `0.985` text on `0.145` was
+18:1, more than reading needs.
+
+**Decision.** Only the neutral tokens in `index.css` change; layout, the
+word-class colours and every component stay.
+- Light: ground `oklch(0.978 0.012 85)`, ink `oklch(0.22 0.02 60)`, card
+  `0.995 0.005 85`, muted text `0.5 0.02 70`, border `0.86 0.015 80`, field
+  border `0.58 0.02 70`, ring `0.42 0.03 60`. The logo mark (`bg-foreground`)
+  turns warm ink with it.
+- Dark: warm charcoal ground `oklch(0.2 0.01 70)`, text `0.93 0.01 85`, muted
+  `0.72 0.012 80`, border `oklch(1 0.01 80 / 17%)`.
+- Tints (supersede #86's numbers): light L 0.962 / C 0.018 (was 0.965 / 0.017;
+  "other" is `0.95 0.004 85`, was neutral), dark L 0.265 / C 0.03 (was 0.255),
+  "other" `0.265 0.005 80`.
+- `--pos-verb` in light mode is lowered from `oklch(0.55 0.14 58)` to
+  `oklch(0.53 0.14 58)`: on the new tint 0.55 was 4.43:1. The other
+  word-class colours are unchanged.
+- `--primary`, `--popover`, `--input` follow the warm neutrals so buttons and
+  menus do not stay grey on cream.
+
+**Contrast (measured in Chrome from the computed colours, WCAG 2.1).** Light:
+text on ground 16.29, muted on ground 5.66; class colour on its tint (heading
+text, spine) noun 5.36, verb 4.91, adjective 4.66, preposition 5.76, other
+5.19; muted on tints 5.22 to 5.45; the 70 % chip border (#90) on the tint
+3.15 to 3.62; the weight bar (#91) on the chip ground 4.84 to 6.05; the open
+chip text 4.84 to 6.05; ring 8.0; field border 4.0. Dark: text 14.74, muted
+7.33; class colour on tint 6.90 to 8.58; chip border on tint 4.56 to 5.44;
+bars 8.18 to 10.26; ring 8.17; field border 4.22. Nothing is below AA.
+
+**Cost.** No dependency, no font, no request; the same CSS size.
+
+**Reversible** in one commit (colour only).
+
+<a id="97"></a>
+## 97. Vorlesen: read-aloud with an on-device German voice only
+
+**Date.** 2026-11-29. Branch `frontend-feature-read-aloud`. Design 2, variant
+A "Nachklang" of the 2026-11-29 round of ten designs; the user approved it.
+From variant B, as the proposal suggested for A: the playing wash and the
+"Langsam" toggle.
+
+**Problem.** A collocation is also a sound (*Entscheidungen treffen*,
+*beantworten*). The learner had to leave for another site to hear it.
+
+**Decision.**
+- The open phrase and every example sentence in a reading panel end with a
+  speaker button (`SpokenLine`). A tap reads that line with the browser's
+  `speechSynthesis`; tapping again stops it. While it plays the line has a
+  soft noun-blue wash and the button is solid. Never auto-plays.
+- **Voice rule (#72).** Only a voice with `localService === true` and a
+  language of `de`, `de-*` or `de_*` is used (`pickGermanLocalVoice` in
+  `lib/speech.ts`, de-DE preferred), read again on `voiceschanged`. Network
+  voices are never used: Chrome desktop's "Google Deutsch" streams the text to
+  Google, which would be an external request from the page. If there is no
+  such voice (or no `speechSynthesis`), **no icon and no Langsam toggle are
+  rendered at all**; the page looks as before.
+- "Langsam" (rate 0.7) is a toggle in the panel footer with the note "Stimme
+  Ihres Geräts". It is component state: nothing is stored (#71).
+- Markup: `aria-label="Anhören"`, `aria-pressed` while playing, `lang="de"` on
+  the line. Tap area 44 x 44 px, drawn circle 28 px; the negative margins keep
+  line heights unchanged. The wash is a colour change, so reduced motion needs
+  nothing.
+
+**Known cost.** At 360 px the icon after the 24 px open phrase wraps to its own
+line (the phrase fills the line); a smaller one-line phrase (design "Satzbild")
+would fix it. Voice quality depends on the device; the interface does not
+claim a native speaker.
+
+**Cost.** About 2 KB of JS, no request, no font, no dependency (the `Volume2`
+icon is from lucide, already in use).
+
+<a id="98"></a>
+## 98. Kompakte Pruefung: the fix first, the explanation shorter
+
+**Date.** 2026-11-29. Branch `frontend-feature-compact-check`. Design 3,
+variant B "Beste Korrektur" of the 2026-11-29 round of ten designs; the user
+approved it (variant A, all corrections as chips, was not chosen).
+
+**Problem.** After a failed check the card was 352 px high at 360 px, more than
+half a screen before the partner chips: a paragraph, three arrow lines and a
+footnote stood between the verdict and the answer.
+
+**Decision.** For an *unusual* verdict that has at least one suggestion
+(`BestCorrection` in `CollocationCheckCard.tsx`):
+- the struck phrase stays under "Nicht typisch" (`<s>`, in the `aria-live`
+  region, as before);
+- one line, "Besser mit *treffen*:" (`betterWith`, `lib/collocationCheck.ts`),
+  or "Besser so:" when only the preposition changes (#76: the typed verb is
+  right);
+- the best suggestion, 24 px serif, one tap runs its check;
+- the others in a real `<details>` ("2 weitere Vorschläge anzeigen",
+  `moreSuggestionsLabel`), so screen readers and keyboard users reach them.
+The long explanation and the footnote ("Alltägliche Verbindungen ... fehlen
+manchmal") are gone from this case. The card is 213 px high at 360 px (was 352).
+Every other verdict (usual, no data, unusual without a suggestion) keeps its
+text unchanged (`PlainBody`), including the footnote.
+
+The link wraps its spans in `inline-block`, not `inline-flex`: a flex link made
+of spans swallowed the spaces ("Entscheidungentreffen").
+
+**Open.** The footnote has no home on the compact card; design 9
+("Gebrauchsanweisung") would give it one in the footer. Variant A's chips at
+1280 px were not built; B is used at every width.
+
+**Cost.** None: no dependency, no request.
+

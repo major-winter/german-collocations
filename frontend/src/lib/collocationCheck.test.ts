@@ -15,6 +15,8 @@ import {
     searchRoute,
     showsSearchHint,
     unusualReason,
+    betterWith,
+    moreSuggestionsLabel,
     verdictLabel,
     checkSearch,
 } from './collocationCheck.ts';
@@ -192,4 +194,27 @@ test('historyStateWithoutCheck drops the passed check so a reload fetches again 
 
 test('checkSearch is the URL search that runs a check on the current page (B3)', () => {
     assert.equal(checkSearch('an den Sitzungen teilnehmen'), '?pruefen=an%20den%20Sitzungen%20teilnehmen');
+});
+
+const treffen = { phrase: 'Entscheidungen treffen', nounWord: 'Entscheidungen', partnerWord: 'treffen' };
+
+test('betterWith names the partner of the best suggestion (#98)', () => {
+    assert.equal(betterWith({ ...entscheidung, suggestions: [treffen] }), 'treffen');
+    assert.equal(
+        betterWith({ ...regen, suggestions: [{ phrase: 'heftiger Regen', nounWord: 'Regen', partnerWord: 'heftiger' }] }),
+        'heftiger',
+    );
+});
+
+test('betterWith is null without a suggestion, and for another preposition, where the partner stays (#98)', () => {
+    assert.equal(betterWith(entscheidung), null);
+    assert.equal(
+        betterWith({ ...sitzung, suggestions: [{ phrase: 'an einer Sitzung teilnehmen', nounWord: 'Sitzung', partnerWord: 'teilnehmen' }] }),
+        null,
+    );
+});
+
+test('moreSuggestionsLabel counts the suggestions behind the best one (#98)', () => {
+    assert.equal(moreSuggestionsLabel(1), '1 weiteren Vorschlag anzeigen');
+    assert.equal(moreSuggestionsLabel(2), '2 weitere Vorschläge anzeigen');
 });
