@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { resultKeys } from "../lib/resultKeys.ts";
 import { jumpGroups } from "../lib/jumpGroups.ts";
 import { checkHintExample } from "../lib/collocationCheck.ts";
+import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
 import { verbForms } from "../lib/verbForms.ts";
 import { wordClassStyle } from "../lib/wordClass.ts";
 
@@ -194,6 +195,7 @@ function WordPage({
     }
 
     const forms = verbForms(state.data);
+    const rektion = rektionItems(state.data.rektion ?? []);
     // Decision #92: the headword wears its word class colour, on noun and verb pages only.
     const headwordColor = state.data.verbNounPairs ? wordClassStyle(state.data.verbNounPairs.side).text : "";
 
@@ -222,6 +224,28 @@ function WordPage({
                 <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
                     <span className="text-xs text-muted-foreground">In den Sätzen:</span>
                     <span className="type-forms">{forms.join(" · ")}</span>
+                </p>
+            )}
+            {/* Decision #99: Rektion line - the preposition and case a verb governs, after the forms line. */}
+            {rektion.length > 0 && (
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs text-muted-foreground">{REKTION_LABEL}</span>
+                    <span className="type-forms">
+                        {rektion.map((item, i) => (
+                            <span key={item.preposition}>
+                                {i > 0 && " · "}
+                                {item.preposition}
+                                {item.caseAbbr && (
+                                    <>
+                                        {" + "}
+                                        <abbr title={item.caseTitle ?? undefined} className="no-underline">
+                                            {item.caseAbbr}
+                                        </abbr>
+                                    </>
+                                )}
+                            </span>
+                        ))}
+                    </span>
                 </p>
             )}
             <JumpStrip groups={jumpGroups(state.data)} />
