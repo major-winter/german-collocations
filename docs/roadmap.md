@@ -35,11 +35,11 @@ Last ranked: 2026-11-27 (product-builder, propose mode).
 
 6. **Verb forms on a verb page** (*er trifft, er traf, hat getroffen*)
    from an offline Wiktionary-derived table. Size **M**. No dependency.
-   Status: `proposed`, part A of
+   Status: `built` (#94), part A of
    `docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`.
 7. **Passive phrases and the example guard** (*von einer Kugel getroffen
    werden*; *Stürmer* under *Sturm*), plus a `reflexive` flag. Size **S-M**,
-   no migration. Status: `proposed`, part B of the same spec.
+   no migration. Status: `built` (#95), part B of the same spec.
 8. **Sense labels per pair** for polysemous verbs. Size **L**; source of
    labels undecided. Status: `idea`, part C of the same spec.
 
