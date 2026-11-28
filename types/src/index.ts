@@ -69,11 +69,32 @@ export interface GovernedPreposition {
   case: 'Akkusativ' | 'Dativ' | null;
 }
 
+// Decision #101: a noun's genitive and plural, from the German Wiktionary,
+// chosen by corpus count. genitiv is null for feminine nouns; plural is null
+// when Wiktionary lists none (keinPlural) or the corpus does not vouch for one.
+// plural may hold two forms joined by " / " ("Worte / Wörter").
+export interface NounForms {
+  genitiv: string | null;
+  plural: string | null;
+  keinPlural: boolean;
+}
+
+// Decision #101: "besser" / "am besten".
+export interface AdjectiveForms {
+  komparativ: string;
+  superlativ: string;
+}
+
 export interface CollocationResponse {
   word: string;
   collocations: CollocationEntry[];
   // null when the searched word is neither a noun nor a verb.
   verbNounPairs: VerbNounPairs | null;
+  // Decision #101: the noun page's forms, and an adjective page's degrees;
+  // null elsewhere and where the tables have no row. Optional in the type so
+  // frontend fixtures written before #101 still compile; the API always sends them.
+  nounForms?: NounForms | null;
+  adjectiveForms?: AdjectiveForms | null;
   // Decision #99: the verb's governed prepositions, at most two; [] on a noun
   // page and for a verb without a clear one.
   rektion: GovernedPreposition[];
