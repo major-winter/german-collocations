@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #98), and add it to the index.
+(next: #99), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -74,6 +74,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
 - [#96](#96) Papier und Tinte: a warm paper ground and ink-dark night replace the neutral grey palette (supersedes #63's neutral palette and the tint values of #86)
 - [#97](#97) Vorlesen: a speaker icon on the open phrase and every example sentence, using only an on-device German voice (`localService === true`); no such voice, no icon
+- [#98](#98) Kompakte Pruefung: a failed check shows the struck phrase and the best correction, the other suggestions in a `<details>` (changes the layout of #70/#74/#76)
 
 ---
 
@@ -5131,4 +5132,39 @@ claim a native speaker.
 
 **Cost.** About 2 KB of JS, no request, no font, no dependency (the `Volume2`
 icon is from lucide, already in use).
+
+<a id="98"></a>
+## 98. Kompakte Pruefung: the fix first, the explanation shorter
+
+**Date.** 2026-11-29. Branch `frontend-feature-compact-check`. Design 3,
+variant B "Beste Korrektur" of the 2026-11-29 round of ten designs; the user
+approved it (variant A, all corrections as chips, was not chosen).
+
+**Problem.** After a failed check the card was 352 px high at 360 px, more than
+half a screen before the partner chips: a paragraph, three arrow lines and a
+footnote stood between the verdict and the answer.
+
+**Decision.** For an *unusual* verdict that has at least one suggestion
+(`BestCorrection` in `CollocationCheckCard.tsx`):
+- the struck phrase stays under "Nicht typisch" (`<s>`, in the `aria-live`
+  region, as before);
+- one line, "Besser mit *treffen*:" (`betterWith`, `lib/collocationCheck.ts`),
+  or "Besser so:" when only the preposition changes (#76: the typed verb is
+  right);
+- the best suggestion, 24 px serif, one tap runs its check;
+- the others in a real `<details>` ("2 weitere Vorschläge anzeigen",
+  `moreSuggestionsLabel`), so screen readers and keyboard users reach them.
+The long explanation and the footnote ("Alltägliche Verbindungen ... fehlen
+manchmal") are gone from this case. The card is 213 px high at 360 px (was 352).
+Every other verdict (usual, no data, unusual without a suggestion) keeps its
+text unchanged (`PlainBody`), including the footnote.
+
+The link wraps its spans in `inline-block`, not `inline-flex`: a flex link made
+of spans swallowed the spaces ("Entscheidungentreffen").
+
+**Open.** The footnote has no home on the compact card; design 9
+("Gebrauchsanweisung") would give it one in the footer. Variant A's chips at
+1280 px were not built; B is used at every width.
+
+**Cost.** None: no dependency, no request.
 

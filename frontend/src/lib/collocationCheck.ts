@@ -27,6 +27,22 @@ export function unusualReason(check: Parsed): 'preposition' | 'verb' | 'adjectiv
     return check.relation === 'obl' && check.otherPreposition ? 'preposition' : 'verb';
 }
 
+/**
+ * Decision #98: the partner word of the best suggestion, for "Besser mit
+ * treffen:". Null when there is no suggestion, or when the typed partner is
+ * fine and only the preposition changes (then the line just says "Besser so:").
+ */
+export function betterWith(check: Parsed): string | null {
+    const best = check.suggestions[0];
+    if (!best || unusualReason(check) === 'preposition') return null;
+    return best.partnerWord;
+}
+
+/** Decision #98: the summary of the suggestions behind the best one. */
+export function moreSuggestionsLabel(count: number): string {
+    return count === 1 ? '1 weiteren Vorschlag anzeigen' : `${count} weitere Vorschläge anzeigen`;
+}
+
 /** Two or more words: worth asking the check before a plain search. */
 export function isPhraseQuery(q: string): boolean {
     return q.trim().split(/\s+/).length >= 2;
