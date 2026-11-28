@@ -505,7 +505,7 @@ export class PgCollocationStore implements CollocationStore {
        FROM own
        JOIN totals USING (preposition_lemma_id)
        JOIN lemmas l ON l.id = own.preposition_lemma_id
-       ORDER BY own.count DESC`,
+       ORDER BY own.count DESC, l.lemma`,
       [verbLemmaId],
     );
     return {

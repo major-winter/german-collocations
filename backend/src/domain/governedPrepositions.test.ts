@@ -149,6 +149,14 @@ test("thresholds at their edges: count 19/20, share 0.29/0.30, lift 2.9/3.0", ()
   assert.equal(keep([row("auf", "Akkusativ", 50, (GLOBAL * 0.5) / 3), filler(50)]), 1);
 });
 
+test("equal counts order by preposition, so the line never flips", () => {
+  const result = governedPrepositions("freuen", {
+    rows: [row("über", "Akkusativ", 40), row("auf", "Akkusativ", 40), filler(20)],
+    globalTotal: GLOBAL,
+  });
+  assert.deepEqual(result.map((r) => r.preposition), ["auf", "über"]);
+});
+
 test("no rows, no line", () => {
   assert.deepEqual(governedPrepositions("x", { rows: [], globalTotal: GLOBAL }), []);
 });

@@ -238,7 +238,7 @@ function WordPage({
                                 {item.caseAbbr && (
                                     <>
                                         {" + "}
-                                        <abbr title={item.caseTitle ?? undefined} className="no-underline">
+                                        <abbr title={item.caseTitle ?? undefined}>
                                             {item.caseAbbr}
                                         </abbr>
                                     </>

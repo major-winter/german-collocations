@@ -45,6 +45,7 @@ const MIN_CASE_SHARE = 0.6;
 const GENITIVE_PREPOSITIONS = new Set([
   "wegen", "während", "trotz", "laut", "statt", "anstatt",
   "innerhalb", "außerhalb", "anhand", "aufgrund", "infolge", "mittels",
+  "hinsichtlich", "bezüglich", "angesichts", "anlässlich", "zwecks", "seitens", "unterhalb", "oberhalb",
 ]);
 
 // The case of a one-case preposition is fixed by German grammar, so the
@@ -97,7 +98,7 @@ export function governedPrepositions(
     if (entry.count < MIN_COUNT || share < MIN_SHARE || !liftOk) continue;
     kept.push({ preposition, case: caseOf(preposition, entry.byCase, entry.count), count: entry.count });
   }
-  kept.sort((a, b) => b.count - a.count);
+  kept.sort((a, b) => b.count - a.count || a.preposition.localeCompare(b.preposition));
   return kept
     .slice(0, MAX_GOVERNED_PREPOSITIONS)
     .map(({ preposition, case: kase }) => ({ preposition, case: kase }));

@@ -20,10 +20,3 @@ export function rektionItems(rektion: GovernedPreposition[]): RektionItem[] {
         caseTitle: kase,
     }));
 }
-
-/** The line as plain text, e.g. "Mit Präposition: auf + Akk. · über + Akk."; empty when there is none. */
-export function rektionText(rektion: GovernedPreposition[]): string {
-    if (rektion.length === 0) return '';
-    const items = rektionItems(rektion).map((i) => (i.caseAbbr ? `${i.preposition} + ${i.caseAbbr}` : i.preposition));
-    return `${REKTION_LABEL} ${items.join(' · ')}`;
-}
