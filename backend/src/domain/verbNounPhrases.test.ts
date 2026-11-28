@@ -57,6 +57,19 @@ test('phraseOf uses the written noun phrase for subjects (#69)', () => {
   assert.equal(phraseOf('obj', 'haben', 'keine Ahnung', 'Ahnung'), 'keine Ahnung haben');
 });
 
+test('phraseOf writes a passive agent pair with the participle and werden (#95)', () => {
+  assert.equal(
+    phraseOf('obl', 'treffen', 'von einer Kugel', 'Kugel', 'getroffen'),
+    'von einer Kugel getroffen werden',
+  );
+  assert.equal(phraseOf('obl', 'treffen', 'von einer Kugel', 'Kugel'), 'von einer Kugel treffen');
+});
+
+test('chipOf keeps the verb-page chip and turns the noun-page chip passive (#95)', () => {
+  assert.equal(chipOf('verb', 'obl', 'treffen', 'von einer Kugel', 'Kugel', null, 'getroffen'), 'von einer Kugel');
+  assert.equal(chipOf('noun', 'obl', 'treffen', 'von einer Kugel', 'Kugel', null, 'getroffen'), 'von einer … getroffen werden');
+});
+
 test('phraseNounWord is the written noun', () => {
   assert.equal(phraseNounWord('Entscheidungen'), 'Entscheidungen');
   assert.equal(phraseNounWord('in der Kritik'), 'Kritik');

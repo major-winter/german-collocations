@@ -212,6 +212,17 @@ export function seeder(pool: Pool) {
       );
     },
 
+    /** A verb's labelled forms (#94), keyed by the lemma without "sich ". */
+    async verbForms(
+      verb: string,
+      forms: { praesens: string; praeteritum: string; partizip: string; hilfsverb: "haben" | "sein" | "beide" },
+    ): Promise<void> {
+      await pool.query(
+        `INSERT INTO verb_forms (verb, praesens, praeteritum, partizip, hilfsverb) VALUES ($1, $2, $3, $4, $5)`,
+        [verb, forms.praesens, forms.praeteritum, forms.partizip, forms.hilfsverb],
+      );
+    },
+
     /** A collocation-lab noun's article (#69). */
     async labNounGender(noun: string, article: "der" | "die" | "das"): Promise<void> {
       await pool.query(`INSERT INTO lab_noun_genders (noun, article) VALUES ($1, $2)`, [noun, article]);

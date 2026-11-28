@@ -34,9 +34,22 @@ export interface VerbNounPair {
   chipArticle: string | null; // the article inside `chip`, to show muted; null when none (#69)
   phrase: string;       // shown when the chip is open
   phraseNoun: string;   // the noun as written in `phrase` ("Entscheidungen"), for highlighting
+  // Decision #95. 'passive' for an obl pair (von/durch) whose corpus examples are all
+  // passive: `phrase` then reads "von einer Kugel getroffen werden". Optional in the type
+  // so frontend fixtures written earlier compile; the API always sends both fields.
+  voice?: 'active' | 'passive';
+  reflexive?: boolean;  // the lab verb is "sich ..."; the "(sich)"/"sich" in `chip` can be styled without parsing
   score: number;
   frequency: number;
   examples: CollocationExample[];
+}
+
+// Decision #94: the verb's labelled forms, from the German Wiktionary.
+export interface VerbForms {
+  praesens: string;     // er/sie/es: "trifft", "fängt an"
+  praeteritum: string;  // "traf", "fing an"
+  partizip: string;     // "getroffen", "angefangen"
+  hilfsverb: 'haben' | 'sein' | 'beide';
 }
 
 export interface VerbNounPairs {
@@ -44,6 +57,9 @@ export interface VerbNounPairs {
   lemma: string;         // the lab lemma that matched, or the dominant lemma text when none did
   article: string | null; // the headword's der/die/das on a noun page, when known (#69)
   pairs: VerbNounPair[]; // up to 10 per relation, each relation best-first
+  // Verb side only (#94); null on a noun page or when unknown. Optional in the
+  // type so frontend fixtures written before #94 still compile; the API always sends it.
+  forms?: VerbForms | null;
 }
 
 export interface CollocationResponse {

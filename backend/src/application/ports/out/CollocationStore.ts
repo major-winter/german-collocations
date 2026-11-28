@@ -1,4 +1,4 @@
-import type { CollocationEntry } from "@collocations/types";
+import type { CollocationEntry, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
 
@@ -24,4 +24,6 @@ export interface CollocationStore {
   findAdjectiveAttributes(lemmaId: number): Promise<CollocationEntry[]>;
   /** Collocation-lab pairs for a lemma text on one side (decision #60), best per relation. */
   findLabVerbPairs(side: PageSide, lemma: string): Promise<LabVerbPair[]>;
+  /** The verb's labelled forms (#94), null when unknown. `lemma` has no "sich " prefix. */
+  findVerbForms(lemma: string): Promise<VerbForms | null>;
 }

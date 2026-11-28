@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #90), and add it to the index.
+(next: #96), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -66,6 +66,12 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#87](#87) Jump strip: the colour legend becomes a row of jump pills, one per group (supersedes #63's legend)
 - [#88](#88) Suggestions as you type: the header field is a combobox over `/api/suggest` (supersedes #77's plain field)
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
+- [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+- [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+- [#92](#92) Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+- [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
+- [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
+- [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
 
 ---
 
@@ -4713,3 +4719,297 @@ no errors in the backend log. Latency of `/api/suggest` measured on the VM
 through Caddy (1 GB, 1 CPU): 54-81 ms for `Ent`, `Entsch`, `Fra`, `Sport`,
 `Verantw`; the very first request after the restart took 749 ms (cold).
 Smoke traffic: 3 lookups (`Entscheidung` twice, `zzzqqq`), 1 check.
+
+<a id="90"></a>
+## 90. `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+
+**Date.** 2026-11-28. Branch `frontend-bug-treffen-chip-panel-and-labels`.
+Defects 2, 6 and 7 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`
+(branch `docs-feature-ui-audit-2026-11-28-treffen`); the user approved them.
+
+**Problem.**
+- The reading panel (#84) sits after the whole chip row, so on a phone a tap on
+  *der Vertreter (sich)* opened its sentences 316 px below the tap.
+- On a verb page the jump pills read "Substantive", "mit Präposition",
+  "als Subjekt" while the cards read "Substantiv + treffen",
+  "Präposition + Substantiv + treffen", "Substantiv als Subjekt"; the first
+  pill (the object group) looked like the third.
+- The border of an unselected chip (#81, #86) measured 1.3:1 on the tint.
+
+**Decision.**
+- After a tap, if the opened panel's top is below the middle of the viewport,
+  `scrollIntoView({ block: 'nearest' })` brings it in (`PartnerChips`,
+  `lib/panelScroll.ts`); `behavior: 'auto'` under `prefers-reduced-motion:
+  reduce`. The panel has `scroll-mt-20`, clear of the sticky header. The
+  stronger fix (render the panel after the row that holds the open chip) is not
+  built.
+- Verb pages name the object pill "Objekt" (`lib/jumpGroups.ts`); noun pages
+  keep "Verben".
+- The unselected chip's border is `--pos-c` at 70% mixed into `--border`
+  (was 28%). The audit proposed 55%; measured, that gave 2.5-2.8:1 in light,
+  so 70% was used (3.06-3.58:1 light, 4.8-5.5:1 dark, against the card tint).
+
+**Supersedes.** Nothing; adjusts #81's and #86's chip border and #87's labels.
+No data, API or dependency change.
+
+**Checked.** `npm test` (184), typecheck, frontend lint and build. Headless
+Chrome at 360 and 1280 px, light and dark: tapping *Vertreter* at 360 px
+moves the panel from y 616 to y 358 (bottom on the screen edge); the open
+chip then sits under the sticky header (the "nearest" rule), which is the
+known limit of the small fix.
+
+<a id="91"></a>
+## 91. Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+
+**Date.** 2026-11-28. Branch `frontend-feature-chip-weight`. Signature move 2
+of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`; the user
+approved it.
+
+**Problem.** Ten chips in a row look equally good, although the ranking (#60)
+is lopsided: on `/wort/treffen` *die Entscheidung* (LL 11731) is 12.7x its
+runner-up.
+
+**Decision.**
+- A 3 px bar along the bottom inner edge of every chip, in the card's class
+  colour (in the page ground on the open chip), clipped to the pill. Its width
+  is `ln(value) / ln(strongest value in the group)` (`lib/chipWeight.ts`, with
+  a test): *Vereinbarung* (926) 73%, *Vorsorge* (335) 62%.
+- Verb-noun chips use `score`; other sections use `significance`. Each group is
+  scaled on its own; LL and logDice are never put on one scale (CLAUDE.md).
+- The bar is `aria-hidden` with no `title`: no number is shown.
+- A group with one chip draws no bar (a full bar would claim "strongest" with
+  nothing to compare it with; the audit did not say).
+
+**Supersedes.** Nothing; gives a visible meaning to the order #60 and #43
+already rank by. No data, API or dependency change.
+
+**Checked.** `npm test`, typecheck, frontend lint and build; headless Chrome at
+360 and 1280 px, light and dark, on `/wort/treffen`, `/wort/Frage`,
+`/wort/Entscheidung`.
+
+<a id="92"></a>
+## 92. Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+
+**Date.** 2026-11-28. Branch `frontend-feature-verb-forms-line`. Signature move
+1 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 5); the user approved it, including the two supersessions below.
+
+**Problem.** The headword was black like any h1, and a verb page said nothing
+that is true only of verbs: a learner who meets *traf* or *getroffen* in the
+sentences has nowhere to see it is the verb they looked up.
+
+**Decision.**
+- On pages with lab pairs, the h1 takes the word-class colour of the searched
+  side: `--pos-verb` for a verb, `--pos-noun` for a noun (the article stays
+  muted). Other headwords stay foreground.
+- On a verb page, one line under it: the small label "In den Sätzen:" and the
+  forms in serif, muted, separated by " · " (`type-forms`). They are the
+  `searchWord`s of the page's example sentences (verb pairs and other
+  sections), lower-cased, without the headword and its lemma, most frequent
+  first, plain letters only (`lib/verbForms.ts`, with a test). The line is
+  hidden when no form differs from the headword. Not a conjugation table; the
+  label says so. Labelled forms (*er trifft, er traf, hat getroffen*) need the
+  backend (product-builder candidate 3 of the audit).
+
+**Supersedes.** #63 (quiet colour: colour only in the words of a sentence) and
+the part of #82 that sets headings in the foreground colour; colour now also
+marks the headword. Group headings stay as #86 set them. No data, API or
+dependency change.
+
+**Checked.** Contrast measured in the browser: h1 verb 5.06:1 light / 10.25:1
+dark, noun 5.96:1 / 10.26:1; forms line and label 4.74:1 light / 7.66:1 dark.
+`/wort/treffen` shows *getroffen · trifft · traf · trafen*; `/wort/Frage` and
+`/wort/Entscheidung` get the blue headword and no line. No horizontal
+overflow at 360 px.
+
+<a id="93"></a>
+## 93. Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
+
+**Date.** 2026-11-28. Branch `frontend-feature-sich-split`. Signature move 3 of
+`docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 4); the user approved it, including the two supersessions below. The
+"muted (sich)" variant of defect 4 is not built.
+
+**Problem.** *treffen* means *meet*, *hit*, *affect* and *decide*, and the
+page mixed them. Four chips ended in an unexplained "(sich)" (*der Vertreter
+(sich)*), which an A2 learner reads as noise, yet it is the biggest sense
+split the data already marks.
+
+**Decision.**
+- On a verb page, a group whose chips are partly reflexive (chip text with
+  "(sich)" or starting with "sich ", `lib/sichSplit.ts`, with a test) is shown
+  as two rows, each under a small serif sublabel and split by a hairline:
+  the lemma (*treffen*) first, then *sich treffen*. The dominant sense keeps
+  leading; each row stays in rank order.
+- Inside the reflexive row the chip drops its "(sich)" or leading "sich ":
+  *der Vertreter*, *zu einem Gespräch*. The open phrase keeps its "sich"
+  (*Vertreter ... sich treffen*). The open panel appears under the row that
+  holds the open chip; one chip is still open per group. Chip bars (#91) are
+  still scaled to the strongest chip of the whole group, not per row.
+- A group of one kind is not split and keeps the chip text as before; noun
+  pages are unchanged.
+- The rows are `role="group"` named by the sublabel (the visible sublabel is
+  `aria-hidden` so it is not read twice).
+
+**Supersedes.** The chip text of #69 ("(sich)" inside the chip) where a group
+is split, and #60's single ranked row per group. Sense labels beyond
+*sich treffen* need the backend (product-builder candidate 4 of the audit);
+`PartnerChips`' `subgroup` label is where they would plug in. No data, API or
+dependency change.
+
+**Checked.** Headless Chrome on `/wort/treffen`, 360 and 1280 px, light and
+dark: the prepositional and subject groups split; tapping *der Vertreter*
+opens "Vertreter ... sich treffen" in the *sich treffen* row; sublabel
+contrast 5.45:1 light, 7.09:1 dark; no horizontal overflow.
+
+<a id="94"></a>
+## 94. Labelled verb forms: `verb_forms` from the German Wiktionary
+
+**Date.** 2026-11-28. Branch `backend-feature-verb-forms`. Part A of
+`docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`; the user
+approved Wiktionary as the source (CC BY-SA, attribution on the Impressum).
+Numbers #90-#93 belong to the frontend agent's unmerged branches; this entry
+depends on none of them.
+
+**Problem.** A verb page showed no *trifft / traf / getroffen*; the corpus has
+the forms (`word_lemmas`) but unlabelled, and ending rules cannot label strong
+or prefixed verbs.
+
+**Source, verified before building.** Not the English-edition file the design
+named (kaikki.org `kaikki.org-dictionary-German.jsonl`, 1.1 GB, deprecated) but
+the raw **German-edition** extract `downloads/de/de-extract.jsonl.gz` (310 MB;
+the server gives about 100 KB/s per connection, eight parallel range requests
+fetch it in minutes). Its top-level `forms` of a `pos: "verb"`, `lang_code:
+"de"` entry carry exactly the tags needed: `["present"]` with
+`pronouns: ["er","sie","es"]`, `["past"]` with `["ich"]`,
+`["participle-2","perfect"]`, `["auxiliary","perfect"]` with the form `haben`
+or `sein` (both listed for *fahren*, *schwimmen*, *anfangen*). Rows with a
+`source` key are the Flexion tables and ignored. Licence: de.wiktionary states
+CC BY-SA 4.0 (de.wiktionary.org/wiki/Wiktionary:Lizenzbestimmungen).
+
+**Decision.**
+- `tools/verb-forms/extract_verb_forms.py` (Python, stdlib, offline, README,
+  unit tests on real entry shapes) writes `verb_forms.tsv`: 14,387 German verb
+  lemmas (of 75,857 verb entries; the rest lack a present, past, participle or
+  auxiliary form). All German verbs, not only the lab's 3,543, so a lab
+  re-export needs no re-extraction; the table is under 2 MB.
+- Migration `020_add_verb_forms.sql`: `verb_forms(verb PK, praesens,
+  praeteritum, partizip, hilfsverb IN haben|sein|beide)`, keyed by the lemma
+  without "sich ". Additive.
+- `database/scripts/load-verb-forms.ts` (+ `src/verbFormsTsv.ts`, tested):
+  one transaction, DELETE then INSERT, refuses an empty file or over 1%
+  malformed lines, reports lab verbs without forms. Compose service
+  `load-verb-forms` in `compose.yml` and `compose.prod.yml` (checked in both).
+- `CollocationStore.findVerbForms(lemma)`: one primary-key lookup, only on the
+  verb side, after the lab pairs resolved the lemma (also when the page has no
+  pairs). `VerbNounPairs.forms: VerbForms | null`, typed optional so frontend
+  fixtures written earlier compile; the API always sends it.
+- First value in file order wins (*wurde* before *ward*); a participle equal to
+  the infinitive is skipped when another exists (*können*: *gekonnt*, not
+  *können*); several entries of one word are merged, auxiliaries unioned.
+- Impressum "Daten" section: one paragraph naming the Wiktionary, kaikki.org and
+  the licence (German). This is the only frontend file touched.
+
+**Spot-check (dev database, 25 headwords).** *treffen* trifft/traf/getroffen
+haben; *stellen, machen, zerstören, verletzen, verstehen* (verstanden, no
+*ge-*), *denken* (dachte/gedacht), *bringen, nehmen, geben, wissen* (weiß/
+wusste/gewusst), *haben, können* correct; *gehen, kommen, bleiben, werden*
+(wird/wurde/geworden) take *sein*; *fahren, laufen, schwimmen, anfangen* are
+*beide*; *anfangen* keeps the particle (fängt an / fing an / angefangen);
+*festnehmen* nimmt fest; reflexive *befinden* resolves through the stripped
+lemma. *Entscheidung* and *Frage* (nouns) get `forms: null`. Known gap:
+`/wort/sein` resolves to a non-verb headword and shows no forms (an existing
+headword-POS matter, not touched). Coverage: 2,975 of 3,169 lab verb lemmas
+(94%) have forms; the rest are mostly lab lemma errors (*innehaen,
+eincommerzbankgeben, schlafsen*) plus some rare real verbs (*überquern*,
+*kofinanzieren*).
+
+**Frontend consumes** (follow-up for the ui-implementer): `verbNounPairs.forms`
+when `side === "verb"` and not null: `praesens`, `praeteritum`, `partizip`,
+`hilfsverb` (`haben` | `sein` | `beide`) -> "er trifft · er traf · hat
+getroffen" (`beide`: "hat/ist gefahren"). The existing frontend branch that
+derives a forms line from attested forms should prefer this field and keep its
+fallback for null.
+
+**Deploy.** Migration, copy `verb_forms.tsv` to `data/` on the VM, `docker
+compose -f compose.prod.yml --profile manual build migrate load-verb-forms
+backend frontend`, `run --rm load-verb-forms`, then `up -d` (CLAUDE.md failure
+class 1).
+
+<a id="95"></a>
+## 95. Passive phrases, `voice` and `reflexive` on a pair, own-form example order
+
+**Date.** 2026-11-28. Branch `backend-feature-passive-phrases`. Part B of
+`docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`; the user
+approved changing the phrase text. #90-#93 are the frontend agent's unmerged
+branches and #94 (`backend-feature-verb-forms`) is the sibling branch; this
+entry is code-independent of all of them. Merge order only matters for the
+two-line conflict on the "(next: #N)" counter and the end of this file.
+
+**Problem.** `/wort/treffen` offered "von einer Kugel treffen", which is not
+German to copy: in the corpus the pair is always passive. And under *Sturm* the
+first example read "Der neue Stürmer ..." (the lab keyed the look-alike
+*Stürmer* to *Sturm*).
+
+**Decision.** Pure domain functions at lookup time, no migration, no loader:
+- `domain/voice.ts`: `isPassiveAgent(prep, verb, examples)` is true for prep
+  `von`/`durch`, a non-reflexive verb, at least 2 examples, of which at least
+  two thirds are passive: a form of *werden* in the sentence, a verb surface
+  that is not the lemma, and a participle shape (ends in *-t* or *-en* and has
+  *ge-* or a *ge* inside, or the lemma is an *-ieren* verb or has an inseparable
+  prefix, so *hängt, heißt, handelt* and finite *trafen* do not count).
+  `participleOf` is the most common surface among the passive examples.
+- **Deviation from the design:** "every example" became "at least two thirds".
+  On the real data the design's rule left *von einer Kugel* active (one of its
+  three examples is "von fünf Kugeln tödlich getroffen", a passive without
+  *werden*) and *von Schüssen treffen* active (one example "trafen drei
+  Kugeln"). The wider *werden* set (*wird, werden*, not only *wurde, wurden,
+  worden*) is also a deviation. Result: 792 of 2,448 `von`/`durch` pairs on 266
+  verbs read passive (the design counted 207 under the strict rule), 215 of
+  them on a two-of-three majority. A sample of 30 flagged pairs and of 25
+  unflagged pairs that contain *werden* read correctly; the known loss is
+  prefix verbs whose participle has no *ge-* but whose lemma is not on the
+  prefix list (*anerkennen*: stays active). Where it matters the sibling #94
+  table could replace the shape heuristic (the design's open point); not done,
+  to keep B independent of A.
+- Passive phrase = `${phraseNoun} ${participle} werden` ("von einer Kugel
+  getroffen werden"); the verb-page chip stays "von einer Kugel", the noun-page
+  chip becomes "von einer … getroffen werden". `partner` stays the verb lemma.
+  `phraseOf` and `chipOf` take an optional participle.
+- `domain/ownForm.ts`: `isOwnForm(noun, surface)` is false only for the
+  look-alike shape (the surface does not start with the noun, does once umlauts
+  are folded, and what follows is *er*) unless the noun is on a closed list of
+  umlaut-plural-in-*-er* nouns (matched as a suffix, so compounds count).
+  Narrower than the design, which would also have demoted *Firmen* under
+  *Firma* and *Elter*-type forms. `ownFormsFirst` reorders, never drops. Run
+  over all 314,305 example rows it demotes 70 (22 of them rank 1): *Sturm/
+  Stürmer* 36, *Jann/Jänner* 30, *Behalt/Behälter* 3, *Stand/Ständer* 1. The
+  first run found *Schlösser, Kräuter, Ränder, Bäder, Denkmälern, Bistümer*
+  also demoted; those nouns joined the list.
+- `VerbNounPair` gets `voice: 'active' | 'passive'` and `reflexive: boolean`
+  (the lab verb starts with "sich "). Typed optional so frontend fixtures
+  written before this compile; the API always sends both.
+
+**Spot-check (dev database, 20 headwords, whole pair lists before and after:**
+*treffen, Entscheidung, Frage, stellen, machen, zerstören, verletzen,
+festnehmen, besetzen, haben, geben, Sturm, Kugel, Brand, Polizei, Schloss,
+Doktor, Gott, Nagel, Bus*). The only differences: *Sturm* now opens with "Neben
+Jamaika traf der Sturm Kuba ..." (also on *treffen*'s nsubj chip); on *treffen*
+"von einer Kugel" -> "von einer Kugel getroffen werden"; *zerstören* durch
+Brand/Feuer/Bombenangriffe/Luftangriffe -> "... zerstört werden"; *verletzen*
+"durch Schüsse verletzt werden"; *festnehmen* von der Polizei/Polizisten/
+Sicherheitskräften and *besetzen* von Truppen/der Armee passive; the same on the
+noun pages *Brand* and *Polizei* ("durch den … beschädigt werden", "von der …
+festgenommen werden"). Unchanged: *in der Minute, am Kopf, ins Tor, ins
+Schwarze, auf den FC* and every obj/nsubj pair, *Schloss, Doktor, Gott, Nagel,
+Bus, Entscheidung, Frage, stellen, machen, haben, geben*.
+
+**Frontend consumes** (follow-up for the ui-implementer): `pair.phrase` already
+carries the passive text, so the reading panel needs no change to show it;
+`pair.voice === 'passive'` can drive a small "Passiv" label; `pair.reflexive`
+replaces parsing "(sich)" / "sich " out of `chip` (the design's move 3: split
+"sich treffen" from "treffen"). Highlighting is unchanged: `phraseNoun` is still
+the noun's written form and `examples[].searchWord` the participle.
+
+**Deploy.** Rebuild backend (and frontend if it consumes the fields) and
+restart with `up -d`; nothing to load, no migration.

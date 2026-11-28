@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
+import { chipWeights } from '@/lib/chipWeight.ts';
 import { initialOpenGroups, openGroupChip } from '@/lib/partnerChips.ts';
 import { StatusMessage } from './StatusMessage.tsx';
 import { highlightCollocates } from '@/lib/highlight.tsx';
@@ -72,11 +73,13 @@ export function CollocationList({ word, entries, showEmptyMessage, openFirst }: 
                     {sections.map((section) => {
                         const group = groups.get(section)!;
                         const openIndex = openChip[section] ?? null;
+                        // Decision #91: significance, compared inside this section only.
+                        const weights = chipWeights(group.map((entry) => entry.significance));
                         return (
                             <div key={section} id={sectionGroupId(section)} data-pos={section} className="pos-card">
                                 <h3 id={headingId(sectionGroupId(section))} tabIndex={-1} className="pos-card-heading">{wordClassStyle(section).label}</h3>
                                 <PartnerChips
-                                    chips={group.map((entry, i) => ({ key: `${entry.word}-${i}`, label: entry.word }))}
+                                    chips={group.map((entry, i) => ({ key: `${entry.word}-${i}`, label: entry.word, weight: weights[i] }))}
                                     openIndex={openIndex}
                                     onOpen={(chipIndex) => setOpenChip((current) => openGroupChip(current, section, chipIndex))}
                                 >
