@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #92), and add it to the index.
+(next: #93), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -68,6 +68,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
 - [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
 - [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+- [#92](#92) Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
 
 ---
 
@@ -4782,3 +4783,38 @@ already rank by. No data, API or dependency change.
 **Checked.** `npm test`, typecheck, frontend lint and build; headless Chrome at
 360 and 1280 px, light and dark, on `/wort/treffen`, `/wort/Frage`,
 `/wort/Entscheidung`.
+
+<a id="92"></a>
+## 92. Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+
+**Date.** 2026-11-28. Branch `frontend-feature-verb-forms-line`. Signature move
+1 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 5); the user approved it, including the two supersessions below.
+
+**Problem.** The headword was black like any h1, and a verb page said nothing
+that is true only of verbs: a learner who meets *traf* or *getroffen* in the
+sentences has nowhere to see it is the verb they looked up.
+
+**Decision.**
+- On pages with lab pairs, the h1 takes the word-class colour of the searched
+  side: `--pos-verb` for a verb, `--pos-noun` for a noun (the article stays
+  muted). Other headwords stay foreground.
+- On a verb page, one line under it: the small label "In den Sätzen:" and the
+  forms in serif, muted, separated by " · " (`type-forms`). They are the
+  `searchWord`s of the page's example sentences (verb pairs and other
+  sections), lower-cased, without the headword and its lemma, most frequent
+  first, plain letters only (`lib/verbForms.ts`, with a test). The line is
+  hidden when no form differs from the headword. Not a conjugation table; the
+  label says so. Labelled forms (*er trifft, er traf, hat getroffen*) need the
+  backend (product-builder candidate 3 of the audit).
+
+**Supersedes.** #63 (quiet colour: colour only in the words of a sentence) and
+the part of #82 that sets headings in the foreground colour; colour now also
+marks the headword. Group headings stay as #86 set them. No data, API or
+dependency change.
+
+**Checked.** Contrast measured in the browser: h1 verb 5.06:1 light / 10.25:1
+dark, noun 5.96:1 / 10.26:1; forms line and label 4.74:1 light / 7.66:1 dark.
+`/wort/treffen` shows *getroffen · trifft · traf · trafen*; `/wort/Frage` and
+`/wort/Entscheidung` get the blue headword and no line. No horizontal
+overflow at 360 px.

@@ -16,6 +16,8 @@ import { cn } from "@/lib/utils";
 import { resultKeys } from "../lib/resultKeys.ts";
 import { jumpGroups } from "../lib/jumpGroups.ts";
 import { checkHintExample } from "../lib/collocationCheck.ts";
+import { verbForms } from "../lib/verbForms.ts";
+import { wordClassStyle } from "../lib/wordClass.ts";
 
 import { API_BASE_URL } from "../config.ts";
 
@@ -191,6 +193,10 @@ function WordPage({
         );
     }
 
+    const forms = verbForms(state.data);
+    // Decision #92: the headword wears its word class colour, on noun and verb pages only.
+    const headwordColor = state.data.verbNounPairs ? wordClassStyle(state.data.verbNounPairs.side).text : "";
+
     return (
         <div>
             {/* Wraps and hyphenates (lang="de") so long compounds never scroll the page sideways. */}
@@ -198,7 +204,7 @@ function WordPage({
                 <h1
                     id={HEADING_ID}
                     tabIndex={-1}
-                    className="min-w-0 font-serif text-3xl sm:text-4xl font-semibold break-words hyphens-auto outline-none">
+                    className={cn("min-w-0 font-serif text-3xl sm:text-4xl font-semibold break-words hyphens-auto outline-none", headwordColor)}>
                     {/* Decision #69: the article, muted, only when the searched word is the lemma itself. */}
                     {state.data.verbNounPairs?.article && state.data.verbNounPairs.lemma === state.data.word && (
                         <span className="font-normal text-muted-foreground">{state.data.verbNounPairs.article} </span>
@@ -211,6 +217,13 @@ function WordPage({
                     </span>
                 )}
             </div>
+            {/* Decision #92: Formenzeile - the verb's forms found in the sentences below. */}
+            {forms.length > 0 && (
+                <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-xs text-muted-foreground">In den Sätzen:</span>
+                    <span className="type-forms">{forms.join(" · ")}</span>
+                </p>
+            )}
             <JumpStrip groups={jumpGroups(state.data)} />
             {/* Decisions #70, #74, #76: "Passt das zusammen?" on noun pages, for verbs, adjectives and prepositional verbs. */}
             {state.data.verbNounPairs?.side === "noun" && (

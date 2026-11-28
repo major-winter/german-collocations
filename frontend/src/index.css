@@ -282,6 +282,10 @@
 @utility type-lemma {
   @apply font-serif text-lg;
 }
+/* Decision #92: the verb forms line under the headword. */
+@utility type-forms {
+  @apply font-serif text-lg text-muted-foreground;
+}
 @utility type-heading {
   @apply text-base font-medium text-foreground;
 }
