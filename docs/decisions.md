@@ -5359,3 +5359,21 @@ noun tint: 5.33 light, 7.95 dark.
 **Cost.** None: no dependency, no font, no request. An open panel is shorter
 (the *treffen* page 2,273 to 2,212 px at 360 px).
 
+
+### Follow-up: deployed to production (2026-11-29, #100)
+
+Merge `43032fb` of `main` (branch `frontend-feature-sentence-picture`, head
+`d8e186a`; the conflict with #96-#99 was in this file only). The server went
+from `04e2036` (rollback target) to `43032fb`. Frontend only: no backend, no
+migration, no data load; `test:db` skipped (no backend file in the diff).
+
+- Built `frontend` (image 18:17:57 UTC, server clock) and restarted it with
+  `up -d --no-deps` (StartedAt 18:18:00 UTC, after the build). Backend
+  untouched; its log shows `listening on 3000` and no errors.
+- `/`, `/wort/treffen`, `/wort/Frage`,
+  `/wort/Entscheidung?pruefen=eine%20Entscheidung%20machen` and
+  `/api/suggest?q=Entsch`: 200.
+- Served bundle is now `index-NFaZvL0n.js` (was `index-BbmL-H4E.js`) and the
+  CSS `index-BFw28I3C.css` contains `.speak-row` and `hyphens:auto`.
+- Smoke traffic in `usage_counts`: none (page routes and `/api/suggest` only,
+  no lookup or check call).
