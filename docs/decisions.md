@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #90), and add it to the index.
+(next: #96), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -66,6 +66,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#87](#87) Jump strip: the colour legend becomes a row of jump pills, one per group (supersedes #63's legend)
 - [#88](#88) Suggestions as you type: the header field is a combobox over `/api/suggest` (supersedes #77's plain field)
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
+- [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
 
 ---
 
@@ -4713,3 +4714,81 @@ no errors in the backend log. Latency of `/api/suggest` measured on the VM
 through Caddy (1 GB, 1 CPU): 54-81 ms for `Ent`, `Entsch`, `Fra`, `Sport`,
 `Verantw`; the very first request after the restart took 749 ms (cold).
 Smoke traffic: 3 lookups (`Entscheidung` twice, `zzzqqq`), 1 check.
+
+<a id="95"></a>
+## 95. Passive phrases, `voice` and `reflexive` on a pair, own-form example order
+
+**Date.** 2026-11-28. Branch `backend-feature-passive-phrases`. Part B of
+`docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`; the user
+approved changing the phrase text. #90-#93 are the frontend agent's unmerged
+branches and #94 (`backend-feature-verb-forms`) is the sibling branch; this
+entry is code-independent of all of them. Merge order only matters for the
+two-line conflict on the "(next: #N)" counter and the end of this file.
+
+**Problem.** `/wort/treffen` offered "von einer Kugel treffen", which is not
+German to copy: in the corpus the pair is always passive. And under *Sturm* the
+first example read "Der neue Stürmer ..." (the lab keyed the look-alike
+*Stürmer* to *Sturm*).
+
+**Decision.** Pure domain functions at lookup time, no migration, no loader:
+- `domain/voice.ts`: `isPassiveAgent(prep, verb, examples)` is true for prep
+  `von`/`durch`, a non-reflexive verb, at least 2 examples, of which at least
+  two thirds are passive: a form of *werden* in the sentence, a verb surface
+  that is not the lemma, and a participle shape (ends in *-t* or *-en* and has
+  *ge-* or a *ge* inside, or the lemma is an *-ieren* verb or has an inseparable
+  prefix, so *hängt, heißt, handelt* and finite *trafen* do not count).
+  `participleOf` is the most common surface among the passive examples.
+- **Deviation from the design:** "every example" became "at least two thirds".
+  On the real data the design's rule left *von einer Kugel* active (one of its
+  three examples is "von fünf Kugeln tödlich getroffen", a passive without
+  *werden*) and *von Schüssen treffen* active (one example "trafen drei
+  Kugeln"). The wider *werden* set (*wird, werden*, not only *wurde, wurden,
+  worden*) is also a deviation. Result: 792 of 2,448 `von`/`durch` pairs on 266
+  verbs read passive (the design counted 207 under the strict rule), 215 of
+  them on a two-of-three majority. A sample of 30 flagged pairs and of 25
+  unflagged pairs that contain *werden* read correctly; the known loss is
+  prefix verbs whose participle has no *ge-* but whose lemma is not on the
+  prefix list (*anerkennen*: stays active). Where it matters the sibling #94
+  table could replace the shape heuristic (the design's open point); not done,
+  to keep B independent of A.
+- Passive phrase = `${phraseNoun} ${participle} werden` ("von einer Kugel
+  getroffen werden"); the verb-page chip stays "von einer Kugel", the noun-page
+  chip becomes "von einer … getroffen werden". `partner` stays the verb lemma.
+  `phraseOf` and `chipOf` take an optional participle.
+- `domain/ownForm.ts`: `isOwnForm(noun, surface)` is false only for the
+  look-alike shape (the surface does not start with the noun, does once umlauts
+  are folded, and what follows is *er*) unless the noun is on a closed list of
+  umlaut-plural-in-*-er* nouns (matched as a suffix, so compounds count).
+  Narrower than the design, which would also have demoted *Firmen* under
+  *Firma* and *Elter*-type forms. `ownFormsFirst` reorders, never drops. Run
+  over all 314,305 example rows it demotes 70 (22 of them rank 1): *Sturm/
+  Stürmer* 36, *Jann/Jänner* 30, *Behalt/Behälter* 3, *Stand/Ständer* 1. The
+  first run found *Schlösser, Kräuter, Ränder, Bäder, Denkmälern, Bistümer*
+  also demoted; those nouns joined the list.
+- `VerbNounPair` gets `voice: 'active' | 'passive'` and `reflexive: boolean`
+  (the lab verb starts with "sich "). Typed optional so frontend fixtures
+  written before this compile; the API always sends both.
+
+**Spot-check (dev database, 20 headwords, whole pair lists before and after:**
+*treffen, Entscheidung, Frage, stellen, machen, zerstören, verletzen,
+festnehmen, besetzen, haben, geben, Sturm, Kugel, Brand, Polizei, Schloss,
+Doktor, Gott, Nagel, Bus*). The only differences: *Sturm* now opens with "Neben
+Jamaika traf der Sturm Kuba ..." (also on *treffen*'s nsubj chip); on *treffen*
+"von einer Kugel" -> "von einer Kugel getroffen werden"; *zerstören* durch
+Brand/Feuer/Bombenangriffe/Luftangriffe -> "... zerstört werden"; *verletzen*
+"durch Schüsse verletzt werden"; *festnehmen* von der Polizei/Polizisten/
+Sicherheitskräften and *besetzen* von Truppen/der Armee passive; the same on the
+noun pages *Brand* and *Polizei* ("durch den … beschädigt werden", "von der …
+festgenommen werden"). Unchanged: *in der Minute, am Kopf, ins Tor, ins
+Schwarze, auf den FC* and every obj/nsubj pair, *Schloss, Doktor, Gott, Nagel,
+Bus, Entscheidung, Frage, stellen, machen, haben, geben*.
+
+**Frontend consumes** (follow-up for the ui-implementer): `pair.phrase` already
+carries the passive text, so the reading panel needs no change to show it;
+`pair.voice === 'passive'` can drive a small "Passiv" label; `pair.reflexive`
+replaces parsing "(sich)" / "sich " out of `chip` (the design's move 3: split
+"sich treffen" from "treffen"). Highlighting is unchanged: `phraseNoun` is still
+the noun's written form and `examples[].searchWord` the participle.
+
+**Deploy.** Rebuild backend (and frontend if it consumes the fields) and
+restart with `up -d`; nothing to load, no migration.
