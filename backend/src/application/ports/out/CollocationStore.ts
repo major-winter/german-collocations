@@ -1,4 +1,4 @@
-import type { CollocationEntry, VerbForms } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, NounForms, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
 import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
@@ -27,6 +27,10 @@ export interface CollocationStore {
   findLabVerbPairs(side: PageSide, lemma: string): Promise<LabVerbPair[]>;
   /** The verb's labelled forms (#94), null when unknown. `lemma` has no "sich " prefix. */
   findVerbForms(lemma: string): Promise<VerbForms | null>;
+  /** The noun's genitive and plural (#101), null when the table has no row. `lemma` is the lab noun. */
+  findNounForms(lemma: string): Promise<NounForms | null>;
+  /** The adjective's comparative and superlative (#101), null when the table has no row. */
+  findAdjectiveForms(lemma: string): Promise<AdjectiveForms | null>;
   /** The verb's attached prepositional phrases by preposition and case, with global totals (#99, resumes #52). */
   findGovernedPrepositions(verbLemmaId: number): Promise<GovernedPrepositionData>;
 }

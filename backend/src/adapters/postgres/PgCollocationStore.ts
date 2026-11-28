@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { CollocationEntry, CollocationSection, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -478,6 +478,24 @@ export class PgCollocationStore implements CollocationStore {
   async findVerbForms(lemma: string): Promise<VerbForms | null> {
     const result = await this.#pool.query<VerbForms>(
       `SELECT praesens, praeteritum, partizip, hilfsverb FROM verb_forms WHERE verb = $1`,
+      [lemma],
+    );
+    return result.rows[0] ?? null;
+  }
+
+  // Decision #101: one primary-key lookup each. Nouns are capitalised and
+  // adjectives lower-case, so the two keys do not collide.
+  async findNounForms(lemma: string): Promise<NounForms | null> {
+    const result = await this.#pool.query<NounForms>(
+      `SELECT genitiv, plural, kein_plural AS "keinPlural" FROM noun_forms WHERE noun = $1`,
+      [lemma],
+    );
+    return result.rows[0] ?? null;
+  }
+
+  async findAdjectiveForms(lemma: string): Promise<AdjectiveForms | null> {
+    const result = await this.#pool.query<AdjectiveForms>(
+      `SELECT komparativ, superlativ FROM adjective_forms WHERE adjective = $1`,
       [lemma],
     );
     return result.rows[0] ?? null;

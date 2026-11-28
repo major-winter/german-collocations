@@ -1,4 +1,4 @@
-import type { CollocationResponse, GovernedPreposition, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
@@ -25,8 +25,13 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
+    const [nounForms, adjectiveForms] = await Promise.all([
+      this.#findNounForms(side, verbNounPairs),
+      this.#findAdjectiveForms(side, lemma),
+    ]);
+
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: [] };
+      return { word, collocations: [], verbNounPairs, rektion: [], nounForms, adjectiveForms };
     }
 
     const [adjacencyEntries, attributeEntries, rektion] = await Promise.all([
@@ -36,7 +41,25 @@ export class LookupCollocationsService implements LookupCollocations {
     ]);
 
     const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
-    return { word, collocations, verbNounPairs, rektion };
+    return { word, collocations, verbNounPairs, rektion, nounForms, adjectiveForms };
+  }
+
+  // Decision #101: only a noun page has noun forms, keyed by the lab lemma
+  // that matched (the same one the article comes from).
+  async #findNounForms(side: PageSide | null, pairs: VerbNounPairs | null): Promise<NounForms | null> {
+    if (side !== "noun" || pairs === null) return null;
+    return this.#store.findNounForms(pairs.lemma);
+  }
+
+  // Decision #101: any page that is neither a noun nor a verb page asks by
+  // its dominant lemma; the table row is the signal that it is an adjective
+  // that compares (spaCy files gut, teuer, gern under ADV, #79).
+  async #findAdjectiveForms(
+    side: PageSide | null,
+    lemma: { id: number; text: string } | null,
+  ): Promise<AdjectiveForms | null> {
+    if (side !== null || lemma === null) return null;
+    return this.#store.findAdjectiveForms(lemma.text);
   }
 
   // Decision #99: only a verb page has Rektion; the headword's lemma is the
