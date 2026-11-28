@@ -5502,3 +5502,39 @@ inspect`, failure class 4), compare md5, then `build` `migrate load-noun-forms
 load-adjective-forms backend frontend` with `--profile manual`, `run --rm`
 migrate and both loaders, `up -d`, check `StartedAt`. Merge the backend branch
 before the frontend branch.
+
+### Follow-up: deployed to production (2026-11-29, #101)
+
+Merge `210fd2a` of `main` (branches `backend-feature-noun-forms`,
+`frontend-feature-noun-forms-line`, `docs-feature-corpus-noun-forms`, merged in
+that order, no conflicts). The server went from `43032fb` (rollback target;
+`a46363f` above it is a docs-only commit) to `210fd2a`. Wider adjective scope:
+734 adjective rows. `test:db` ran on the merged tree (63 pass).
+
+- `noun_forms.tsv` (6,089 lines, md5 `ee4cfab1...`) and `adjective_forms.tsv`
+  (734 lines, md5 `01e8c20d...`) copied with `scp` to
+  `/root/german-collocations/data/`; md5 and line counts equal on both sides.
+- Built `migrate load-noun-forms load-adjective-forms backend frontend`
+  (`--profile manual`; images 23:32-23:33 UTC, server clock). Migration
+  `021_add_noun_forms.sql` applied (the only one). Loaders: 6,089 noun forms
+  (0 malformed; 1,105 of 7,194 lab nouns have no forms) and 734 adjective
+  forms (0 malformed). Table counts 6089 and 734.
+- Restarted `backend` and `frontend` with `up -d --no-deps` (StartedAt
+  23:33:30 UTC, after both builds). Backend log: `listening on 3000`, no
+  errors.
+- API `nounForms` / `adjectiveForms`: Wort `Wortes`, `Worte / Wörter`; Bank
+  `Banken / Bänke`; Mutter `Mütter`; Menschheit `keinPlural`; gut `besser`,
+  `am besten`; russisch null; Entscheidung, treffen 200 as before (treffen
+  contained in Entscheidung's response); `/api/collocations/zzzqqq` 404;
+  `/api/check?q=Sport machen` 200; `/`, `/wort/Wort`, `/impressum` 200.
+- Served bundle `index-D4o1RYID.js` contains "Steigerung", "kein Plural" and the
+  new Impressum sentence ("Pluralformen, Genitivformen und
+  Steigerungsformen").
+- Latency (public, one request each): cold 0.14-0.61 s for nouns and verbs,
+  `gut` 1.13 s cold and 0.35 s warm; warm 0.13-0.26 s elsewhere.
+- Smoke traffic in `usage_counts`: about 19 lookups (one a 404) and 1 check.
+
+Rollback (a migration does not undo; the two tables are additive and harmless
+to older code): on the server, `git checkout 43032fb`, `docker compose -f
+compose.prod.yml build backend frontend`, `docker compose -f compose.prod.yml
+up -d --no-deps backend frontend`.
