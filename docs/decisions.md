@@ -5487,6 +5487,8 @@ Departement, Junge, Labor, Monitor, Saison, Tumor, Wort*; the probe's 11 minus
 *Medium* and *Praxis*). 1,105 of the 7,194 lab nouns have no row. The TSV is
 6,089 lines; `adjective_forms.tsv` 734.
 
+**Impressum accuracy.** "Ausgewählt und neu angeordnet, nicht inhaltlich verändert" holds for the corpus-chosen rows; the hand lists (5 adjectives, *Medium*, *Praxis*, months and weekdays) are set by hand. Accepted for the attribution sentence.
+
 **Left out (as in the design).** Article gap-fill for the 2,909 lab-pair nouns
 without `lab_noun_genders` (needs `noun_forms.artikel`), compound-head plural
 prediction, other cases, adjective declension.

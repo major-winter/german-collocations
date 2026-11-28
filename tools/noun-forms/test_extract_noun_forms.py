@@ -102,7 +102,7 @@ class NounTests(unittest.TestCase):
         counts = {"Junis": 34, "Juni": 9000}
         genitive, plural, kein_plural = x.choose_noun("Juni", "der", juni, counts, 9000)
         self.assertEqual((plural, kein_plural), (None, False))
-        self.assertTrue(genitive)
+        self.assertEqual(genitive, "Junis")
         sonntag = nouns(noun_entry("Sonntag", "masculine", plural=["Sonntage"], genitive=["Sonntags", "Sonntages"]))
         counts = {"Sonntage": 400, "Sonntags": 700, "Sonntages": 3}
         self.assertEqual(x.choose_noun("Sonntag", "der", sonntag, counts, 5000), ("Sonntags", None, False))
@@ -177,6 +177,13 @@ class AdjectiveTests(unittest.TestCase):
         e = adjectives(adjective_entry("früh", ["früher"], ["am frühesten", "am frühsten"]))
         self.assertEqual(x.choose_adjective("früh", e, {"frühsten": 30, "frühesten": 3}), ("früher", "am frühsten"))
         self.assertEqual(x.choose_adjective("früh", e, {"frühsten": 3, "frühesten": 3}), ("früher", "am frühesten"))
+
+    def test_one_hit_of_the_superlative_is_enough_by_design(self):
+        # The -sten surface counts twice (surface and declined form): one hit of
+        # "trostlosesten" is evidence, one hit of a declined comparative is not.
+        e = adjectives(adjective_entry("trostlos", ["trostloser"], ["am trostlosesten"]))
+        self.assertEqual(x.choose_adjective("trostlos", e, {"trostlosesten": 1}), ("trostloser", "am trostlosesten"))
+        self.assertIsNone(x.choose_adjective("trostlos", e, {"trostlosere": 1}))
 
     def test_a_bare_positive_entry_has_no_row(self):
         e = adjectives(adjective_entry("ganz", positive_only=True))

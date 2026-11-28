@@ -13,7 +13,7 @@ Last ranked: 2026-11-29 (product-builder, propose mode; noun forms and adjective
 1. **Noun forms and adjective degrees on the word page**
    (*des Wortes · die Worte / Wörter*, *besser · am besten*), the twin of
    #94 and #99, from the Wiktionary extract with a corpus rule. Nouns about
-   87 % of the lab's 7,194, adjectives a deliberately small 21 %. Size
+   87 % of the lab's 7,194, adjectives evidence-gated (734 rows shipped, 364 of the 1,735 frequent ADJ lemmas, 21 %). Size
    **M**. Two additive tables (migration 021), offline TSVs copied to the
    VM; no gate. Status: `built` (#101; branches `backend-feature-noun-forms`, `frontend-feature-noun-forms-line`), spec
    `docs/superpowers/specs/2026-11-29-noun-forms-and-degrees-design.md`
