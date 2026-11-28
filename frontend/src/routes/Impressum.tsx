@@ -20,6 +20,15 @@ export function Impressum() {
                     Die Beispielsätze und Häufigkeiten stammen aus der Leipzig Corpora Collection (Universität
                     Leipzig). Die Verbindungen werden automatisch ermittelt und können Fehler enthalten.
                 </p>
+                <p>
+                    Die Verbformen (Präsens, Präteritum, Partizip II, Hilfsverb) stammen aus dem{' '}
+                    <a href="https://de.wiktionary.org/">Wiktionary</a> (deutschsprachige Ausgabe, über die
+                    Extraktion von <a href="https://kaikki.org/">kaikki.org</a>) und stehen unter der Lizenz{' '}
+                    <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">
+                        Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 4.0
+                    </a>
+                    . Die Verbformen wurden ausgewählt und neu angeordnet, nicht inhaltlich verändert.
+                </p>
             </section>
         </LegalPage>
     );

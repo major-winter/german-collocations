@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #94), and add it to the index.
+(next: #95), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -70,6 +70,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
 - [#92](#92) Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
 - [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
+- [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
 
 ---
 
@@ -4859,3 +4860,77 @@ dependency change.
 dark: the prepositional and subject groups split; tapping *der Vertreter*
 opens "Vertreter ... sich treffen" in the *sich treffen* row; sublabel
 contrast 5.45:1 light, 7.09:1 dark; no horizontal overflow.
+
+<a id="94"></a>
+## 94. Labelled verb forms: `verb_forms` from the German Wiktionary
+
+**Date.** 2026-11-28. Branch `backend-feature-verb-forms`. Part A of
+`docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`; the user
+approved Wiktionary as the source (CC BY-SA, attribution on the Impressum).
+Numbers #90-#93 belong to the frontend agent's unmerged branches; this entry
+depends on none of them.
+
+**Problem.** A verb page showed no *trifft / traf / getroffen*; the corpus has
+the forms (`word_lemmas`) but unlabelled, and ending rules cannot label strong
+or prefixed verbs.
+
+**Source, verified before building.** Not the English-edition file the design
+named (kaikki.org `kaikki.org-dictionary-German.jsonl`, 1.1 GB, deprecated) but
+the raw **German-edition** extract `downloads/de/de-extract.jsonl.gz` (310 MB;
+the server gives about 100 KB/s per connection, eight parallel range requests
+fetch it in minutes). Its top-level `forms` of a `pos: "verb"`, `lang_code:
+"de"` entry carry exactly the tags needed: `["present"]` with
+`pronouns: ["er","sie","es"]`, `["past"]` with `["ich"]`,
+`["participle-2","perfect"]`, `["auxiliary","perfect"]` with the form `haben`
+or `sein` (both listed for *fahren*, *schwimmen*, *anfangen*). Rows with a
+`source` key are the Flexion tables and ignored. Licence: de.wiktionary states
+CC BY-SA 4.0 (de.wiktionary.org/wiki/Wiktionary:Lizenzbestimmungen).
+
+**Decision.**
+- `tools/verb-forms/extract_verb_forms.py` (Python, stdlib, offline, README,
+  unit tests on real entry shapes) writes `verb_forms.tsv`: 14,387 German verb
+  lemmas (of 75,857 verb entries; the rest lack a present, past, participle or
+  auxiliary form). All German verbs, not only the lab's 3,543, so a lab
+  re-export needs no re-extraction; the table is under 2 MB.
+- Migration `020_add_verb_forms.sql`: `verb_forms(verb PK, praesens,
+  praeteritum, partizip, hilfsverb IN haben|sein|beide)`, keyed by the lemma
+  without "sich ". Additive.
+- `database/scripts/load-verb-forms.ts` (+ `src/verbFormsTsv.ts`, tested):
+  one transaction, DELETE then INSERT, refuses an empty file or over 1%
+  malformed lines, reports lab verbs without forms. Compose service
+  `load-verb-forms` in `compose.yml` and `compose.prod.yml` (checked in both).
+- `CollocationStore.findVerbForms(lemma)`: one primary-key lookup, only on the
+  verb side, after the lab pairs resolved the lemma (also when the page has no
+  pairs). `VerbNounPairs.forms: VerbForms | null`, typed optional so frontend
+  fixtures written earlier compile; the API always sends it.
+- First value in file order wins (*wurde* before *ward*); a participle equal to
+  the infinitive is skipped when another exists (*können*: *gekonnt*, not
+  *können*); several entries of one word are merged, auxiliaries unioned.
+- Impressum "Daten" section: one paragraph naming the Wiktionary, kaikki.org and
+  the licence (German). This is the only frontend file touched.
+
+**Spot-check (dev database, 25 headwords).** *treffen* trifft/traf/getroffen
+haben; *stellen, machen, zerstören, verletzen, verstehen* (verstanden, no
+*ge-*), *denken* (dachte/gedacht), *bringen, nehmen, geben, wissen* (weiß/
+wusste/gewusst), *haben, können* correct; *gehen, kommen, bleiben, werden*
+(wird/wurde/geworden) take *sein*; *fahren, laufen, schwimmen, anfangen* are
+*beide*; *anfangen* keeps the particle (fängt an / fing an / angefangen);
+*festnehmen* nimmt fest; reflexive *befinden* resolves through the stripped
+lemma. *Entscheidung* and *Frage* (nouns) get `forms: null`. Known gap:
+`/wort/sein` resolves to a non-verb headword and shows no forms (an existing
+headword-POS matter, not touched). Coverage: 2,975 of 3,169 lab verb lemmas
+(94%) have forms; the rest are mostly lab lemma errors (*innehaen,
+eincommerzbankgeben, schlafsen*) plus some rare real verbs (*überquern*,
+*kofinanzieren*).
+
+**Frontend consumes** (follow-up for the ui-implementer): `verbNounPairs.forms`
+when `side === "verb"` and not null: `praesens`, `praeteritum`, `partizip`,
+`hilfsverb` (`haben` | `sein` | `beide`) -> "er trifft · er traf · hat
+getroffen" (`beide`: "hat/ist gefahren"). The existing frontend branch that
+derives a forms line from attested forms should prefer this field and keep its
+fallback for null.
+
+**Deploy.** Migration, copy `verb_forms.tsv` to `data/` on the VM, `docker
+compose -f compose.prod.yml --profile manual build migrate load-verb-forms
+backend frontend`, `run --rm load-verb-forms`, then `up -d` (CLAUDE.md failure
+class 1).

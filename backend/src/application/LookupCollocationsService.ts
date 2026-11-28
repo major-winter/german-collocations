@@ -1,4 +1,4 @@
-import type { CollocationResponse, VerbNounPairs } from "@collocations/types";
+import type { CollocationResponse, VerbForms, VerbNounPairs } from "@collocations/types";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
@@ -50,9 +50,17 @@ export class LookupCollocationsService implements LookupCollocations {
       if (pairs.length > 0) {
         // On a noun page every pair's noun is the headword (#69).
         const article = side === "noun" ? pairs[0].nounArticle : null;
-        return { side, lemma: candidate, article, pairs: toVerbNounPairs(pairs, side) };
+        const forms = await this.#findForms(side, candidate);
+        return { side, lemma: candidate, article, pairs: toVerbNounPairs(pairs, side), forms };
       }
     }
-    return { side, lemma: candidates[candidates.length - 1], article: null, pairs: [] };
+    const lemma = candidates[candidates.length - 1];
+    return { side, lemma, article: null, pairs: [], forms: await this.#findForms(side, lemma) };
+  }
+
+  // Decision #94: only a verb page has forms; keyed without "sich ".
+  async #findForms(side: PageSide, lemma: string): Promise<VerbForms | null> {
+    if (side !== "verb") return null;
+    return this.#store.findVerbForms(lemma.replace(/^sich /, ""));
   }
 }
