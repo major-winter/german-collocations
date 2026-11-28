@@ -5,6 +5,10 @@ import type {
   Headword,
 } from "../../application/ports/out/CollocationStore.ts";
 import type { LabVerbPair } from "../../domain/collocations.ts";
+import type {
+  GovernedPrepositionData,
+  GovernedPrepositionRow,
+} from "../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../domain/verbNounPhrases.ts";
 import { foldRows } from "./foldRows.ts";
 import { resolveHeadword } from "./headword.ts";
@@ -477,5 +481,41 @@ export class PgCollocationStore implements CollocationStore {
       [lemma],
     );
     return result.rows[0] ?? null;
+  }
+
+  // Decision #99: the verb's own rows, each with its preposition's total over
+  // all verbs, plus the table's grand total (two scans of the 12 MB table,
+  // about 8 ms measured). Counts are bigint sums, read as numbers (all far
+  // below 2^53).
+  async findGovernedPrepositions(verbLemmaId: number): Promise<GovernedPrepositionData> {
+    const result = await this.#pool.query<GovernedPrepositionRow & { globalTotal: number }>(
+      `WITH own AS (
+         SELECT preposition_lemma_id, grammatical_case, count
+         FROM verb_prepositions WHERE verb_lemma_id = $1
+       ),
+       totals AS (
+         SELECT preposition_lemma_id, SUM(count)::float8 AS total
+         FROM verb_prepositions
+         WHERE preposition_lemma_id IN (SELECT preposition_lemma_id FROM own)
+         GROUP BY preposition_lemma_id
+       )
+       SELECT l.lemma AS preposition, own.grammatical_case AS "case", own.count,
+              totals.total AS "prepositionTotal",
+              (SELECT SUM(count)::float8 FROM verb_prepositions) AS "globalTotal"
+       FROM own
+       JOIN totals USING (preposition_lemma_id)
+       JOIN lemmas l ON l.id = own.preposition_lemma_id
+       ORDER BY own.count DESC`,
+      [verbLemmaId],
+    );
+    return {
+      rows: result.rows.map(({ preposition, case: kase, count, prepositionTotal }) => ({
+        preposition,
+        case: kase,
+        count,
+        prepositionTotal,
+      })),
+      globalTotal: result.rows[0]?.globalTotal ?? 0,
+    };
   }
 }

@@ -1,5 +1,6 @@
 import type { CollocationEntry, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
+import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
 
 // Driven (outbound) port: everything the collocation use case needs from
@@ -26,4 +27,6 @@ export interface CollocationStore {
   findLabVerbPairs(side: PageSide, lemma: string): Promise<LabVerbPair[]>;
   /** The verb's labelled forms (#94), null when unknown. `lemma` has no "sich " prefix. */
   findVerbForms(lemma: string): Promise<VerbForms | null>;
+  /** The verb's attached prepositional phrases by preposition and case, with global totals (#99, resumes #52). */
+  findGovernedPrepositions(verbLemmaId: number): Promise<GovernedPrepositionData>;
 }

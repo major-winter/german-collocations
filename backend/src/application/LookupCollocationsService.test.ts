@@ -16,6 +16,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findAdjectiveAttributes: async () => [],
     findLabVerbPairs: async () => [],
     findVerbForms: async () => null,
+    findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
     ...overrides,
   };
 }
@@ -89,6 +90,35 @@ test("a noun page never asks for verb forms (#94)", async () => {
   );
   const result = await service.lookup("Kritik");
   assert.equal(result?.verbNounPairs?.forms, null);
+});
+
+test("a verb page returns its governed prepositions (#99)", async () => {
+  const asked: number[] = [];
+  const service = new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 7, text: "warten" }, pos: "VERB" }),
+      findGovernedPrepositions: async (id) => {
+        asked.push(id);
+        return {
+          rows: [{ preposition: "auf", case: "Akkusativ", count: 100, prepositionTotal: 1000 }],
+          globalTotal: 1_000_000,
+        };
+      },
+    }),
+  );
+  const result = await service.lookup("warten");
+  assert.deepEqual(asked, [7]);
+  assert.deepEqual(result?.rektion, [{ preposition: "auf", case: "Akkusativ" }]);
+});
+
+test("a noun page and a word without a lemma have no Rektion and never ask the store (#99)", async () => {
+  const failing = { findGovernedPrepositions: async () => { throw new Error("must not be called"); } };
+  const noun = await new LookupCollocationsService(fakeStore(failing)).lookup("Kritik");
+  assert.deepEqual(noun?.rektion, []);
+  const noLemma = await new LookupCollocationsService(
+    fakeStore({ ...failing, resolveHeadword: async () => ({ lemma: null, pos: "VERB" }) }),
+  ).lookup("warten");
+  assert.deepEqual(noLemma?.rektion, []);
 });
 
 test("a noun page drops the adjacency verb section in favour of lab pairs", async () => {
