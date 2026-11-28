@@ -255,6 +255,50 @@ test("forms are found for a verb that only has reflexive pairs (#94)", async () 
   assert.equal((await lookup.lookup("befinden"))!.verbNounPairs!.forms?.praeteritum, "befand");
 });
 
+test("a pair with passive examples reads as a passive phrase, on both pages (#95)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.word("Kugel", { pos: "NOUN" });
+  await seed.labPair("treffen", "Kugel", { relation: "obl", prep: "von", phraseNoun: "von einer Kugel" });
+  await seed.labPair("treffen", "Schwarze", { relation: "obl", prep: "in", phraseNoun: "ins Schwarze" });
+  const passive = ["Er wurde von einer Kugel getroffen.", "Sie wurden von Kugeln getroffen."];
+  for (const [i, sentence] of passive.entries()) {
+    await seed.labPairExample("treffen", "Kugel", i + 1, sentence, { verb: "getroffen", noun: "Kugel" }, "obl", "von");
+  }
+  await seed.labPairExample("treffen", "Schwarze", 1, "Er traf ins Schwarze.", { verb: "traf", noun: "Schwarze" }, "obl", "in");
+
+  const verb = (await lookup.lookup("treffen"))!.verbNounPairs!.pairs;
+  const kugel = verb.find((p) => p.chip === "von einer Kugel")!;
+  assert.equal(kugel.voice, "passive");
+  assert.equal(kugel.phrase, "von einer Kugel getroffen werden");
+  assert.equal(verb.find((p) => p.chip === "ins Schwarze")!.voice, "active");
+  assert.equal(verb.find((p) => p.chip === "ins Schwarze")!.phrase, "ins Schwarze treffen");
+
+  const noun = (await lookup.lookup("Kugel"))!.verbNounPairs!.pairs;
+  assert.equal(noun[0].chip, "von einer … getroffen werden");
+  assert.equal(noun[0].partner, "treffen");
+});
+
+test("an example with the noun's own form comes before a look-alike (#95)", async () => {
+  await seed.word("Sturm", { pos: "NOUN" });
+  await seed.labPair("treffen", "Sturm", { relation: "nsubj" });
+  await seed.labPairExample("treffen", "Sturm", 1, "Der neue Stürmer traf fünf Mal.", { verb: "traf", noun: "Stürmer" }, "nsubj");
+  await seed.labPairExample("treffen", "Sturm", 2, "Neben Jamaika traf der Sturm Kuba.", { verb: "traf", noun: "Sturm" }, "nsubj");
+
+  const [pair] = (await lookup.lookup("Sturm"))!.verbNounPairs!.pairs;
+  assert.deepEqual(pair.examples.map((e) => e.sentence), [
+    "Neben Jamaika traf der Sturm Kuba.",
+    "Der neue Stürmer traf fünf Mal.",
+  ]);
+});
+
+test("reflexive marks a lab verb with sich (#95)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.labPair("sich treffen", "Freund", { relation: "obl", prep: "mit", phraseNoun: "mit Freunden" });
+  await seed.labPair("treffen", "Entscheidung");
+  const pairs = (await lookup.lookup("treffen"))!.verbNounPairs!.pairs;
+  assert.deepEqual(pairs.map((p) => [p.relation, p.reflexive]).sort(), [["obj", false], ["obl", true]]);
+});
+
 test("a verb page also finds the verb's reflexive pairs (#60)", async () => {
   await seed.word("stellen", { pos: "VERB" });
   await seed.labPair("stellen", "Frage", { score: 10 });

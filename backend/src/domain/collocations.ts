@@ -4,6 +4,8 @@ import type {
   VerbNounPair,
   VerbNounRelation,
 } from "@collocations/types";
+import { ownFormsFirst } from "./ownForm.ts";
+import { isPassiveAgent, participleOf, passiveExamples, type PairExample } from "./voice.ts";
 import { chipOf, phraseNounWord, phraseOf, type PageSide } from "./verbNounPhrases.ts";
 
 // The domain core: plain data in, plain data out. No SQL, no Express.
@@ -20,26 +22,36 @@ export interface LabVerbPair {
   nounArticle: string | null; // der/die/das, or null when the lab doesn't know (#69)
   score: number;
   pairFreq: number;
-  examples: { sentence: string; verbSurface: string; nounSurface: string }[];
+  examples: PairExample[];
 }
 
-/** The lab pairs as the learner sees them: a chip, a phrase, and examples with the searched side first. */
+/**
+ * The lab pairs as the learner sees them: a chip, a phrase, and examples with
+ * the searched side first. A pair whose examples are all passive (#95) reads
+ * as a passive phrase; examples that show a look-alike of the noun go last.
+ */
 export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounPair[] {
-  return pairs.map((pair) => ({
-    relation: pair.relation,
-    partner: side === "noun" ? pair.verb : pair.noun,
-    chip: chipOf(side, pair.relation, pair.verb, pair.phraseNoun, pair.noun, pair.nounArticle),
-    chipArticle: side === "verb" && pair.relation !== "obl" ? pair.nounArticle : null,
-    phrase: phraseOf(pair.relation, pair.verb, pair.phraseNoun, pair.noun),
-    phraseNoun: phraseNounWord(pair.phraseNoun),
-    score: pair.score,
-    frequency: pair.pairFreq,
-    examples: pair.examples.map((example) => ({
-      sentence: example.sentence,
-      searchWord: side === "noun" ? example.nounSurface : example.verbSurface,
-      collocateWord: side === "noun" ? example.verbSurface : example.nounSurface,
-    })),
-  }));
+  return pairs.map((pair) => {
+    const passive = pair.relation === "obl" && isPassiveAgent(pair.prep, pair.verb, pair.examples);
+    const participle = passive ? participleOf(passiveExamples(pair.verb, pair.examples)) : undefined;
+    return {
+      relation: pair.relation,
+      partner: side === "noun" ? pair.verb : pair.noun,
+      chip: chipOf(side, pair.relation, pair.verb, pair.phraseNoun, pair.noun, pair.nounArticle, participle),
+      chipArticle: side === "verb" && pair.relation !== "obl" ? pair.nounArticle : null,
+      phrase: phraseOf(pair.relation, pair.verb, pair.phraseNoun, pair.noun, participle),
+      phraseNoun: phraseNounWord(pair.phraseNoun),
+      voice: passive ? "passive" : "active",
+      reflexive: pair.verb.startsWith("sich "),
+      score: pair.score,
+      frequency: pair.pairFreq,
+      examples: ownFormsFirst(pair.noun, pair.examples).map((example) => ({
+        sentence: example.sentence,
+        searchWord: side === "noun" ? example.nounSurface : example.verbSurface,
+        collocateWord: side === "noun" ? example.verbSurface : example.nounSurface,
+      })),
+    };
+  });
 }
 
 /**

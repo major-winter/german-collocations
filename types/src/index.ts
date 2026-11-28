@@ -34,6 +34,11 @@ export interface VerbNounPair {
   chipArticle: string | null; // the article inside `chip`, to show muted; null when none (#69)
   phrase: string;       // shown when the chip is open
   phraseNoun: string;   // the noun as written in `phrase` ("Entscheidungen"), for highlighting
+  // Decision #95. 'passive' for an obl pair (von/durch) whose corpus examples are all
+  // passive: `phrase` then reads "von einer Kugel getroffen werden". Optional in the type
+  // so frontend fixtures written earlier compile; the API always sends both fields.
+  voice?: 'active' | 'passive';
+  reflexive?: boolean;  // the lab verb is "sich ..."; the "(sich)"/"sich" in `chip` can be styled without parsing
   score: number;
   frequency: number;
   examples: CollocationExample[];

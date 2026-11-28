@@ -22,14 +22,17 @@ export function pageSide(pos: string | null): PageSide | null {
  * Kritik stehen". A reflexive lab verb ("sich geben") puts its "sich" in
  * front of the noun phrase: "sich Mühe geben". A subject pair is "die
  * Kritik … sich richten", since the verb's own object or complement is
- * unknown.
+ * unknown. A passive agent pair (#95) gets the participle of its examples:
+ * "von einer Kugel getroffen werden".
  */
 export function phraseOf(
   relation: VerbNounRelation,
   verb: string,
   phraseNoun: string,
   noun: string,
+  passiveParticiple?: string,
 ): string {
+  if (passiveParticiple) return `${phraseNoun} ${passiveParticiple} werden`;
   if (relation === "nsubj") return `${phraseNoun} … ${verb}`;
   if (verb.startsWith(REFLEXIVE_PREFIX)) {
     return `${REFLEXIVE_PREFIX}${phraseNoun} ${verb.slice(REFLEXIVE_PREFIX.length)}`;
@@ -53,6 +56,7 @@ export function chipOf(
   phraseNoun: string,
   noun: string,
   nounArticle: string | null,
+  passiveParticiple?: string,
 ): string {
   if (side === "verb") {
     const partner =
@@ -64,7 +68,7 @@ export function chipOf(
 
   const words = phraseNoun.split(" ");
   const phraseWithoutNoun = [...words.slice(0, -1), "…"].join(" ");
-  return phraseOf(relation, verb, phraseWithoutNoun, noun);
+  return phraseOf(relation, verb, phraseWithoutNoun, noun, passiveParticiple);
 }
 
 /** The noun as written in the phrase - its last word ("in der Kritik" -> "Kritik"), for highlighting. */
