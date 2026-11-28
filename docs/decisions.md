@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #90), and add it to the index.
+(next: #91), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -66,6 +66,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#87](#87) Jump strip: the colour legend becomes a row of jump pills, one per group (supersedes #63's legend)
 - [#88](#88) Suggestions as you type: the header field is a combobox over `/api/suggest` (supersedes #77's plain field)
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
+- [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
 
 ---
 
@@ -4713,3 +4714,41 @@ no errors in the backend log. Latency of `/api/suggest` measured on the VM
 through Caddy (1 GB, 1 CPU): 54-81 ms for `Ent`, `Entsch`, `Fra`, `Sport`,
 `Verantw`; the very first request after the restart took 749 ms (cold).
 Smoke traffic: 3 lookups (`Entscheidung` twice, `zzzqqq`), 1 check.
+
+<a id="90"></a>
+## 90. `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+
+**Date.** 2026-11-28. Branch `frontend-bug-treffen-chip-panel-and-labels`.
+Defects 2, 6 and 7 of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`
+(branch `docs-feature-ui-audit-2026-11-28-treffen`); the user approved them.
+
+**Problem.**
+- The reading panel (#84) sits after the whole chip row, so on a phone a tap on
+  *der Vertreter (sich)* opened its sentences 316 px below the tap.
+- On a verb page the jump pills read "Substantive", "mit Präposition",
+  "als Subjekt" while the cards read "Substantiv + treffen",
+  "Präposition + Substantiv + treffen", "Substantiv als Subjekt"; the first
+  pill (the object group) looked like the third.
+- The border of an unselected chip (#81, #86) measured 1.3:1 on the tint.
+
+**Decision.**
+- After a tap, if the opened panel's top is below the middle of the viewport,
+  `scrollIntoView({ block: 'nearest' })` brings it in (`PartnerChips`,
+  `lib/panelScroll.ts`); `behavior: 'auto'` under `prefers-reduced-motion:
+  reduce`. The panel has `scroll-mt-20`, clear of the sticky header. The
+  stronger fix (render the panel after the row that holds the open chip) is not
+  built.
+- Verb pages name the object pill "Objekt" (`lib/jumpGroups.ts`); noun pages
+  keep "Verben".
+- The unselected chip's border is `--pos-c` at 70% mixed into `--border`
+  (was 28%). The audit proposed 55%; measured, that gave 2.5-2.8:1 in light,
+  so 70% was used (3.06-3.58:1 light, 4.8-5.5:1 dark, against the card tint).
+
+**Supersedes.** Nothing; adjusts #81's and #86's chip border and #87's labels.
+No data, API or dependency change.
+
+**Checked.** `npm test` (184), typecheck, frontend lint and build. Headless
+Chrome at 360 and 1280 px, light and dark: tapping *Vertreter* at 360 px
+moves the panel from y 616 to y 358 (bottom on the screen edge); the open
+chip then sits under the sticky header (the "nearest" rule), which is the
+known limit of the small fix.

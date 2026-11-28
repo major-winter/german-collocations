@@ -25,7 +25,8 @@ export function jumpGroups(response: CollocationResponse): JumpGroup[] {
     if (pairs) {
         const pos = partnerSection(pairs.side);
         const labels: Record<VerbNounRelation, string> = {
-            obj: wordClassStyle(pos).label,
+            // Decision #90: the pill names what the card says. On a noun page the partners are "Verben", on a verb page the nouns are the object.
+            obj: pairs.side === 'noun' ? wordClassStyle(pos).label : 'Objekt',
             obl: 'mit Präposition',
             nsubj: 'als Subjekt',
         };

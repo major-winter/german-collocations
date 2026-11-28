@@ -198,8 +198,9 @@
   font-weight: 700;
   letter-spacing: 0.06em;
 }
+/* Decision #90: 70% (was 28%) so the chip's edge reaches 3:1 on the tint. */
 .pos-card button[aria-pressed='false'] {
-  border-color: color-mix(in oklch, var(--pos-c) 28%, var(--border));
+  border-color: color-mix(in oklch, var(--pos-c) 70%, var(--border));
 }
 
 /* The sticky header (69 px) plus 11 px: a jump or a focus on a card leaves

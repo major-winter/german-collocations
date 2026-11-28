@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { panelNeedsScroll } from '@/lib/panelScroll.ts';
 
 // Decisions #60, #83: a row of partner chips, one of them open. Used by the
 // verb pairs and by every other partner group, so all partners share one shape.
@@ -18,6 +19,21 @@ interface PartnerChipsProps {
 }
 
 export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChipsProps) {
+    const panel = useRef<HTMLDivElement>(null);
+
+    // Decision #90: the panel sits after the whole row, so on a phone it can
+    // open a screen below the tap. Bring it in, with no animation when the
+    // learner asked for none. Runs after the click's state has rendered.
+    function open(chipIndex: number) {
+        onOpen(chipIndex);
+        requestAnimationFrame(() => {
+            const el = panel.current;
+            if (!el || !panelNeedsScroll(el.getBoundingClientRect().top, window.innerHeight)) return;
+            const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            el.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+        });
+    }
+
     return (
         <>
             <div className="flex flex-wrap gap-2 md:gap-1.5 mb-1.5">
@@ -26,7 +42,7 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
                         key={chip.key}
                         type="button"
                         aria-pressed={openIndex === chipIndex}
-                        onClick={() => onOpen(chipIndex)}
+                        onClick={() => open(chipIndex)}
                         className={cn(
                             'group/chip inline-flex bg-background min-h-11 md:min-h-8 items-center rounded-full border px-4 md:px-3 py-1 text-sm transition-colors hover:bg-accent/50',
                             // --pos-c is set by a word-class card (index.css); outside one the open chip stays foreground ink.
@@ -38,7 +54,11 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
                     </button>
                 ))}
             </div>
-            {openIndex !== null && children}
+            {openIndex !== null && (
+                <div ref={panel} className="scroll-mt-20">
+                    {children}
+                </div>
+            )}
         </>
     );
 }
