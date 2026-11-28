@@ -217,6 +217,21 @@
   background: var(--background);
 }
 
+/* Decision #93 "Mit sich / ohne sich": a group that holds both readings of a
+   verb is two labelled rows, split by a hairline. The sublabel is German
+   content, so serif; --pos-other keeps it above 4.5:1 on every tint. */
+.chip-subgroup + .chip-subgroup {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklch, var(--pos-c) 30%, var(--background));
+}
+.chip-sublabel {
+  margin-bottom: 0.375rem;
+  color: var(--pos-other);
+  @apply font-serif;
+  font-size: 0.9375rem;
+}
+
 /* The sticky header (69 px) plus 11 px: a jump or a focus on a card leaves
    its top edge clear of the header. */
 .pos-card { scroll-margin-top: 5rem; }

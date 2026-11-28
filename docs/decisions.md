@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #93), and add it to the index.
+(next: #94), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -69,6 +69,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
 - [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
 - [#92](#92) Formenzeile: the headword wears its word-class colour and a verb page lists the forms found in its sentences (supersedes #63 and the heading part of #82)
+- [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
 
 ---
 
@@ -4818,3 +4819,43 @@ dark, noun 5.96:1 / 10.26:1; forms line and label 4.74:1 light / 7.66:1 dark.
 `/wort/treffen` shows *getroffen · trifft · traf · trafen*; `/wort/Frage` and
 `/wort/Entscheidung` get the blue headword and no line. No horizontal
 overflow at 360 px.
+
+<a id="93"></a>
+## 93. Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
+
+**Date.** 2026-11-28. Branch `frontend-feature-sich-split`. Signature move 3 of
+`docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md` (also
+defect 4); the user approved it, including the two supersessions below. The
+"muted (sich)" variant of defect 4 is not built.
+
+**Problem.** *treffen* means *meet*, *hit*, *affect* and *decide*, and the
+page mixed them. Four chips ended in an unexplained "(sich)" (*der Vertreter
+(sich)*), which an A2 learner reads as noise, yet it is the biggest sense
+split the data already marks.
+
+**Decision.**
+- On a verb page, a group whose chips are partly reflexive (chip text with
+  "(sich)" or starting with "sich ", `lib/sichSplit.ts`, with a test) is shown
+  as two rows, each under a small serif sublabel and split by a hairline:
+  the lemma (*treffen*) first, then *sich treffen*. The dominant sense keeps
+  leading; each row stays in rank order.
+- Inside the reflexive row the chip drops its "(sich)" or leading "sich ":
+  *der Vertreter*, *zu einem Gespräch*. The open phrase keeps its "sich"
+  (*Vertreter ... sich treffen*). The open panel appears under the row that
+  holds the open chip; one chip is still open per group. Chip bars (#91) are
+  still scaled to the strongest chip of the whole group, not per row.
+- A group of one kind is not split and keeps the chip text as before; noun
+  pages are unchanged.
+- The rows are `role="group"` named by the sublabel (the visible sublabel is
+  `aria-hidden` so it is not read twice).
+
+**Supersedes.** The chip text of #69 ("(sich)" inside the chip) where a group
+is split, and #60's single ranked row per group. Sense labels beyond
+*sich treffen* need the backend (product-builder candidate 4 of the audit);
+`PartnerChips`' `subgroup` label is where they would plug in. No data, API or
+dependency change.
+
+**Checked.** Headless Chrome on `/wort/treffen`, 360 and 1280 px, light and
+dark: the prepositional and subject groups split; tapping *der Vertreter*
+opens "Vertreter ... sich treffen" in the *sich treffen* row; sublabel
+contrast 5.45:1 light, 7.09:1 dark; no horizontal overflow.
