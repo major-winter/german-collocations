@@ -1,4 +1,5 @@
-import type { CollocationResponse, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { CollocationResponse, GovernedPreposition, VerbForms, VerbNounPairs } from "@collocations/types";
+import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
@@ -25,16 +26,27 @@ export class LookupCollocationsService implements LookupCollocations {
       : null;
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs };
+      return { word, collocations: [], verbNounPairs, rektion: [] };
     }
 
-    const [adjacencyEntries, attributeEntries] = await Promise.all([
+    const [adjacencyEntries, attributeEntries, rektion] = await Promise.all([
       this.#store.findAdjacencyCollocations(lemma.id),
       this.#store.findAdjectiveAttributes(lemma.id),
+      this.#findRektion(side, lemma),
     ]);
 
     const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
-    return { word, collocations, verbNounPairs };
+    return { word, collocations, verbNounPairs, rektion };
+  }
+
+  // Decision #99: only a verb page has Rektion; the headword's lemma is the
+  // key of verb_prepositions, so no "sich " handling.
+  async #findRektion(
+    side: PageSide | null,
+    lemma: { id: number; text: string },
+  ): Promise<GovernedPreposition[]> {
+    if (side !== "verb") return [];
+    return governedPrepositions(lemma.text, await this.#store.findGovernedPrepositions(lemma.id));
   }
 
   // Decision #60: the searched word first, then its dominant lemma's

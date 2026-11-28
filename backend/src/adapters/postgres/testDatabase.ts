@@ -223,6 +223,15 @@ export function seeder(pool: Pool) {
       );
     },
 
+    /** A verb's attached prepositional phrase (#99, table verb_prepositions); both lemmas must be seeded. */
+    async verbPreposition(verb: string, preposition: string, grammaticalCase: string, count: number): Promise<void> {
+      await pool.query(
+        `INSERT INTO verb_prepositions (verb_lemma_id, preposition_lemma_id, grammatical_case, count)
+         VALUES ($1, $2, $3, $4)`,
+        [idOf(lemmaIds, verb), idOf(lemmaIds, preposition), grammaticalCase, count],
+      );
+    },
+
     /** A collocation-lab noun's article (#69). */
     async labNounGender(noun: string, article: "der" | "die" | "das"): Promise<void> {
       await pool.query(`INSERT INTO lab_noun_genders (noun, article) VALUES ($1, $2)`, [noun, article]);

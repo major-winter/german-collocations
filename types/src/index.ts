@@ -62,11 +62,21 @@ export interface VerbNounPairs {
   forms?: VerbForms | null;
 }
 
+// Decision #99: a preposition a verb governs ("warten auf + Akk."); the case is
+// null when the corpus does not settle it. The label text is the frontend's.
+export interface GovernedPreposition {
+  preposition: string;
+  case: 'Akkusativ' | 'Dativ' | null;
+}
+
 export interface CollocationResponse {
   word: string;
   collocations: CollocationEntry[];
   // null when the searched word is neither a noun nor a verb.
   verbNounPairs: VerbNounPairs | null;
+  // Decision #99: the verb's governed prepositions, at most two; [] on a noun
+  // page and for a verb without a clear one.
+  rektion: GovernedPreposition[];
 }
 
 export type WordSuggestion = { word: string; frequency: number; score: number };

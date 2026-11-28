@@ -377,3 +377,49 @@ test("a noun page carries the headword's article and the written noun (#69)", as
   assert.equal(pairs.pairs[0].phrase, "Entscheidungen treffen");
   assert.equal(pairs.pairs[0].phraseNoun, "Entscheidungen");
 });
+
+// Decision #99: the Rektion line. Rates are relative to the whole table, so
+// the seed has a second verb that spreads over the same prepositions.
+async function seedRektion(): Promise<void> {
+  await seed.word("warten", { pos: "VERB" });
+  await seed.word("stehen", { pos: "VERB" });
+  await seed.word("Kritik", { pos: "NOUN" });
+  await seed.word("auf", { pos: "ADP" });
+  await seed.word("in", { pos: "ADP" });
+  await seed.word("an", { pos: "ADP" });
+  await seed.verbPreposition("warten", "auf", "Akkusativ", 120);
+  await seed.verbPreposition("warten", "auf", "Dativ", 10);
+  await seed.verbPreposition("warten", "in", "Dativ", 20);
+  await seed.verbPreposition("stehen", "auf", "Dativ", 100);
+  await seed.verbPreposition("stehen", "in", "Dativ", 2000);
+  await seed.verbPreposition("stehen", "an", "Dativ", 100);
+}
+
+test("a verb page carries its governed preposition with the case (#99)", async () => {
+  await seedRektion();
+  const result = await lookup.lookup("warten");
+  assert.deepEqual(result!.rektion, [{ preposition: "auf", case: "Akkusativ" }]);
+});
+
+test("a verb with no clear preposition, and a noun page, have no Rektion (#99)", async () => {
+  await seedRektion();
+  assert.deepEqual((await lookup.lookup("stehen"))!.rektion, []);
+  assert.deepEqual((await lookup.lookup("Kritik"))!.rektion, []);
+});
+
+test("the store reads rows by lemma id and returns nothing for an unknown verb (#99)", async () => {
+  await seedRektion();
+  const store = new PgCollocationStore(db.pool);
+  const { rows } = await db.pool.query<{ id: number }>("SELECT id FROM lemmas WHERE lemma = 'warten'");
+  const data = await store.findGovernedPrepositions(rows[0].id);
+  assert.deepEqual(
+    data.rows.map((r) => [r.preposition, r.case, r.count, r.prepositionTotal]),
+    [
+      ["auf", "Akkusativ", 120, 230],
+      ["in", "Dativ", 20, 2020],
+      ["auf", "Dativ", 10, 230],
+    ],
+  );
+  assert.equal(data.globalTotal, 2350);
+  assert.deepEqual(await store.findGovernedPrepositions(999999), { rows: [], globalTotal: 0 });
+});
