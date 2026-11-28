@@ -288,11 +288,21 @@
 }
 /* Decision #84: the reading panel. A sentence is upright serif ink (#82's
    serif role); the open phrase above it is a size larger than a lemma. */
+/* Decision #100 (Satzbild): the phrase is 22 px and balanced, so
+   "Entscheidungen treffen" is one line at 360 px; a sentence is 19 px with a
+   1.55 leading, no ragged orphans (pretty) and German hyphenation (the line
+   carries lang="de"). */
 @utility type-reading-phrase {
-  @apply font-serif text-2xl leading-tight;
+  @apply font-serif leading-tight;
+  font-size: 1.375rem;
+  text-wrap: balance;
 }
 @utility type-example {
-  @apply font-serif text-lg leading-relaxed text-foreground;
+  @apply font-serif text-foreground;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  text-wrap: pretty;
+  hyphens: auto;
 }
 @utility type-lemma {
   @apply font-serif text-lg;
@@ -315,15 +325,28 @@
   color: var(--muted-foreground);
 }
 .speak-button:hover { color: var(--foreground); }
+/* The open phrase: text and button in a row (SpokenLine `row`); the button
+   aligns with the first line and keeps its 44 px hit area. */
+.speak-row {
+  display: flex;
+  align-items: flex-start;
+}
+.speak-row .speak-button {
+  flex: none;
+  margin: -0.5rem -0.75rem -0.75rem 0;
+}
 .speak-button-on,
 .speak-button-on:hover {
   background-color: var(--pos-noun);
   color: var(--background);
 }
+/* Decision #100: the panel sits on the card tint, so the wash is the page
+   ground with a hint of noun blue (4 %): every word-class colour stays at
+   4.5:1 or more on it, which a blue wash over the tint did not (adjective 3.96). */
 .speaking {
   border-radius: 0.25rem;
-  background: color-mix(in oklab, var(--pos-noun) 8%, var(--background));
-  box-shadow: 0 0 0 6px color-mix(in oklab, var(--pos-noun) 8%, var(--background));
+  background: color-mix(in oklab, var(--pos-noun) 4%, var(--background));
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--pos-noun) 4%, var(--background));
 }
 
 /* Decision #92: the verb forms line under the headword. */
