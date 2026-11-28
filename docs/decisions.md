@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #96), and add it to the index.
+(next: #97), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -72,6 +72,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
 - [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
 - [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
+- [#96](#96) Papier und Tinte: a warm paper ground and ink-dark night replace the neutral grey palette (supersedes #63's neutral palette and the tint values of #86)
 
 ---
 
@@ -5049,3 +5050,46 @@ three times, `zzzqqq`), 1 check.
 `dc build backend frontend` and `dc up -d --no-deps backend frontend`. The
 `verb_forms` table stays (additive, unused by the old code); do not drop it
 unless asked.
+
+<a id="96"></a>
+## 96. Papier und Tinte: a warm reading ground (supersedes #63's neutral palette and the tint values of #86)
+
+**Date.** 2026-11-29. Branch `frontend-feature-paper-and-ink`. Design 1,
+variant A "Papier" of the 2026-11-29 round of ten designs; the user approved
+it (variant B, an ink header band, was not chosen).
+
+**Problem.** The shell was pure white or near-black with grey neutrals (#63):
+the only identity was the word-class colours and the serif. White behind long
+serif sentences is tiring on a phone at night, and `0.985` text on `0.145` was
+18:1, more than reading needs.
+
+**Decision.** Only the neutral tokens in `index.css` change; layout, the
+word-class colours and every component stay.
+- Light: ground `oklch(0.978 0.012 85)`, ink `oklch(0.22 0.02 60)`, card
+  `0.995 0.005 85`, muted text `0.5 0.02 70`, border `0.86 0.015 80`, field
+  border `0.58 0.02 70`, ring `0.42 0.03 60`. The logo mark (`bg-foreground`)
+  turns warm ink with it.
+- Dark: warm charcoal ground `oklch(0.2 0.01 70)`, text `0.93 0.01 85`, muted
+  `0.72 0.012 80`, border `oklch(1 0.01 80 / 17%)`.
+- Tints (supersede #86's numbers): light L 0.962 / C 0.018 (was 0.965 / 0.017;
+  "other" is `0.95 0.004 85`, was neutral), dark L 0.265 / C 0.03 (was 0.255),
+  "other" `0.265 0.005 80`.
+- `--pos-verb` in light mode is lowered from `oklch(0.55 0.14 58)` to
+  `oklch(0.53 0.14 58)`: on the new tint 0.55 was 4.43:1. The other
+  word-class colours are unchanged.
+- `--primary`, `--popover`, `--input` follow the warm neutrals so buttons and
+  menus do not stay grey on cream.
+
+**Contrast (measured in Chrome from the computed colours, WCAG 2.1).** Light:
+text on ground 16.29, muted on ground 5.66; class colour on its tint (heading
+text, spine) noun 5.36, verb 4.91, adjective 4.66, preposition 5.76, other
+5.19; muted on tints 5.22 to 5.45; the 70 % chip border (#90) on the tint
+3.15 to 3.62; the weight bar (#91) on the chip ground 4.84 to 6.05; the open
+chip text 4.84 to 6.05; ring 8.0; field border 4.0. Dark: text 14.74, muted
+7.33; class colour on tint 6.90 to 8.58; chip border on tint 4.56 to 5.44;
+bars 8.18 to 10.26; ring 8.17; field border 4.22. Nothing is below AA.
+
+**Cost.** No dependency, no font, no request; the same CSS size.
+
+**Reversible** in one commit (colour only).
+
