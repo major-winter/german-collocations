@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #97), and add it to the index.
+(next: #98), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -73,6 +73,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
 - [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
 - [#96](#96) Papier und Tinte: a warm paper ground and ink-dark night replace the neutral grey palette (supersedes #63's neutral palette and the tint values of #86)
+- [#97](#97) Vorlesen: a speaker icon on the open phrase and every example sentence, using only an on-device German voice (`localService === true`); no such voice, no icon
 
 ---
 
@@ -5092,4 +5093,42 @@ bars 8.18 to 10.26; ring 8.17; field border 4.22. Nothing is below AA.
 **Cost.** No dependency, no font, no request; the same CSS size.
 
 **Reversible** in one commit (colour only).
+
+<a id="97"></a>
+## 97. Vorlesen: read-aloud with an on-device German voice only
+
+**Date.** 2026-11-29. Branch `frontend-feature-read-aloud`. Design 2, variant
+A "Nachklang" of the 2026-11-29 round of ten designs; the user approved it.
+From variant B, as the proposal suggested for A: the playing wash and the
+"Langsam" toggle.
+
+**Problem.** A collocation is also a sound (*Entscheidungen treffen*,
+*beantworten*). The learner had to leave for another site to hear it.
+
+**Decision.**
+- The open phrase and every example sentence in a reading panel end with a
+  speaker button (`SpokenLine`). A tap reads that line with the browser's
+  `speechSynthesis`; tapping again stops it. While it plays the line has a
+  soft noun-blue wash and the button is solid. Never auto-plays.
+- **Voice rule (#72).** Only a voice with `localService === true` and a
+  language of `de`, `de-*` or `de_*` is used (`pickGermanLocalVoice` in
+  `lib/speech.ts`, de-DE preferred), read again on `voiceschanged`. Network
+  voices are never used: Chrome desktop's "Google Deutsch" streams the text to
+  Google, which would be an external request from the page. If there is no
+  such voice (or no `speechSynthesis`), **no icon and no Langsam toggle are
+  rendered at all**; the page looks as before.
+- "Langsam" (rate 0.7) is a toggle in the panel footer with the note "Stimme
+  Ihres Geräts". It is component state: nothing is stored (#71).
+- Markup: `aria-label="Anhören"`, `aria-pressed` while playing, `lang="de"` on
+  the line. Tap area 44 x 44 px, drawn circle 28 px; the negative margins keep
+  line heights unchanged. The wash is a colour change, so reduced motion needs
+  nothing.
+
+**Known cost.** At 360 px the icon after the 24 px open phrase wraps to its own
+line (the phrase fills the line); a smaller one-line phrase (design "Satzbild")
+would fix it. Voice quality depends on the device; the interface does not
+claim a native speaker.
+
+**Cost.** About 2 KB of JS, no request, no font, no dependency (the `Volume2`
+icon is from lucide, already in use).
 

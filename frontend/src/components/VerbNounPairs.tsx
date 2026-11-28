@@ -9,6 +9,7 @@ import { groupPairs, headingParts, initialOpen, openAfterClick } from '@/lib/ver
 import { partnerSection, wordClassStyle } from '@/lib/wordClass.ts';
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
+import { SpokenLine } from './SpokenLine.tsx';
 import type { VerbNounPair, VerbNounPairs as VerbNounPairsData, VerbNounRelation } from '@collocations/types';
 
 interface VerbNounPairsProps {
@@ -47,11 +48,11 @@ function OpenPair({ pair, side, lemma, colors }: {
 
     return (
         <ReadingPanel>
-            <p className="type-reading-phrase">
+            <SpokenLine text={pair.phrase} className="type-reading-phrase">
                 {highlightCollocates(pair.phrase, searchedWord, partnerWord, colors.partner, colors.searched)}
-            </p>
+            </SpokenLine>
             {pair.examples.map((example, exampleIndex) => (
-                <p key={exampleIndex} className="type-example">
+                <SpokenLine key={exampleIndex} text={example.sentence} className="type-example">
                     {highlightCollocates(
                         example.sentence,
                         example.searchWord,
@@ -59,7 +60,7 @@ function OpenPair({ pair, side, lemma, colors }: {
                         cn(colors.partner, 'font-semibold'),
                         colors.searched,
                     )}
-                </p>
+                </SpokenLine>
             ))}
         </ReadingPanel>
     );

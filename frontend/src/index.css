@@ -297,6 +297,35 @@
 @utility type-lemma {
   @apply font-serif text-lg;
 }
+/* Decision #97: the trailing speaker button of a line of German. The tap
+   area is 44 px square (padding plus negative margins, so no line grows);
+   the drawn circle is 28 px. Playing: a soft noun-blue wash on the line and a
+   solid circle. A colour change only, so reduced motion needs nothing. */
+.speak-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: -0.75rem -0.5rem -0.75rem 0.125rem;
+  padding: 0.5rem;
+  background-clip: content-box;
+  border-radius: 999px;
+  vertical-align: middle;
+  color: var(--muted-foreground);
+}
+.speak-button:hover { color: var(--foreground); }
+.speak-button-on,
+.speak-button-on:hover {
+  background-color: var(--pos-noun);
+  color: var(--background);
+}
+.speaking {
+  border-radius: 0.25rem;
+  background: color-mix(in oklab, var(--pos-noun) 8%, var(--background));
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--pos-noun) 8%, var(--background));
+}
+
 /* Decision #92: the verb forms line under the headword. */
 @utility type-forms {
   @apply font-serif text-lg text-muted-foreground;

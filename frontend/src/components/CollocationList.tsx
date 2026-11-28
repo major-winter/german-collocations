@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
+import { SpokenLine } from './SpokenLine.tsx';
 import { chipWeights } from '@/lib/chipWeight.ts';
 import { initialOpenGroups, openGroupChip } from '@/lib/partnerChips.ts';
 import { StatusMessage } from './StatusMessage.tsx';
@@ -24,9 +25,9 @@ function OpenEntry({ word, entry, section }: { word: string; entry: CollocationE
         // No example sentence: the bare pair, so the chip still opens to something.
         return (
             <ReadingPanel>
-                <p className="type-reading-phrase">
+                <SpokenLine text={`${word} ${entry.word}`} className="type-reading-phrase">
                     <span className="font-semibold">{word}</span> <span className={partnerColor}>{entry.word}</span>
-                </p>
+                </SpokenLine>
                 <p className="text-sm text-muted-foreground">Noch keine Beispielsätze.</p>
             </ReadingPanel>
         );
@@ -34,9 +35,9 @@ function OpenEntry({ word, entry, section }: { word: string; entry: CollocationE
     return (
         <ReadingPanel>
             {entry.examples.map((example, i) => (
-                <p key={i} className="type-example">
+                <SpokenLine key={i} text={example.sentence} className="type-example">
                     {highlightCollocates(example.sentence, example.searchWord, example.collocateWord, `${partnerColor} font-semibold`)}
-                </p>
+                </SpokenLine>
             ))}
         </ReadingPanel>
     );
