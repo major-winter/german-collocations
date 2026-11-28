@@ -223,6 +223,28 @@ export function seeder(pool: Pool) {
       );
     },
 
+    /** A noun's forms (#101, table noun_forms), keyed by the lab lemma. */
+    async nounForms(
+      noun: string,
+      forms: { genitiv?: string | null; plural?: string | null; keinPlural?: boolean },
+    ): Promise<void> {
+      await pool.query(`INSERT INTO noun_forms (noun, genitiv, plural, kein_plural) VALUES ($1, $2, $3, $4)`, [
+        noun,
+        forms.genitiv ?? null,
+        forms.plural ?? null,
+        forms.keinPlural ?? false,
+      ]);
+    },
+
+    /** An adjective's degrees (#101, table adjective_forms), keyed by the lemma. */
+    async adjectiveForms(adjective: string, komparativ: string, superlativ: string): Promise<void> {
+      await pool.query(`INSERT INTO adjective_forms (adjective, komparativ, superlativ) VALUES ($1, $2, $3)`, [
+        adjective,
+        komparativ,
+        superlativ,
+      ]);
+    },
+
     /** A verb's attached prepositional phrase (#99, table verb_prepositions); both lemmas must be seeded. */
     async verbPreposition(verb: string, preposition: string, grammaticalCase: string, count: number): Promise<void> {
       await pool.query(

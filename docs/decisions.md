@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #101), and add it to the index.
+(next: #102), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -77,6 +77,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#98](#98) Kompakte Pruefung: a failed check shows the struck phrase and the best correction, the other suggestions in a `<details>` (changes the layout of #70/#74/#76)
 - [#99](#99) Rektion line on verb pages ("Mit Präposition: auf + Akk."): resumes #52, supersedes its ranking and display, adds a method to the #68 port
 - [#100](#100) Satzbild: the open phrase is one 22 px line with its speaker icon, sentences are 19 px with German hyphenation, the reading panel loses its plate (refines #84 and #86; fixes the known icon wrap of #97)
+- [#101](#101) Noun forms and adjective degrees from the German Wiktionary, chosen by corpus count (`des Wortes · die Worte / Wörter`, `besser · am besten`): tables `noun_forms` and `adjective_forms`, an offline extractor with two small hand lists, API fields `nounForms` / `adjectiveForms` (twin of #94 and #99)
 
 ---
 
@@ -5377,3 +5378,127 @@ migration, no data load; `test:db` skipped (no backend file in the diff).
   CSS `index-BFw28I3C.css` contains `.speak-row` and `hyphens:auto`.
 - Smoke traffic in `usage_counts`: none (page routes and `/api/suggest` only,
   no lookup or check call).
+
+
+## #101
+
+### Noun forms and adjective degrees on the word page (2026-11-29)
+
+**Context.** A noun page showed the article (#69) and nothing else about the
+word's shape; an adjective page showed nothing. The design is
+`docs/superpowers/specs/2026-11-29-noun-forms-and-degrees-design.md`, from the
+probe of the full German Wiktionary extract (the extract of #94). Wiktionary
+lists the forms but its order cannot choose between them: first-wins is wrong
+for 24 % of plurals and 48 % of genitive pairs. The corpus counts choose.
+
+**Decision.**
+
+- **Tables (migration 021, additive).** `noun_forms(noun PK, genitiv, plural,
+  kein_plural)` and `adjective_forms(adjective PK, komparativ, superlativ)`,
+  keyed by lemma text. The article stays in `lab_noun_genders` (#69). Loaders
+  `load-noun-forms.ts` and `load-adjective-forms.ts` with a parse module each
+  (`nounFormsTsv.ts`, `adjectiveFormsTsv.ts`): one transaction, `DELETE` then
+  insert, refuse an empty file or over 1 % malformed lines, like #94. Services
+  `load-noun-forms` and `load-adjective-forms` in **both** `compose.yml` and
+  `compose.prod.yml` (checked one by one with `config --services`).
+- **Extractor `tools/noun-forms/extract_noun_forms.py`** (stdlib, offline, laptop
+  only; 30 unit tests on real entry shapes). The rule is in named constants:
+  entry of the app's gender only; plural = most frequent candidate by surface
+  count (`words.frequency`, not lemma counts); floor 3 hits for nouns of
+  frequency >= 100 (hides a plural nobody uses, silent, not "kein Plural");
+  a second plural needs 10 hits, 5 % of the first and not to be another case of
+  the singular; an invariant plural (*Euro*) wins when the other has under
+  10 %; genitive (der/das) by corpus where the candidates share a stem
+  (*Raums / Raumes*), first-wins where they do not (*Herrn, Nachbarn*);
+  `kein_plural` only where Wiktionary itself lists none. Adjectives: both
+  degrees listed and at least 2 corpus hits (declined comparative plus the
+  superlative's surface and declined forms; never the bare comparative, which
+  is also "ein russischer Soldat").
+- **Two hand lists, an explicit exception to "boring and minimal"**, each entry
+  with a reason in the code and a test that fails if one is dropped.
+  `NOUN_OVERRIDES` (21): *Medium* (*Media* is the English word in "Social
+  Media") and *Praxis* (*Praktiken* is the plural of *Praktik*) get their
+  plural set by hand (*Medien*, *Praxen*; the rule alone would show *Praktiken*
+  first, which is wrong); the 12 months and 7 weekdays get no plural (the corpus
+  has *Junis, Julis, Auguste, Sonntage* from rare use), genitive kept.
+  `ADJECTIVE_OVERRIDES` (5, as approved, no sixth): *viel, wenig, gern, bald,
+  oft*, written regardless of the corpus.
+- **API.** `CollocationResponse.nounForms` and `.adjectiveForms` beside
+  `rektion` (#99), optional in the type like `forms` (#94), always sent.
+  `CollocationStore.findNounForms(lemma)` / `findAdjectiveForms(lemma)`, one
+  primary-key `SELECT` each. `nounForms` only when the page is a noun page,
+  keyed by the lab lemma that matched (also without a lemma mapping);
+  `adjectiveForms` only on a page that is neither noun nor verb page, keyed by
+  the dominant lemma (the row is the signal). A verb page asks for neither.
+  Tables empty or not loaded: both are `null`, the page shows no line.
+- **Impressum.** Both "Die Verbformen" sentences now read "Die Verbformen,
+  Pluralformen, Genitivformen und Steigerungsformen", the first with the
+  parenthesised list extended (Plural, Genitiv, Komparativ, Superlativ).
+  Datenschutz unchanged: nothing is stored (#72). The derived tables are CC BY-SA
+  4.0; `data/` is gitignored.
+- **Frontend** (branch `frontend-feature-noun-forms-line`): one muted line
+  under the headword, `des Wortes · die Worte / Wörter` (no label), `die
+  Banken`, `kein Plural`; adjective `Steigerung: besser · am besten`.
+
+**Deviation from the design, and why.** The adjective key set is every lemma
+with an attributive adjective row and a lemma frequency >= 3 (16,708), not
+only those the tagger files under ADJ (11,050). spaCy files *gut, nah, teuer,
+tot, schwer, stark* under ADV (#79), so the stricter set would have shown no
+line on *gut*, which the design's own tests require. Result: 734 rows (including
+the 5 overrides) instead of the probe's 509; of the 1,735 ADJ-dominant lemmas with frequency >= 50 it still
+gives the probe's 364. Read 77 of the 231 added rows: the forms are right;
+a few are mostly adverbs or doubtful as adjectives (*recht, ferner, arg*), accepted. Evidence uses the
+literal design rule (no `[:-1] + 'e'` branch); it reproduces the probe's 364.
+
+**Spot-check (dev database, through the inbound port, 2026-11-29).** Before:
+neither field existed. After, genitive / plural:
+
+| Word | nounForms |
+|---|---|
+| Entscheidung | - / Entscheidungen |
+| Frage | - / Fragen |
+| Wort | Wortes / Worte / Wörter |
+| Bank | - / Banken / Bänke |
+| Mutter | - / Mütter |
+| Mensch | Menschen / Menschen |
+| Herr | Herrn / Herren |
+| Geld | Geldes / Gelder |
+| Haus | Hauses / Häuser |
+| Euro | Euros / Euro |
+| Medium | Mediums / Medien |
+| Praxis | - / Praxen |
+| Juni | Junis / none |
+| Sonntag | Sonntags / none |
+| Menschheit | kein Plural |
+| Raum | Raums / Räume (corpus picks *Raums*) |
+| Eltern | no row (no lab article) |
+
+Adjectives: *gut* besser / am besten, *hoch* höher / am höchsten, *nah* näher /
+am nächsten, *teuer* teurer / am teuersten, *viel* mehr / am meisten (override);
+*russisch* and *tot*: no line. Looking up *besser* finds *gut*'s row (dominant
+lemma). Looking up *Gut* resolves to the same lemma as *gut* (existing headword
+resolution) and shows the adjective line, not a noun line.
+
+**Row counts.** `noun_forms.tsv` 6,089 rows (probe: 6,275 matched lab nouns
+including those with nothing to say; the 186 feminine nouns whose plural the
+floor hid have no row): 5,484 with a plural, 3,367 with a genitive (probe 3,367
+of 3,368), 420 `kein_plural` (probe 421), 9 double plurals (*Bank, Block,
+Departement, Junge, Labor, Monitor, Saison, Tumor, Wort*; the probe's 11 minus
+*Medium* and *Praxis*). 1,105 of the 7,194 lab nouns have no row. The TSV is
+6,089 lines; `adjective_forms.tsv` 734.
+
+**Impressum accuracy.** "Ausgewählt und neu angeordnet, nicht inhaltlich verändert" holds for the corpus-chosen rows; the hand lists (5 adjectives, *Medium*, *Praxis*, months and weekdays) are set by hand. Accepted for the attribution sentence.
+
+**Left out (as in the design).** Article gap-fill for the 2,909 lab-pair nouns
+without `lab_noun_genders` (needs `noun_forms.artikel`), compound-head plural
+prediction, other cases, adjective declension.
+
+**Cost.** Under 2 MB in Postgres; one primary-key lookup per noun or adjective
+page; response grows by under 100 bytes. Nothing runs on the VM that did not.
+
+**Deploy.** Generate the TSVs on the laptop (done), `scp` both to
+`/root/german-collocations/data/` (confirm the live checkout with `docker
+inspect`, failure class 4), compare md5, then `build` `migrate load-noun-forms
+load-adjective-forms backend frontend` with `--profile manual`, `run --rm`
+migrate and both loaders, `up -d`, check `StartedAt`. Merge the backend branch
+before the frontend branch.

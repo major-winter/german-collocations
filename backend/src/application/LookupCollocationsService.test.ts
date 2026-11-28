@@ -16,6 +16,8 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findAdjectiveAttributes: async () => [],
     findLabVerbPairs: async () => [],
     findVerbForms: async () => null,
+    findNounForms: async () => null,
+    findAdjectiveForms: async () => null,
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
     ...overrides,
   };
@@ -132,4 +134,74 @@ test("a noun page drops the adjacency verb section in favour of lab pairs", asyn
   );
   const result = await service.lookup("Kritik");
   assert.deepEqual(result?.collocations.map((c) => c.word), ["scharf"]);
+});
+
+test("a noun page returns the forms of the lab noun that matched (#101)", async () => {
+  const asked: string[] = [];
+  const forms = { genitiv: null, plural: "Kritiken", keinPlural: false };
+  const service = new LookupCollocationsService(
+    fakeStore({
+      findNounForms: async (lemma) => {
+        asked.push(lemma);
+        return forms;
+      },
+    }),
+  );
+  const result = await service.lookup("Kritiken");
+  assert.deepEqual(asked, ["Kritik"]);
+  assert.deepEqual(result?.nounForms, forms);
+  assert.equal(result?.adjectiveForms, null);
+});
+
+test("a noun page without a lemma still gets its forms (#101)", async () => {
+  const service = new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: null, pos: "NOUN" }),
+      findNounForms: async (lemma) => ({ genitiv: null, plural: lemma + "n", keinPlural: false }),
+    }),
+  );
+  assert.equal((await service.lookup("Kritik"))?.nounForms?.plural, "Kritikn");
+});
+
+test("a verb page asks for neither noun nor adjective forms (#101)", async () => {
+  const failing = {
+    findNounForms: async () => { throw new Error("must not be called"); },
+    findAdjectiveForms: async () => { throw new Error("must not be called"); },
+  };
+  const result = await new LookupCollocationsService(
+    fakeStore({ ...failing, resolveHeadword: async () => ({ lemma: { id: 1, text: "warten" }, pos: "VERB" }) }),
+  ).lookup("warten");
+  assert.equal(result?.nounForms, null);
+  assert.equal(result?.adjectiveForms, null);
+});
+
+test("an adjective page returns the degrees of the dominant lemma, and never asks for noun forms (#101)", async () => {
+  const asked: string[] = [];
+  const service = new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 3, text: "gut" }, pos: "ADV" }),
+      findNounForms: async () => { throw new Error("must not be called"); },
+      findAdjectiveForms: async (lemma) => {
+        asked.push(lemma);
+        return { komparativ: "besser", superlativ: "am besten" };
+      },
+    }),
+  );
+  const result = await service.lookup("besser");
+  assert.deepEqual(asked, ["gut"]);
+  assert.deepEqual(result?.adjectiveForms, { komparativ: "besser", superlativ: "am besten" });
+  assert.equal(result?.nounForms, null);
+});
+
+test("an unknown lemma has no forms and a lemma-less adjective page asks nothing (#101)", async () => {
+  const result = await new LookupCollocationsService(fakeStore()).lookup("Kritik");
+  assert.equal(result?.nounForms, null);
+  assert.equal(result?.adjectiveForms, null);
+  const noLemma = await new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: null, pos: "ADJ" }),
+      findAdjectiveForms: async () => { throw new Error("must not be called"); },
+    }),
+  ).lookup("gut");
+  assert.equal(noLemma?.adjectiveForms, null);
 });

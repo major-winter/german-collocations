@@ -242,6 +242,45 @@ test("a verb page carries the verb's forms, a noun page none (#94)", async () =>
   assert.equal(noun!.verbNounPairs!.forms, null);
 });
 
+test("a noun page carries the noun's forms, with and without a plural (#101)", async () => {
+  await seed.word("Wort", { pos: "NOUN" });
+  await seed.word("Menschheit", { pos: "NOUN" });
+  await seed.word("Frage", { pos: "NOUN" });
+  await seed.labPair("sagen", "Wort");
+  await seed.labPair("retten", "Menschheit");
+  await seed.labPair("stellen", "Frage");
+  await seed.nounForms("Wort", { genitiv: "Wortes", plural: "Worte / Wörter" });
+  await seed.nounForms("Menschheit", { keinPlural: true });
+
+  assert.deepEqual((await lookup.lookup("Wort"))!.nounForms, {
+    genitiv: "Wortes", plural: "Worte / Wörter", keinPlural: false,
+  });
+  assert.deepEqual((await lookup.lookup("Menschheit"))!.nounForms, {
+    genitiv: null, plural: null, keinPlural: true,
+  });
+  assert.equal((await lookup.lookup("Frage"))!.nounForms, null);
+  assert.equal((await lookup.lookup("Wort"))!.adjectiveForms, null);
+});
+
+test("an adjective page carries its degrees, found by its dominant lemma (#101)", async () => {
+  await seed.word("besser", { lemma: "gut", pos: "ADV", posShare: 0.55 });
+  await seed.word("gut", { pos: "ADV", posShare: 0.55 });
+  await seed.adjectiveForms("gut", "besser", "am besten");
+
+  const result = await lookup.lookup("besser");
+  assert.deepEqual(result!.adjectiveForms, { komparativ: "besser", superlativ: "am besten" });
+  assert.equal(result!.nounForms, null);
+  assert.equal((await lookup.lookup("gut"))!.adjectiveForms?.superlativ, "am besten");
+});
+
+test("a verb page has neither noun nor adjective forms (#101)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.labPair("treffen", "Entscheidung");
+  const verb = await lookup.lookup("treffen");
+  assert.equal(verb!.nounForms, null);
+  assert.equal(verb!.adjectiveForms, null);
+});
+
 test("a verb without a forms row has forms null (#94)", async () => {
   await seed.word("stellen", { pos: "VERB" });
   await seed.labPair("stellen", "Frage");
