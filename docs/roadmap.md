@@ -14,8 +14,7 @@ Last ranked: 2026-11-29 (product-builder, propose mode; Rektion line added at th
    #52 from the loaded but unused `verb_prepositions` table. Shows the
    governed preposition and its case, which the app never states. Size
    **S to M**. No migration; one store method, a domain rule, one line of
-   UI. Needs a read-only check that prod's table matches dev. Status:
-   `proposed`, spec
+   UI. Prod's table was verified identical to dev. Status: `built` (#99), spec
    `docs/superpowers/specs/2026-11-29-verb-rektion-line-design.md`.
 2. **"Passt das zusammen?" for adjective + noun** (*schwerer Regen* →
    Nicht typisch, *starker Regen*). The check (#70) is the app's

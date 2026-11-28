@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #96), and add it to the index.
+(next: #100), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -72,6 +72,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#93](#93) Mit sich / ohne sich: on a verb page a group with reflexive and other chips is two labelled rows (supersedes the chip text of #69 and #60's single ranked row per group)
 - [#94](#94) Labelled verb forms: a `verb_forms` table from the German Wiktionary (CC BY-SA 4.0), `VerbNounPairs.forms` on a verb page
 - [#95](#95) Passive phrases ("von einer Kugel getroffen werden"), `voice` and `reflexive` on a pair, own-form example order
+- [#99](#99) Rektion line on verb pages ("Mit Präposition: auf + Akk."): resumes #52, supersedes its ranking and display, adds a method to the #68 port
 
 ---
 
@@ -5049,3 +5050,95 @@ three times, `zzzqqq`), 1 check.
 `dc build backend frontend` and `dc up -d --no-deps backend frontend`. The
 `verb_forms` table stays (additive, unused by the old code); do not drop it
 unless asked.
+
+<a id="99"></a>
+## 99. Rektion line on verb pages: "Mit Präposition: auf + Akk." (resumes #52, supersedes its ranking and display, adds one method to the #68 port)
+
+**Date.** 2026-11-29. Branch `backend-feature-verb-rektion`. Spec
+`docs/superpowers/specs/2026-11-29-verb-rektion-line-design.md`; the user
+approved it with the changes below. Numbers #96-#98 are taken by the
+ui-implementer's unmerged branches; this entry skips them on purpose, and the
+"(next: #N)" counter and the end of this file will conflict on merge (resolve
+by keeping every entry and the counter at the highest number plus one).
+
+**What.** A verb page shows one muted line under the forms line (#92):
+**Mit Präposition:** auf + <abbr title="Akkusativ">Akk.</abbr>, at most two
+prepositions, no line when the corpus does not settle one. Data: the
+`verb_prepositions` table (migration 009, loader kept by #68), no migration,
+no reload; prod's table was verified identical to dev (99,547 rows, sum
+960,496, md5 `c7a188fb89a6855d6d9e7338a44c0240`).
+
+**Supersedes and resumes.** #52 built a pill callout ("warten auf
+(Akkusativ)", share >= 0.2, no lift); #68 paused it because nothing showed
+it. This entry resumes it and supersedes #52's *ranking* (share >= 0.3 and
+lift >= 3 now) and its *display* (one muted line with abbreviated cases, not
+coloured pills). It adds `findGovernedPrepositions(verbLemmaId)` to the
+`CollocationStore` port (#68 removed the old one; the new one returns the
+verb's rows and the table total, the rule stays out of SQL). #68's other
+points stand.
+
+**Rule** (pure, `backend/src/domain/governedPrepositions.ts`, query time):
+sum a verb's rows over case per preposition; keep count >= 20, share of the
+verb's attached PPs >= 0.3, lift >= 3 (share over the preposition's rate in the
+table); drop genitive prepositions (*wegen, während, trotz, laut, statt* plus
+*anstatt, innerhalb, außerhalb, anhand, aufgrund, infolge, mittels*) and the
+reviewed `NOT_REKTION` pairs; sort by count, keep two. Case: fixed table for
+the one-case prepositions (Akk.: für um durch gegen ohne; Dat.: aus bei mit
+nach seit von zu außer gegenüber), corpus majority at >= 0.6 for the nine
+two-way ones, else no case. Lift 3, not 1.5: 1.5 lets the locative *in*
+through on 47 of the top 400 verbs (*finden in*), 3 drops exactly those. The
+lift test is cross-multiplied so an exact 3.0 is not lost to float rounding.
+
+**Review of the shown lines.** 487 verbs, 493 lines overall (spec: 505 / 511
+before guards; the guards removed 18 pairs). Of the 98 verbs with a line among the 400
+most frequent lab verbs I read the 86 most frequent and added three to `NOT_REKTION` (*meinen
+mit, überraschen mit, senken auf*) on top of the ten from the spec, 13 in all.
+The user accepts about 85 % precision on shown lines; `NOT_REKTION` is the
+safety valve, extended when a learner or a reviewer finds another.
+
+**Spot-check** (20 headwords plus the five regression verbs, dev database,
+through `LookupCollocationsService` on the real adapter; before: no line on
+every page, nothing read the table). After:
+
+| Headword | Line |
+|---|---|
+| Entscheidung, Frage | none (nouns) |
+| treffen, stehen, kommen, geben, halten, beginnen, spielen, lernen | none |
+| warten | auf + Akk. |
+| freuen | auf + Akk. · über + Akk. |
+| denken, glauben | an + Akk. |
+| teilnehmen | an + Dat. |
+| hoffen, antworten | auf + Akk. |
+| gehören | zu + Dat. |
+| bestehen | aus + Dat. |
+| bitten | um + Akk. |
+| helfen | bei + Dat. |
+| rechnen | mit + Dat. |
+| verlieben | in + Akk. |
+| leiden | unter + Dat. |
+| träumen | von + Dat. |
+| fragen | nach + Dat. |
+| sprechen, entscheiden, kämpfen, arbeiten, wohnen | none (recall gap, as in the spec) |
+| gelten | für + Akk. |
+| informieren, verfügen | über + Akk. |
+| handeln | um + Akk. |
+| beschäftigen | mit + Dat. |
+
+Identical to the spec's table; the five regression verbs all show a right line.
+
+**Cost.** One extra query on a verb page, run in the existing `Promise.all`.
+`EXPLAIN (ANALYZE)` for *treffen* (the widest verb, 5,711 PPs): 28 ms
+execution; typical verbs under 10 ms. No precomputed table needed.
+
+**Frontend.** `lib/rektion.ts` (items, abbreviations, `Akk.`/`Dat.` with the
+full word as the `abbr` title) and a block in `routes/Word.tsx` after the forms
+line, the label in the "In den Sätzen:" style and the content in `type-forms`;
+no new colour. Screenshots at 360 and 1280 px, light and dark, of `/wort/warten`,
+`/wort/treffen`, `/wort/Entscheidung`: warten gains the line, the other two are
+unchanged. The check card is untouched (follow-up: add the case to its wording).
+
+**Tests.** 13 unit tests for the rule (thresholds at their edges, the guards,
+the case rules), 2 service tests, 3 database tests, 5 frontend tests.
+
+**Deploy.** Rebuild and restart backend and frontend; no migration, no data
+load. A response without `rektion` (older backend) shows no line.
