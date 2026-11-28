@@ -496,3 +496,38 @@ SELECT relation,
 FROM (SELECT *, (pmi IS NULL OR pmi >= 5 OR 100.0*f/fn >= 10) AS keep FROM judged) t
 GROUP BY relation;
 ```
+
+## Appendix B: second sample, marked before the rule was run (build, 2026-11-29)
+
+15 headwords the thresholds were not tuned on. The marks (same W / b / G
+definitions as above) were made from the dev API's lists, **before** the
+migration, the new columns and the filter existed on the dev database, so
+the builder could not see PMI or noun share. They are the builder's German
+judgement and the user should veto any of them. Rank order of the
+`/api/collocations/<word>` list (obj, then nsubj), nouns with the verb as
+partner, verbs with the noun:
+
+```
+obj
+Kritik GGGGGbbGbb     Erfolg GGGGGbWGbG     Rolle GGGGbbWbGb
+Rechnung GGGWGbbGbG   Ziel GGGGGWbGGG       Bett WGWGbbWG
+Tür GGGGbGbWbG        Brief GbbGbbWbbG      lesen bbbGGbGbbG
+öffnen GGbbGWbbbb     bezahlen GWGGGbbGWG   verlieren GbWGWGGbbG
+Student GWGbbWWbWW    Lehrer bWbWW          Hilfe GbbGGGbGGb
+nsubj
+Kritik bWGGbGbGbW     Erfolg GGbbbbWbWW     Rolle GGGbWWbWWW
+Rechnung GWbW         Ziel bWGWbWGbWb       Bett b
+Tür GGGGbGWbbW        Brief bbGbbGWWWW      lesen bGbbbWWW
+öffnen GGGGGWbbbb     bezahlen bbbbWbWbWb   verlieren GWbWbbbbWW
+Student GWbWbWbWWW    Lehrer GWbWWWWWWb     Hilfe bGWbWWbWWW
+```
+
+Marks the builder is least sure of: obj *Erfolg ... bescheiden* (W, parser
+artefact), *Rolle innehatten* (W, inflected lemma), *Rolle zudenken /
+zukommen* (b), *Rechnung offenhaben* (W), *Bett verfügen* (W, "über ...
+verfügen"), *Bett finden* (W), *Brief übergeben* (W), *Geld bezahlen* (W),
+*Tür beschädigen* (W), *Studenten ausbilden / fördern / einladen /
+unterstützen* (W, free combinations; some would call them b), *Lehrer
+machen* (W); nsubj *Kritik werden / loben* (W), *Hilfe ankommen* (G),
+*Student absolvieren* (W) and every nsubj verb of a person noun (*Lehrer
+sagen / fragen*, W).
