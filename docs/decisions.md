@@ -5053,6 +5053,34 @@ three times, `zzzqqq`), 1 check.
 `verb_forms` table stays (additive, unused by the old code); do not drop it
 unless asked.
 
+### Follow-up: deployed to production (2026-11-29, #96-#98)
+
+Merge `e4d8645` of `main` (branch `frontend-feature-compact-check`, which
+contains `frontend-feature-paper-and-ink` #96 and `frontend-feature-read-aloud`
+#97), carrying #96 (paper and ink palette), #97 (read-aloud) and #98 (compact
+check card). Server checkout moved from `c82a16a` to `e4d8645` (`ce18a98`, a
+docs-only commit, is in between). Frontend-only: no migration, no data load,
+backend untouched.
+
+**Built.** `dc build frontend` only (image created 18:06:39 UTC), then
+`dc up -d --no-deps frontend`; the frontend container started 18:06:42 UTC,
+after its image. The `IMPRESSUM_*` variables were present.
+
+**Checked.** `npm test` (238, also on the merged `main`), typecheck, frontend
+lint and build; `test:db` not run (no backend change). Live: `/`,
+`/wort/treffen`, `/wort/Frage`,
+`/wort/Entscheidung?pruefen=eine%20Entscheidung%20machen` 200;
+`/api/suggest?q=Entsch` 200; `/api/collocations/zzzqqq` 404;
+`/api/check?q=Sport%20machen` 200; `/api/collocations/Entscheidung` 200 and
+contains `treffen`; the served bundle `index-BGXHagvn.js` contains "Anhören"
+(the read-aloud button's label) and "weitere Vorschläge"; the backend log has
+no errors. Smoke traffic: 2 lookups (`Entscheidung`, `zzzqqq`), 1 check, 2
+suggest calls (the `/wort/...` page requests are served by the frontend and the
+SPA's own API calls do not run in curl).
+
+**Rollback.** On the VM `git checkout c82a16a`, then `dc build frontend` and
+`dc up -d --no-deps frontend`. No migration ran.
+
 <a id="96"></a>
 ## 96. Papier und Tinte: a warm reading ground (supersedes #63's neutral palette and the tint values of #86)
 
