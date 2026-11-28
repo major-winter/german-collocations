@@ -203,6 +203,20 @@
   border-color: color-mix(in oklch, var(--pos-c) 70%, var(--border));
 }
 
+/* Decision #91 "Gewicht": a 3 px bar along the chip's bottom edge, as wide as
+   the chip's log share of its group's strongest chip. On the open chip it
+   is drawn in the page ground. The chip clips it to its pill shape. */
+.chip-weight {
+  position: absolute;
+  inset: auto auto 0 0;
+  height: 3px;
+  background: var(--pos-c, var(--foreground));
+  pointer-events: none;
+}
+.pos-card button[aria-pressed='true'] .chip-weight {
+  background: var(--background);
+}
+
 /* The sticky header (69 px) plus 11 px: a jump or a focus on a card leaves
    its top edge clear of the header. */
 .pos-card { scroll-margin-top: 5rem; }

@@ -8,6 +8,8 @@ import { panelNeedsScroll } from '@/lib/panelScroll.ts';
 export interface Chip {
     key: string;
     label: ReactNode;
+    /** 0..1 share of the group's strongest chip (lib/chipWeight.ts); omitted: no bar; a lone chip has nothing to be compared with, so none is drawn. */
+    weight?: number;
 }
 
 interface PartnerChipsProps {
@@ -44,13 +46,16 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
                         aria-pressed={openIndex === chipIndex}
                         onClick={() => open(chipIndex)}
                         className={cn(
-                            'group/chip inline-flex bg-background min-h-11 md:min-h-8 items-center rounded-full border px-4 md:px-3 py-1 text-sm transition-colors hover:bg-accent/50',
+                            'group/chip relative overflow-hidden inline-flex bg-background min-h-11 md:min-h-8 items-center rounded-full border px-4 md:px-3 py-1 text-sm transition-colors hover:bg-accent/50',
                             // --pos-c is set by a word-class card (index.css); outside one the open chip stays foreground ink.
                             openIndex === chipIndex && 'border-[color:var(--pos-c,var(--foreground))] bg-[var(--pos-c,var(--foreground))] text-background hover:bg-[var(--pos-c,var(--foreground))]',
                         )}
                     >
                         {/* One inline wrapper: as direct flex items the parts would lose their spaces ("dieEntscheidung"). */}
                         <span>{chip.label}</span>
+                        {chip.weight !== undefined && chips.length > 1 && (
+                            <span aria-hidden="true" className="chip-weight" style={{ width: `${Math.round(chip.weight * 100)}%` }} />
+                        )}
                     </button>
                 ))}
             </div>

@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #91), and add it to the index.
+(next: #92), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -67,6 +67,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#88](#88) Suggestions as you type: the header field is a combobox over `/api/suggest` (supersedes #77's plain field)
 - [#89](#89) Word web: the home page draws its name (Rolle and its partners in word-class colours); the not-found page shows a dashed thread to a "?"
 - [#90](#90) `/wort/treffen` audit, small fixes: an opened panel scrolls into view, jump pills on verb pages are named like their cards, unselected chips get a 3:1 border
+- [#91](#91) Gewicht: each chip carries a bar for its log share of the strongest chip in its group
 
 ---
 
@@ -4752,3 +4753,32 @@ Chrome at 360 and 1280 px, light and dark: tapping *Vertreter* at 360 px
 moves the panel from y 616 to y 358 (bottom on the screen edge); the open
 chip then sits under the sticky header (the "nearest" rule), which is the
 known limit of the small fix.
+
+<a id="91"></a>
+## 91. Gewicht: each chip carries a bar for its log share of the strongest chip in its group
+
+**Date.** 2026-11-28. Branch `frontend-feature-chip-weight`. Signature move 2
+of `docs/superpowers/specs/2026-11-28-frontend-ui-audit-treffen.md`; the user
+approved it.
+
+**Problem.** Ten chips in a row look equally good, although the ranking (#60)
+is lopsided: on `/wort/treffen` *die Entscheidung* (LL 11731) is 12.7x its
+runner-up.
+
+**Decision.**
+- A 3 px bar along the bottom inner edge of every chip, in the card's class
+  colour (in the page ground on the open chip), clipped to the pill. Its width
+  is `ln(value) / ln(strongest value in the group)` (`lib/chipWeight.ts`, with
+  a test): *Vereinbarung* (926) 73%, *Vorsorge* (335) 62%.
+- Verb-noun chips use `score`; other sections use `significance`. Each group is
+  scaled on its own; LL and logDice are never put on one scale (CLAUDE.md).
+- The bar is `aria-hidden` with no `title`: no number is shown.
+- A group with one chip draws no bar (a full bar would claim "strongest" with
+  nothing to compare it with; the audit did not say).
+
+**Supersedes.** Nothing; gives a visible meaning to the order #60 and #43
+already rank by. No data, API or dependency change.
+
+**Checked.** `npm test`, typecheck, frontend lint and build; headless Chrome at
+360 and 1280 px, light and dark, on `/wort/treffen`, `/wort/Frage`,
+`/wort/Entscheidung`.

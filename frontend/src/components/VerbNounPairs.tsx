@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { cn } from '@/lib/utils';
 import { chipParts } from '@/lib/chipParts.ts';
+import { chipWeights } from '@/lib/chipWeight.ts';
 import { highlightCollocates } from '@/lib/highlight.tsx';
 import { headingId, verbNounGroupId } from '@/lib/jumpGroups.ts';
 import { groupPairs, headingParts, initialOpen, openAfterClick } from '@/lib/verbNounGroups.ts';
@@ -86,6 +87,8 @@ export function VerbNounPairs({ data }: VerbNounPairsProps) {
         <section className="mb-6 flex flex-col gap-4">
             {groups.map(({ relation, pairs }) => {
                 const openIndex = openChip[relation];
+                // Decision #91: weights compare LL scores inside this group only.
+                const weights = chipWeights(pairs.map((pair) => pair.score));
                 return (
                     <div key={relation} id={verbNounGroupId(relation)} data-pos={partnerSection(data.side)} className="pos-card">
                         <h3 id={headingId(verbNounGroupId(relation))} tabIndex={-1} className="pos-card-heading">
@@ -96,6 +99,7 @@ export function VerbNounPairs({ data }: VerbNounPairsProps) {
                         <PartnerChips
                             chips={pairs.map((pair, chipIndex) => ({
                                 key: pair.phrase,
+                                weight: weights[chipIndex],
                                 label: chipParts(pair.chip, pair.chipArticle).map((part, partIndex) => (
                                     <span
                                         key={partIndex}
