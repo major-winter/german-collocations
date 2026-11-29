@@ -5738,3 +5738,48 @@ rebuild and restart the backend (`up -d --no-deps backend`). Because the
 columns are nullable and NULL pairs are shown, the order of loader and backend
 does not matter, but the backend must not start before 022 is applied (its query
 selects the new columns), and a failed load changes nothing a visitor sees.
+
+### Follow-up: deployed to production (2026-11-29, #102)
+
+Merge `fdbd986` of `main` (branch `backend-feature-weak-collocation-filter-45`,
+which carries `backend-feature-weak-collocation-filter` and
+`docs-feature-weak-collocations`; no conflicts). The server went from
+`210fd2a` (rollback target) to `fdbd986`. Deployed on the user's explicit
+"deploy", knowing the second-sample good-lost bar is unmet (24 % of obj at
+4.5). The lab repo's `backend-feature-pair-pmi-share` (`beb1062`) was merged
+into its `main` (`e8bccf6`, local only: that repo has no remote). `test`,
+`typecheck`, `lint`, frontend `build` and `test:db` (75 pass) ran green on the
+merged tree.
+
+- md5 on the server equal to the dev export for examples (`b9ba7aa3...`),
+  genders (`6db4b325...`) and manifest (`794508c1...`), so only
+  `lab_verb_pairs.tsv` (md5 `91075875...`, 105,625 lines, equal to the live
+  count) was copied with `scp`; md5 checked after the copy. The old file
+  (md5 `32ae187d...`) stays beside it as `data/lab_verb_pairs.tsv.bak-pre102`.
+- Built `migrate load-lab-verb-pairs backend` (`--profile manual`; frontend
+  source unchanged, not rebuilt; images 01:36 UTC, server clock). Migration
+  `022_add_lab_pair_association.sql` applied (the only one), before the
+  backend restart. Loader: 105,625 pairs, 314,305 examples (0 skipped), 7,194
+  noun genders, 0 malformed.
+- `up -d --no-deps backend`: StartedAt 01:37:17 UTC, after the image build
+  (01:36:22). Backend log: `listening on 3000`, no errors.
+- `SELECT count(*) FROM lab_verb_pairs`: 105,625; rows with `pmi IS NULL`: 0.
+- `/api/collocations/angreifen`: obj chips Stellung, Polizist, Beamte,
+  Atomanlage, Boot among the 23 pairs; no Frau. `/Frau`: heiraten,
+  verwaltigen, belästigen, ermutigen present (16 pairs). `treffen` 21,
+  `Entscheidung` 21, `haben` 27 pairs. `/api/check?q=eine Frau angreifen`:
+  200, `usual`. `/api/collocations/zzzqqq` 404. `/`, `/wort/Wort` 200.
+  `/api/search?q=zzzqqq` answers 200 with `[]` (the search route has no 404).
+- Latency (public, one request each): cold 0.40-0.84 s (angreifen 0.54, Frau
+  0.84, treffen 0.76, Entscheidung 0.40, haben 2.41); warm 0.26-0.83 s
+  (angreifen 0.26, Frau 0.42, treffen 0.39, Entscheidung 0.28, haben 0.83).
+- Smoke traffic in `usage_counts`: about 23 lookups (one a 404), 1 check and
+  2 searches.
+
+Rollback (migration 022 stays: its columns are nullable and additive, older
+code ignores them): on the server, `git checkout 210fd2a`, `docker compose -f
+compose.prod.yml build backend`, `docker compose -f compose.prod.yml up -d
+--no-deps backend`. To restore the old data as well, copy
+`data/lab_verb_pairs.tsv.bak-pre102` over `data/lab_verb_pairs.tsv` and run
+`docker compose -f compose.prod.yml --profile manual run --rm
+load-lab-verb-pairs`.
