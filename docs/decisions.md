@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #102), and add it to the index.
+(next: #103), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -78,6 +78,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#99](#99) Rektion line on verb pages ("Mit Präposition: auf + Akk."): resumes #52, supersedes its ranking and display, adds a method to the #68 port
 - [#100](#100) Satzbild: the open phrase is one 22 px line with its speaker icon, sentences are 19 px with German hyphenation, the reading panel loses its plate (refines #84 and #86; fixes the known icon wrap of #97)
 - [#101](#101) Noun forms and adjective degrees from the German Wiktionary, chosen by corpus count (`des Wortes · die Worte / Wörter`, `besser · am besten`): tables `noun_forms` and `adjective_forms`, an offline extractor with two small hand lists, API fields `nounForms` / `adjectiveForms` (twin of #94 and #99)
+- [#102](#102) Hide frequent but unbound verb-noun pairs from the pages: the lab export writes `pmi` and `noun_share`, migration 022 adds two nullable columns, the lookup hides obj and nsubj pairs with PMI < 5 and noun share < 10 % after the top-10 cut (the check stays whole); the second validation sample did not meet the spec's bar
 
 ---
 
@@ -5538,3 +5539,109 @@ Rollback (a migration does not undo; the two tables are additive and harmless
 to older code): on the server, `git checkout 43032fb`, `docker compose -f
 compose.prod.yml build backend frontend`, `docker compose -f compose.prod.yml
 up -d --no-deps backend frontend`.
+
+## #102
+
+### Hide weak verb-noun pairs: a PMI floor with a light-verb rescue (2026-11-29)
+
+**Status: built, not deployed; the validation below did not meet the spec's
+own bar, the user decides before it ships.**
+
+**Context.** *eine Frau angreifen* (LL 85, rank 8 of 10 on *angreifen*) and
+its kind filled the verb pages of *angreifen*, *verletzen*, *töten* and the
+noun pages of *Frau*, *Mann*, *Mensch*. The lookup took the ten best by LL
+and nothing else, and LL grows with frequency: two frequent words that merely
+meet often outrank a bound pair of rare ones. The design, its measurement on
+30 headwords and the three candidate rules are in
+`docs/superpowers/specs/2026-11-29-weak-collocation-filter-design.md`.
+
+**Decision.**
+
+- **Lab (`collocation-lab`, branch `backend-feature-pair-pmi-share`).**
+  `colloc export` writes two columns after `pair_freq`: `pmi` (3 decimals,
+  `log2(pair_freq * total / (verb_freq * noun_freq))`) and `noun_share`
+  (5 decimals, `pair_freq / noun_freq`), from the marginals of its `pairs`
+  table. A respelled pair (`Beamt`/`Beamte`) carries the winning row's
+  numbers. The examples and genders files are byte-identical to the previous
+  export (md5 checked); only `lab_verb_pairs.tsv` changes.
+- **Migration 022**: `pmi real, noun_share real`, both nullable, no default
+  (no table rewrite). Loader: a 7-column pair line is the old format and loads
+  NULL, a 9-column line the new one, a malformed number is a malformed line;
+  the manifest and the malformed-share check are unchanged.
+- **Lookup** (`buildLabVerbPairsQuery`): after `rn <= 10`, an `obj` or `nsubj`
+  pair is shown only if `pmi >= MIN_PAIR_PMI (5)` or `noun_share >=
+  LIGHT_VERB_NOUN_SHARE (0.10)`; `obl` and rows with NULL `pmi` are always
+  shown. The user approved this rule (spec candidate C, the recommended one),
+  for obj and nsubj, with the filter after the cut: sections may come out
+  short or empty (#60). Nothing else changes: the check (#70) still reads the
+  whole table (`eine Frau angreifen` answers `usual` as before; a dbtest pins
+  it), no API or frontend change, nothing stored about a visitor.
+- **Not done**: the residue of specific but free pairs (*Motorradfahrer
+  verletzen*, *Frau vergewaltigen*) needs a person-noun resource; the lemma
+  errors `verwaltigen` and `groß<sos>iehen` were not touched.
+
+**Spot-check on the real dev data** (the new export loaded; 43,348 obj and
+29,009 nsubj pairs, 0 malformed, 0 NULL). The 30 headwords of the spec, API
+before the migration vs after the load, partners shown across obj + nsubj +
+obl:
+
+| | obj | nsubj | all partners | weak obj (W marks) |
+|---|---|---|---|---|
+| before | 277 | 222 | 717 | 73 |
+| after | 198 | 87 | 503 (-30 %) | 29 |
+
+Per headword, obj before > after and all partners before > after: *Frau* 10 >
+4 and 30 > 16, *Mann* 10 > 4 and 30 > 16, *Mensch* 10 > 4 and 30 > 14 (nsubj
+10 > 0), *verletzen* 10 > 7 and 30 > 18, *angreifen* 10 > 4 and 30 > 22,
+*Haus* 10 > 2, *Kaffee* 10 > 5, *Entscheidung* 10 > 7, *Fehler* 10 > 8,
+*Frage* 10 > 8, *treffen* 10 > 9, *haben*, *machen*, *stellen*, *trinken*,
+*begehen* obj 10 > 10. The obj figures equal the spec's table row for row
+(44 of 73 weak removed, 13 of 161 good lost, 22 of 43 borderline); three
+verb nsubj counts differ by one (*schlagen* 6 > 5, *stellen* 4 > 3,
+*verletzen* 2 > 1), the respelled rows. `/api/collocations/angreifen`: *die
+Frau* is gone from the obj chips. Over the whole table the rule keeps 42 % of
+obj and 30 % of nsubj pairs; 188 of 7,964 nouns lose their whole obj section
+among their top ten, 507 of 5,288 their nsubj section.
+
+**Second sample (the spec's required check, 15 headwords the constants were
+not tuned on).** *Kritik, Erfolg, Rolle, Rechnung, Ziel, Bett, Tür, Brief,
+lesen, öffnen, bezahlen, verlieren, Student, Lehrer, Hilfe.* The marks (W / b
+/ G, builder's judgement) were recorded in the spec (Appendix B), committed
+before the migration or the filter existed on the dev database, from lists
+without PMI or share. Result at the approved constants:
+
+| | weak removed | good lost | borderline lost |
+|---|---|---|---|
+| obj (143 marked) | 17 of 22 (77 %) | **23 of 70 (33 %)** | 24 of 51 |
+| nsubj (133 marked) | 48 of 52 (92 %) | 5 of 29 (17 %) | 38 of 52 |
+
+The spec's bar is "at least half the weak removed and at most 10 % of the
+good lost". Weak removal passes (77 %, 92 %); the good-lost bar fails by a
+wide margin on obj (33 %, against 8 % on the tuning sample). The lost good
+pairs are mostly frequent verbs with a frequent noun at PMI 3-5, below the
+10 % rescue: *Rolle übernehmen* (PMI 2.9), *Rolle einnehmen*, *Ziele
+festlegen / definieren*, *Rechnung einreichen / zahlen*, *Hilfe anbieten /
+suchen / holen*, *Nachrichten lesen*, *Brief verfassen*, *das Bett verlassen*.
+No constants pair on the two samples passes both bars (grid on the marks,
+obj, G lost of 70 / W removed of 22: PMI 4.5 and 10 %: 17 / 14; PMI 4 and
+10 %: 11 / 9; PMI 3.5 and 5 %: 6 / 8; the figures for the tuning sample are in
+the spec). So this is not one badly set constant: on a sample the rule was not
+tuned on, the PMI separates weak from good worse than on the tuning sample,
+and the second sample has few weak pairs (22 of 143). Per the spec, the
+constants are not re-set by the builder; the approved values are in the code
+and the user decides (ship as is, a gentler PMI, or hold). The marks are the
+builder's; the doubtful ones are listed in the spec.
+
+**Cost.** One row-local predicate on at most 30 rows. `EXPLAIN (ANALYZE,
+BUFFERS)` for *haben* (the largest verb), warm, dev: 1.7-1.9 ms before,
+1.6-2.2 ms after. About 0.8 MB for the two columns.
+
+**Deploy.** Copy only `lab_verb_pairs.tsv` (the new 9-column file) to
+`/root/german-collocations/data/`; `lab_verb_pair_examples.tsv`,
+`lab_noun_genders.tsv` and the manifest are byte-identical to the live ones
+(md5 `b9ba7aa3...`, `6db4b325...`, `794508c1...`), check with `md5sum` first.
+The loader replaces all three tables from `/data` in one transaction either
+way. Then migrate (022), run the loader (`--profile manual`, `--build`), and
+rebuild and restart the backend (`up -d --no-deps backend`). Because the
+columns are nullable and NULL pairs are shown, the order of loader and backend
+does not matter, and a failed load changes nothing a visitor sees.

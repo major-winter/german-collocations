@@ -83,6 +83,8 @@ interface LabPairOptions {
   phraseNoun?: string;   // defaults to the noun
   score?: number;
   pairFreq?: number;
+  pmi?: number | null;        // #102; null (the default) = an export without it
+  nounShare?: number | null;
 }
 
 /**
@@ -204,11 +206,13 @@ export function seeder(pool: Pool) {
 
     /** A collocation-lab verb–noun pair, by lemma text (the lab has no ids). */
     async labPair(verb: string, noun: string, options: LabPairOptions = {}): Promise<void> {
-      const { relation = "obj", prep = "", phraseNoun = noun, score = 10, pairFreq = 5 } = options;
+      const {
+        relation = "obj", prep = "", phraseNoun = noun, score = 10, pairFreq = 5, pmi = null, nounShare = null,
+      } = options;
       await pool.query(
-        `INSERT INTO lab_verb_pairs (relation, verb, prep, noun, phrase_noun, score, pair_freq)
-         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
-        [relation, verb, prep, noun, phraseNoun, score, pairFreq],
+        `INSERT INTO lab_verb_pairs (relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [relation, verb, prep, noun, phraseNoun, score, pairFreq, pmi, nounShare],
       );
     },
 

@@ -198,6 +198,20 @@ const COLLOCATIONS_QUERY = `
   ORDER BY r.log_dice DESC
 `;
 
+// Decision #102: LL says a pair is associated, not that it is bound. Two
+// frequent words that merely meet often ("eine Frau angreifen", LL 85,
+// 9 times chance) outrank a bound pair of rare words. A lab obj or nsubj
+// pair is hidden unless PMI (log2 observed over expected) reaches
+// MIN_PAIR_PMI, or the verb carries LIGHT_VERB_NOUN_SHARE of the noun's
+// uses (the light verbs: "Fehler machen" is 25 % of Fehler, PMI 4.1).
+// Tuned on 30 headwords: of 277 judged obj pairs it hides 44 of 73 weak
+// and 13 of 161 good ones; checked on 15 others in the decision. Applied
+// after the top PER_SECTION_LIMIT cut on purpose (a filter before it pulls
+// in rank 11-30, mostly parser artefacts), so a section can come out short
+// or empty (#60). obl is not filtered and the check (#70) reads all pairs.
+const MIN_PAIR_PMI = 5;
+const LIGHT_VERB_NOUN_SHARE = 0.1;
+
 // Decision #60 (docs/decisions.md): collocation-lab pairs for one noun
 // ($1 matched against `noun`) or one verb ($1 against `verb`, plus its
 // reflexive "sich $1"). Best PER_SECTION_LIMIT per relation by LL score,
@@ -211,7 +225,7 @@ function buildLabVerbPairsQuery(side: PageSide): string {
     side === "noun" ? "noun = $1" : "(verb = $1 OR verb = 'sich ' || $1)";
   return `
     WITH ranked AS (
-      SELECT relation, verb, prep, noun, phrase_noun, score, pair_freq,
+      SELECT relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share,
         ROW_NUMBER() OVER (PARTITION BY relation ORDER BY score DESC, verb, noun) AS rn
       FROM lab_verb_pairs
       WHERE ${match}
@@ -225,6 +239,10 @@ function buildLabVerbPairsQuery(side: PageSide): string {
       ON (ex.relation, ex.verb, ex.prep, ex.noun) = (r.relation, r.verb, r.prep, r.noun)
       AND ex.rank <= 3
     WHERE r.rn <= ${PER_SECTION_LIMIT}
+      AND (r.relation = 'obl'
+        OR r.pmi IS NULL
+        OR r.pmi >= ${MIN_PAIR_PMI}
+        OR r.noun_share >= ${LIGHT_VERB_NOUN_SHARE})
     ORDER BY r.relation, r.score DESC, r.verb, r.noun, ex.rank
   `;
 }

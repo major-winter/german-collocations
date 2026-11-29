@@ -462,3 +462,83 @@ test("the store reads rows by lemma id and returns nothing for an unknown verb (
   assert.equal(data.globalTotal, 2350);
   assert.deepEqual(await store.findGovernedPrepositions(999999), { rows: [], globalTotal: 0 });
 });
+
+// Decision #102: a frequent but unbound obj or nsubj pair is hidden after
+// the top-10 cut. PMI >= 5 or the verb carrying >= 10 % of the noun's uses
+// keeps a pair; no numbers (an older export) keeps it too.
+
+const chips = (pairs: { chip: string }[]) => pairs.map((p) => p.chip);
+
+test("a pair below the PMI floor and the share rescue is hidden on the noun page and the verb page (#102)", async () => {
+  await seed.word("Frau", { pos: "NOUN" });
+  await seed.word("angreifen", { pos: "VERB" });
+  await seed.labPair("angreifen", "Frau", { score: 85, pmi: 3.2, nounShare: 0.008 });
+  await seed.labPair("pflücken", "Frau", { score: 40, pmi: 6, nounShare: 0.002 });
+
+  const nounPage = await lookup.lookup("Frau");
+  assert.deepEqual(chips(nounPage!.verbNounPairs!.pairs), ["pflücken"]);
+
+  await seed.labPair("angreifen", "Ziel", { score: 50, pmi: 7, nounShare: 0.05 });
+  const verbPage = await lookup.lookup("angreifen");
+  assert.deepEqual(verbPage!.verbNounPairs!.pairs.map((p) => p.partner), ["Ziel"]);
+});
+
+test("a light verb the noun is mostly used with stays despite a low PMI (#102)", async () => {
+  await seed.word("Kind", { pos: "NOUN" });
+  await seed.labPair("haben", "Kind", { score: 900, pmi: 2.2, nounShare: 0.22 });
+  await seed.labPair("sehen", "Kind", { score: 800, pmi: 2.2, nounShare: 0.0999 });
+
+  const result = await lookup.lookup("Kind");
+  assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["haben"]);
+});
+
+test("the thresholds themselves keep a pair (#102)", async () => {
+  await seed.word("Kind", { pos: "NOUN" });
+  await seed.labPair("a", "Kind", { score: 30, pmi: 5, nounShare: 0 });
+  await seed.labPair("b", "Kind", { score: 20, pmi: 0, nounShare: 0.1 });
+
+  const result = await lookup.lookup("Kind");
+  assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["a", "b"]);
+});
+
+test("a pair without pmi and noun share, from an older export, is shown (#102)", async () => {
+  await seed.word("Kritik", { pos: "NOUN" });
+  await seed.labPair("üben", "Kritik", { score: 20 });
+
+  const result = await lookup.lookup("Kritik");
+  assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["üben"]);
+});
+
+test("the nsubj pairs are filtered like the obj pairs (#102)", async () => {
+  await seed.word("Mensch", { pos: "NOUN" });
+  await seed.labPair("sterben", "Mensch", { relation: "nsubj", score: 50, pmi: 2, nounShare: 0.01 });
+  await seed.labPair("leben", "Mensch", { relation: "nsubj", score: 40, pmi: 5.5, nounShare: 0.01 });
+
+  const result = await lookup.lookup("Mensch");
+  assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["leben"]);
+});
+
+test("an obl pair is never hidden by the rule (#102)", async () => {
+  await seed.word("Kritik", { pos: "NOUN" });
+  await seed.labPair("stehen", "Kritik", {
+    relation: "obl", prep: "in", phraseNoun: "in der Kritik", score: 15, pmi: 1, nounShare: 0.001,
+  });
+
+  const result = await lookup.lookup("Kritik");
+  assert.deepEqual(result!.verbNounPairs!.pairs.map((p) => p.relation), ["obl"]);
+});
+
+test("the cut comes first: a good pair at rank 11 does not fill a hole in the top 10 (#102)", async () => {
+  await seed.word("Frau", { pos: "NOUN" });
+  for (let i = 1; i <= 12; i++) {
+    // verb12 is the strongest by score, verb1 the weakest.
+    await seed.labPair(`verb${i}`, "Frau", { score: i + 20, pmi: 8, nounShare: 0.5 });
+  }
+  // One weak pair inside the first ten, with the best score of all.
+  await seed.labPair("weak", "Frau", { score: 99, pmi: 1, nounShare: 0.001 });
+
+  const result = await lookup.lookup("Frau");
+  const objects = result!.verbNounPairs!.pairs.filter((p) => p.relation === "obj");
+  // 13 pairs: the ten best are weak + verb12..verb4; verb3..verb1 are not pulled in.
+  assert.deepEqual(chips(objects), ["verb12", "verb11", "verb10", "verb9", "verb8", "verb7", "verb6", "verb5", "verb4"]);
+});

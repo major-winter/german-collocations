@@ -285,3 +285,13 @@ test("legt eine Pause ein still takes the object check", async () => {
   assert.equal(check.verb, "einlegen");
   assert.equal(check.verdict, "usual");
 });
+
+test("the check still knows a pair the pages hide for a low PMI (#102)", async () => {
+  await seed.word("Frau", { pos: "NOUN" });
+  await seed.labPair("angreifen", "Frau", { score: 85, pmi: 3.2, nounShare: 0.008, phraseNoun: "eine Frau" });
+  await seed.labPair("verletzen", "Frau", { score: 50, pmi: 7, nounShare: 0.05 });
+  await seed.labPairExample("angreifen", "Frau", 1, "Sie griffen eine Frau an.", { verb: "griffen", noun: "Frau" });
+
+  const check = parsed(await service.check("eine Frau angreifen"));
+  assert.equal(check.verdict, "usual");
+});

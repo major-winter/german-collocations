@@ -1,10 +1,13 @@
 // Parsing for the three files `colloc export` (collocation-lab) writes -
 // decisions #60 and #69, docs/decisions.md. All are tab-separated, no header:
 //
-//   lab_verb_pairs.tsv          relation verb prep noun phrase_noun score pair_freq
+//   lab_verb_pairs.tsv          relation verb prep noun phrase_noun score pair_freq [pmi noun_share]
 //   lab_verb_pair_examples.tsv  relation verb prep noun rank sentence verb_surface noun_surface
 //   lab_noun_genders.tsv        noun article
 //
+// pmi and noun_share (decision #102) are optional: an export from before
+// the lab wrote them has 7 columns and loads as NULL (the lookup then shows
+// the pair); 9 columns carry both. Any other count is malformed.
 // prep is empty unless relation is 'obl'. A malformed line parses to
 // null; load-lab-verb-pairs.ts counts those and refuses the whole load
 // when there are too many (assertLoadable), rather than half-replacing
@@ -26,6 +29,10 @@ export interface LabVerbPairRow {
   phraseNoun: string;
   score: number;
   pairFreq: number;
+  /** log2 of pair_freq over its chance level; null in an export without it. */
+  pmi: number | null;
+  /** pair_freq / the noun's uses in that relation; null in an export without it. */
+  nounShare: number | null;
 }
 
 export interface LabVerbPairExampleRow {
@@ -65,14 +72,20 @@ function parseScore(value: string): number | null {
 
 export function parsePairLine(line: string): LabVerbPairRow | null {
   const fields = line.split('\t');
-  if (fields.length !== 7) return null;
+  if (fields.length !== 7 && fields.length !== 9) return null;
 
-  const [relation, verb, prep, noun, phraseNoun, scoreText, pairFreqText] = fields;
+  const [relation, verb, prep, noun, phraseNoun, scoreText, pairFreqText, pmiText, nounShareText] = fields;
   const score = parseScore(scoreText);
   const pairFreq = parseInteger(pairFreqText);
   if (!isRelation(relation) || !verb || !noun || score === null || pairFreq === null) return null;
 
-  return { relation, verb, prep, noun, phraseNoun, score, pairFreq };
+  if (fields.length === 7) {
+    return { relation, verb, prep, noun, phraseNoun, score, pairFreq, pmi: null, nounShare: null };
+  }
+  const pmi = parseScore(pmiText);
+  const nounShare = parseScore(nounShareText);
+  if (pmi === null || nounShare === null) return null;
+  return { relation, verb, prep, noun, phraseNoun, score, pairFreq, pmi, nounShare };
 }
 
 export function parseGenderLine(line: string): LabNounGenderRow | null {

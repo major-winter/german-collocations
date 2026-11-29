@@ -17,7 +17,11 @@ Last ranked: 2026-11-29 (product-builder, propose mode; weak verb–noun pairs a
    of 5 with a light-verb rescue (verb carries >= 10 % of the noun's uses)
    removes 60 % of them and loses 8 % of the good ones. Size **S-M**: two
    columns from the lab export, migration 022, one filter in the lookup
-   query; the check (#70) stays whole. Status: `proposed`, spec
+   query; the check (#70) stays whole. Status: `built` (#102, branch
+   `backend-feature-weak-collocation-filter`, not deployed): the second
+   validation sample failed the spec's good-lost bar (33 % of good obj pairs
+   lost on 15 new headwords), so the user decides the constants before it
+   ships. Spec
    `docs/superpowers/specs/2026-11-29-weak-collocation-filter-design.md`.
    Residue (specific but free: *Motorradfahrer verletzen*) needs a
    person-noun resource: `idea`.
