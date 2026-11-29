@@ -53,6 +53,12 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
 10. **Residue of the weak-pair filter**: specific but free pairs (*Motorradfahrer
     verletzen*) need a person-noun resource. Size **M**. Status: `idea`.
 
+- **Prepositions of nouns and adjectives** (*Angst vor + Dat.*, *stolz auf +
+  Akk.*): 871 reviewed lines. Size **M**. Status: `built` (#106, branch
+  backend-feature-word-prepositions), spec
+  `docs/superpowers/specs/2026-11-29-noun-adjective-prepositions-design.md`.
+  Next from the same plan: dative objects, then case on phrases (`idea`).
+
 ## Gated (decision #71, baseline started 2026-11-27 under #72)
 
 - **A1: browser-only saved list** ("Merken" on chips and check results,

@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #106), and add it to the index.
+(next: #107), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -82,6 +82,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#103](#103) Plakat: a word page is a typographic poster - Instrument Serif and Figtree self-hosted, one vermilion accent, partners as words whose size is their Gewicht, no tinted cards or pills (supersedes #96's hues, #63, #86, #87, #91's bar, #83's pills, #90's chip border, #82's faces, #89 and parts of #84, #92, #69, #100); adjective Gewicht now from `cooccurrence`, radius 0.25 rem
 - [#104](#104) Wortfamilie: a noun page lists the compounds ending in the headword (`noun_compounds`, migration 023, derived offline from the corpus lemmas, "Zusammensetzungen" section, 12 shown and the rest folded)
 - [#105](#105) Feste Wendungen: a verb page marks article-less preposition + noun units (`fest` flag from a rule and stop-list in `domain/festeWendung.ts`, a labelled "Feste Wendungen" row, no migration)
+- [#106](#106) Prepositions of nouns and adjectives ("Mit Präposition: vor + Dat." on *Angst*, *stolz*): counts from collocation-lab's parses, a rule that proposes and a committed review file that decides, table `word_prepositions` (migration 024); amends #99 and the port of #68
 
 ---
 
@@ -6123,3 +6124,72 @@ with `treffen`; `/api/collocations/zzzqqq` 404; `/api/check?q=Sport%20machen`
 served JS bundle contains "Feste Wendungen". Backend log clean. The change had
 not been looked at in a browser before the deploy. Smoke requests: 6 lookups
 and 1 check (usage_counts).
+
+<a id="106"></a>
+
+## 106. Prepositions of nouns and adjectives: "Mit Präposition: vor + Dat." from a reviewed list (amends #99 and the port of #68)
+
+**Date.** 2026-11-29. Branches `backend-feature-word-prepositions` here and
+`backend-feature-export-government` in collocation-lab. Spec
+`docs/superpowers/specs/2026-11-29-noun-adjective-prepositions-design.md`,
+approved; first of three increments (then dative objects, then case on phrases).
+
+**Problem.** Verb pages name the governed preposition and its case (#99). Noun
+and adjective pages did not: *Angst* listed *vor* without a case, *stolz* had
+*darauf* under "Sonstige".
+
+**Decision.**
+- **Counts** come from the lab's CoNLL-U files (`colloc export-government`, no
+  database, 80 s for 3M sentences): 10,094 noun and 1,634 adjective rows at
+  count >= 20. Case is counted only where the phrase has a visible article or a
+  fused preposition, because the parser guesses on bare nouns (*in Kraft
+  treten* comes out 1,189 Dativ to 406 Akkusativ). Head counts and totals come
+  from the same scan, so `database/CLAUDE.md` pitfall 4 does not arise.
+- **A rule proposes, a file decides.** `database/src/wordPrepositions.ts` makes
+  the candidates, `database/reviews/word_prepositions.tsv` holds a keep or drop
+  for each, and the loader refuses a file with an unreviewed line. #99's
+  query-time rule was not reused: its thresholds keep *Jahr nach* and lose
+  *Frage nach*, and the tuned rule alone was about 81 % right on a fresh sample
+  of 100 nouns (bar 85 %), about 88 % on adjectives.
+- **Table** `word_prepositions` (migration 024), keyed by word class and lemma
+  text. The port gains `findWordPrepositions`; `rektion` carries the lines and
+  the frontend draws them with the #99 block, unchanged. A page with no side
+  asks as an adjective, since spaCy files *stolz* and *wichtig* under ADV (#79).
+
+**Review and gate.** 1,257 candidates, all read by Claude: 871 kept (787 noun,
+84 adjective), 386 dropped. The user read 80 noun and 20 adjective kept lines
+drawn at random (seed 106) and passed them without naming a wrong one (the bar
+was 85 % of prepositions and 95 % of cases).
+
+**Spot-check (dev, through the API; before: none on every page).**
+
+| Headword | Line |
+|---|---|
+| Angst | vor + Dat. |
+| Interesse, Kritik, Bedarf, Teilnahme | an + Dat. |
+| Einfluss, Antwort, Anspruch | auf + Akk. |
+| Entscheidung | über + Akk. |
+| Suche | nach + Dat. |
+| Erinnerung | an + Akk. |
+| Frage | zu + Dat. · nach + Dat. |
+| stolz | auf + Akk. |
+| abhängig | von + Dat. |
+| zufrieden | mit + Dat. |
+| zuständig, dankbar | für + Akk. |
+| Haus, Jahr, schnell | none |
+
+*gelten, informieren, handeln, verfügen, beschäftigen* are as in #99.
+
+**Cost.** `EXPLAIN (ANALYZE, BUFFERS)`: a primary-key index scan, 3 buffers,
+0.04 ms. Looked at on *Angst, Frage, stolz, warten* at 360 and 1280 px, light
+and dark.
+
+**Known limits.** Participial adjectives (*interessiert an*) have verb lemmas in
+the parse and get no line. Low-use prepositions are missed (*Angst um, beliebt
+bei*). A line is per lemma, not per sense (*Freude an · über*). *reich an* and
+*Schwerpunkt auf* show no case. A corpus change means reviewing the new
+candidates; earlier verdicts are kept unless the case changed.
+
+**Deploy (not done).** Migrate, build with `--profile manual`, run
+`load-word-prepositions`, rebuild and restart backend and frontend. The review
+file is in the image, so no data file is copied.
