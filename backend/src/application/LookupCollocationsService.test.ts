@@ -17,6 +17,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findLabVerbPairs: async () => [],
     findVerbForms: async () => null,
     findNounForms: async () => null,
+    findCompounds: async () => [],
     findAdjectiveForms: async () => null,
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
     ...overrides,
@@ -204,4 +205,39 @@ test("an unknown lemma has no forms and a lemma-less adjective page asks nothing
     }),
   ).lookup("gut");
   assert.equal(noLemma?.adjectiveForms, null);
+});
+
+const compoundRows = (n: number) =>
+  Array.from({ length: n }, (_, i) => ({ lemma: `Zusammen${i}vertrag`, frequency: 100 - i }));
+
+test("a noun page returns its compounds, asked by the lemma the page resolved to (#104)", async () => {
+  const asked: Array<[string, number]> = [];
+  const service = new LookupCollocationsService(
+    fakeStore({
+      findCompounds: async (lemma, limit) => {
+        asked.push([lemma, limit]);
+        return compoundRows(5);
+      },
+    }),
+  );
+  const result = await service.lookup("Kritiken");
+  assert.deepEqual(asked, [["Kritik", 24]]);
+  assert.equal(result?.compounds?.length, 5);
+});
+
+test("fewer than three compounds is no section (#104)", async () => {
+  const two = new LookupCollocationsService(fakeStore({ findCompounds: async () => compoundRows(2) }));
+  assert.equal((await two.lookup("Kritik"))?.compounds, null);
+  const three = new LookupCollocationsService(fakeStore({ findCompounds: async () => compoundRows(3) }));
+  assert.equal((await three.lookup("Kritik"))?.compounds?.length, 3);
+});
+
+test("a verb page never asks for compounds (#104)", async () => {
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      findCompounds: async () => { throw new Error("must not be called"); },
+      resolveHeadword: async () => ({ lemma: { id: 1, text: "warten" }, pos: "VERB" }),
+    }),
+  ).lookup("warten");
+  assert.equal(result?.compounds, null);
 });

@@ -1,9 +1,13 @@
-import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounCompound, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
 import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
+
+// Decision #104: a Zeit page gets 24 of its 59 compounds; under three is no section.
+export const COMPOUND_LIMIT = 24;
+export const MIN_COMPOUNDS_SHOWN = 3;
 
 export class LookupCollocationsService implements LookupCollocations {
   #store: CollocationStore;
@@ -25,13 +29,14 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
-    const [nounForms, adjectiveForms] = await Promise.all([
+    const [nounForms, adjectiveForms, compounds] = await Promise.all([
       this.#findNounForms(side, verbNounPairs),
       this.#findAdjectiveForms(side, lemma),
+      this.#findCompounds(side, verbNounPairs),
     ]);
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: [], nounForms, adjectiveForms };
+      return { word, collocations: [], verbNounPairs, rektion: [], nounForms, adjectiveForms, compounds };
     }
 
     const [adjacencyEntries, attributeEntries, rektion] = await Promise.all([
@@ -41,7 +46,15 @@ export class LookupCollocationsService implements LookupCollocations {
     ]);
 
     const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
-    return { word, collocations, verbNounPairs, rektion, nounForms, adjectiveForms };
+    return { word, collocations, verbNounPairs, rektion, nounForms, adjectiveForms, compounds };
+  }
+
+  // Decision #104: only a noun page has compounds, keyed like the noun forms;
+  // fewer than MIN_COMPOUNDS_SHOWN reads as a mistake, so no section.
+  async #findCompounds(side: PageSide | null, pairs: VerbNounPairs | null): Promise<NounCompound[] | null> {
+    if (side !== "noun" || pairs === null) return null;
+    const compounds = await this.#store.findCompounds(pairs.lemma, COMPOUND_LIMIT);
+    return compounds.length >= MIN_COMPOUNDS_SHOWN ? compounds : null;
   }
 
   // Decision #101: only a noun page has noun forms, keyed by the lab lemma

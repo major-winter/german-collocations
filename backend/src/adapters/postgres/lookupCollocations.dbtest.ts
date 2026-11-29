@@ -262,6 +262,26 @@ test("a noun page carries the noun's forms, with and without a plural (#101)", a
   assert.equal((await lookup.lookup("Wort"))!.adjectiveForms, null);
 });
 
+test("a noun page carries its compounds by frequency, limited, and none below three (#104)", async () => {
+  await seed.word("Vertrag", { pos: "NOUN" });
+  await seed.word("Angst", { pos: "NOUN" });
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.labPair("schließen", "Vertrag");
+  for (let i = 0; i < 30; i += 1) await seed.nounCompound("Vertrag", `Test${i}vertrag`, 20 + i);
+  await seed.nounCompound("Vertrag", "Aavertrag", 49); // ties with Test29 on frequency, then alphabetical
+  await seed.nounCompound("Angst", "Todesangst", 40);
+  await seed.nounCompound("Angst", "Prüfungsangst", 30);
+
+  const vertrag = (await lookup.lookup("Vertrag"))!.compounds!;
+  assert.equal(vertrag.length, 24);
+  assert.deepEqual(vertrag.slice(0, 2), [
+    { lemma: "Aavertrag", frequency: 49 },
+    { lemma: "Test29vertrag", frequency: 49 },
+  ]);
+  assert.equal((await lookup.lookup("Angst"))!.compounds, null);
+  assert.equal((await lookup.lookup("treffen"))!.compounds, null);
+});
+
 test("an adjective page carries its degrees, found by its dominant lemma (#101)", async () => {
   await seed.word("besser", { lemma: "gut", pos: "ADV", posShare: 0.55 });
   await seed.word("gut", { pos: "ADV", posShare: 0.55 });
