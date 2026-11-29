@@ -5962,13 +5962,13 @@ row (so the link never lands on "Keine Ergebnisse").
 **Deviation from the spec.** The export applies the rule in TypeScript over one
 SQL read of the noun lemmas (27k rows at frequency >= 10), not as one SQL
 statement: the unit tests and the export share one definition, so they cannot
-disagree. Result on the dev corpus: 5,811 rows over 1,574 heads (the spec's
+disagree. Result on the dev corpus before the extension: 5,811 rows over 1,574 heads (the spec's
 SQL measured 6,101 and 1,623; the difference is the `words` filter, which
 dropped 176 candidates, and rows the spec counted differently). Heads named in
 the spec match exactly: *Vertrag* 10, *Entscheidung* 5, *Frage* 4, *Angst* 1,
-*Kritik/Meinung/Antwort* 0. Known gap: a prefix that drops a final -e
-(*Miet-* for *Miete*) is not matched, because the spec's rule only removes a
-Fugen element; *Mietvertrag* is therefore absent. A later increment can add it.
+*Kritik/Meinung/Antwort* 0. The first build had a known gap: a prefix that drops a
+final -e (*Miet-* for *Miete*) was not matched, so *Mietvertrag* was absent
+(closed below, "Extension").
 
 **Spot check** (the export file, 20 heads read in full: *Vertrag, Entscheidung,
 Frage, Rolle, Chance, Recht, Preis, Plan, Wahl, Hilfe, Geld, Kosten, Lösung,
@@ -5976,6 +5976,26 @@ Problem, Schaden, Angst, Arbeit, Spiel, Zeit, Haus*; about 350 compounds).
 False or doubtful: *Hochzeit* (Zeit), *Hinspiel* (Spiel), *Tollhaus* (Haus),
 *Geldhaus*, perhaps *Mahlzeit*. About 98 % clean against the 90 % bar; the
 spec's own estimate was 95 %.
+
+**Extension: the dropped -e (same day, branch `frontend-feature-wortfamilie-fuge-e`,
+from `frontend-feature-wortfamilie`).** The prefix also fits when the prefix plus
+a final `e` is a noun lemma of frequency >= 10 and the prefix itself is >= 3
+letters (*Miet-* for *Miete*, *Schul-* for *Schule*). It is tried on the bare
+prefix only, never after a Fugen element is stripped (no double stripping:
+*Mietsvertrag* is refused). Result: 6,052 rows over 1,610 heads (+241 rows, +36
+heads, nothing removed), 180 dropped for no `words` row. *Vertrag* now has 11
+(*Mietvertrag*). The 20 spot-check heads gain 17 rows, all right: *Mietvertrag,
+Stimmrecht, Strafrecht, Mietpreis, Lehrplan, Bußgeld, Sachschaden,
+Defensivarbeit, Endspiel, Offensivspiel, Halbzeit, Schulzeit, Schulhaus*, and so
+on. All 241 new rows read: about 10 are wrong (*Redakteur, Redaktion* as
+*Rede*+, *Flugreisende, Nutzende, Pflegende* under *Ende*, *Collage* under
+*Lage*, *Stagnation* under *Nation*, *Russland*, *Mühlheim, Hitzetage* under
+*Etage*) and about 6 are doubtful (*Sonnabend, Plattform, Irrsinn, Weihnacht,
+Leinwand, Engpass*), so 96 % clean (94 % counting the doubtful); the bar of 90
+% holds, the approved constants are unchanged. Unit tests: *Mietvertrag,
+Schulbuch, Hundehütte*, the non-noun, frequency-floor, two-letter-stem and
+double-stripping refusals. Also tested: a noun with no lab pairs still gets
+its compounds section (the pairs object exists, empty, and carries the lemma).
 
 **API.** `CollocationResponse.compounds?: { lemma, frequency }[] | null`, noun
 pages only, keyed by the lemma the page resolved to (the same key as the noun
@@ -5997,8 +6017,8 @@ Entscheidung, Frage* (section) and *Kritik* (none): `scrollWidth` equals
 `clientWidth` in all 16 renders; with the fold open on *Zeit* and *Haus* every
 link is 44 px high at 360 px. Main bundle 317.58 kB (102.24 kB gzip) after.
 
-**Data to deploy.** `data/noun_compounds.tsv` (5,811 rows, 145 kB, md5
-`17fe5da735e605b89f75559b35febe9b`) and `data/noun_compounds.manifest`.
+**Data to deploy.** `data/noun_compounds.tsv` (6,052 rows over 1,610 heads, md5
+`4cc6a14421f55f607057e92c3e13b034`; the first build's 5,811-row file is superseded) and `data/noun_compounds.manifest`.
 Order: migration 023 (migrate service), copy the two files to `data/` on the
 VM, `load-noun-compounds` (service in both compose files, checked), rebuild
 and restart backend and frontend (`docker inspect ... StartedAt`), then check
