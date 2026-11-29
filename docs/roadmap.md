@@ -14,14 +14,14 @@ Last ranked: 2026-11-29 (product-builder, propose mode; weak verb–noun pairs a
    *Auto verkaufen*): pairs that are frequent but not bound pass today
    because the page ranks by LL only. 26 % of the obj pairs on 30 measured
    headwords are weak (90 % on *Frau*, 100 % on *verletzen*); a PMI floor
-   of 5 with a light-verb rescue (verb carries >= 10 % of the noun's uses)
-   removes 60 % of them and loses 8 % of the good ones. Size **S-M**: two
+   of 4.5 with a light-verb rescue (verb carries >= 10 % of the noun's uses)
+   removes 49 % of them on the tuning sample and loses 6 % of the good ones. Size **S-M**: two
    columns from the lab export, migration 022, one filter in the lookup
    query; the check (#70) stays whole. Status: `built` (#102, branch
    `backend-feature-weak-collocation-filter`, not deployed): the second
-   validation sample failed the spec's good-lost bar (33 % of good obj pairs
-   lost on 15 new headwords), so the user decides the constants before it
-   ships. Spec
+   validation sample failed the spec's good-lost bar (24 % of good obj pairs
+   lost on 15 new headwords at 4.5; 33 % at 5); the user chose 4.5 and 10 %
+   knowingly. Spec
    `docs/superpowers/specs/2026-11-29-weak-collocation-filter-design.md`.
    Residue (specific but free: *Motorradfahrer verletzen*) needs a
    person-noun resource: `idea`.

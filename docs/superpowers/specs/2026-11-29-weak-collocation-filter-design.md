@@ -1,6 +1,6 @@
 # Weak verb–noun pairs: hide what is frequent but not bound (design)
 
-Status: approved; built as #102, constants pending the user's decision after the second sample
+Status: approved; built as #102. Constants set by the user after the second sample: PMI >= 4.5 or noun share >= 10 % (candidate C'); the second sample's good-lost bar stays unmet at them, knowingly accepted
 Date: 2026-11-29
 Author: product-builder (propose mode)
 Builds on: #60 (lab pairs), #64 (lab extraction), #69 (articles), #95
@@ -359,7 +359,7 @@ WHERE r.rn <= ${PER_SECTION_LIMIT}
        OR r.noun_share >= ${LIGHT_VERB_NOUN_SHARE})
 ```
 
-`MIN_PAIR_PMI = 5` and `LIGHT_VERB_NOUN_SHARE = 0.10` as named constants
+`MIN_PAIR_PMI = 4.5` (first drafted as 5) and `LIGHT_VERB_NOUN_SHARE = 0.10` as named constants
 with a comment pointing at this spec and #N. The `rn <= 10` is taken before
 the filter on purpose; do not move the filter into the CTE. `noun_share` on
 a verb page means the share of the *noun's* uses; for the verb-page
@@ -421,7 +421,10 @@ before/after counts in the decision. No new service, memory or traffic.
 
 1. **Thresholds.** PMI 5 and 10 % (recommended; 8 % of good pairs lost) or
    the gentler 4.5 and 10 % (6 % lost, 49 % instead of 60 % of weak
-   removed)?
+   removed)? **Answer (user, 2026-11-29): 4.5 and 10 %**, chosen after the
+   second sample failed the good-lost bar at 5 (33 % of good obj pairs
+   lost). At 4.5 the second sample loses 17 of 70 (24 %), still above the
+   bar; the user accepted that knowingly. Figures in #102.
 2. **Shorter lists are accepted?** *Frau* goes from 30 partners to 16 (obj 10
    to 4), *Mensch* nsubj to 0. A section can be empty (#60). The alternative
    is to keep ten by filling from rank 11+, which my test says brings in

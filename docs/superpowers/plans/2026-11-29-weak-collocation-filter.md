@@ -1,7 +1,8 @@
 # Weak collocation filter: implementation plan
 
 Spec: `docs/superpowers/specs/2026-11-29-weak-collocation-filter-design.md`
-(approved: PMI >= 5 or noun share >= 10 %, obj and nsubj, cut first, shorter
+(approved: PMI >= 4.5 or noun share >= 10 % (first drafted as 5, changed by
+the user after the second sample), obj and nsubj, cut first, shorter
 sections accepted). Decision #102.
 
 Order is test first in each task: write the test, watch it fail, make it pass.
@@ -60,6 +61,16 @@ Files: `backend/src/adapters/postgres/PgCollocationStore.ts`,
 - The second sample's marks are committed in the spec before the filter ran.
 - `EXPLAIN (ANALYZE, BUFFERS)` for *haben*, before and after.
 - Decision #102, index line, counter #103, roadmap status.
+
+## Task 5: constants 4.5 and 10 % (follow-up)
+
+Files: `PgCollocationStore.ts` (`MIN_PAIR_PMI = 4.5`),
+`lookupCollocations.dbtest.ts` (thresholds test at 4.5; new test just below
+4.499 / 0.0999; a `sich` reflexive pair filtered),
+`loadLabVerbPairs.dbtest.ts` (new: the loader script writes pmi and
+noun_share for 9-column lines, NULL for 7), spec, roadmap, decision #102.
+Rerun the 30-headword and second-sample tables at the new constants. The lab
+export is unchanged (constants live in the app).
 
 ## Checks
 
