@@ -38,6 +38,8 @@ export interface VerbNounPair {
   // passive: `phrase` then reads "von einer Kugel getroffen werden". Optional in the type
   // so frontend fixtures written earlier compile; the API always sends both fields.
   voice?: 'active' | 'passive';
+  // Decision #105: true on a verb page's article-less preposition + noun unit (zur Verfügung); absent otherwise.
+  fest?: true;
   reflexive?: boolean;  // the lab verb is "sich ..."; the "(sich)"/"sich" in `chip` can be styled without parsing
   score: number;
   frequency: number;

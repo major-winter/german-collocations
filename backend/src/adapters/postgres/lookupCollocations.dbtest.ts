@@ -581,3 +581,16 @@ test("the cut comes first: a good pair at rank 11 does not fill a hole in the to
   // 13 pairs: the ten best are weak + verb12..verb4; verb3..verb1 are not pulled in.
   assert.deepEqual(chips(objects), ["verb12", "verb11", "verb10", "verb9", "verb8", "verb7", "verb6", "verb5", "verb4"]);
 });
+
+test("a verb page flags a feste Wendung, a free adjunct and a noun page do not (#105)", async () => {
+  await seed.word("stehen", { pos: "VERB" });
+  await seed.word("Verfügung", { pos: "NOUN" });
+  await seed.labPair("stehen", "Verfügung", { relation: "obl", prep: "zu", phraseNoun: "zur Verfügung", pairFreq: 6323 });
+  await seed.labPair("stehen", "Land", { relation: "obl", prep: "in", phraseNoun: "im Land", pairFreq: 177 });
+
+  const verb = (await lookup.lookup("stehen"))!.verbNounPairs!.pairs;
+  assert.equal(verb.find((p) => p.chip === "zur Verfügung")!.fest, true);
+  assert.equal(verb.find((p) => p.chip === "im Land")!.fest, undefined);
+  const noun = (await lookup.lookup("Verfügung"))!.verbNounPairs!.pairs;
+  assert.equal(noun[0].fest, undefined);
+});

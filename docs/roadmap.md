@@ -27,7 +27,7 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
    **S** (mark) to **M** (page). Needs a hand-made stop-list. Evidence in
    the corpus-opportunities report (branch
    `docs-feature-corpus-opportunities-2026-11-29`, candidate 3). Status:
-   `proposed` (mark only, rule in a domain module, no migration), spec
+   `built` (#105, branch backend-feature-feste-wendungen; mark only, rule in a domain module, no migration), spec
    `docs/superpowers/specs/2026-11-29-feste-wendungen-design.md`.
 3. **Check wording for a mistyped verb** (*Entscheidung trefen*): today
    "kein typisches Verb"; say "Verb nicht erkannt" and offer the nearest lab

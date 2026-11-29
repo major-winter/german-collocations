@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #105), and add it to the index.
+(next: #106), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -81,6 +81,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#102](#102) Hide frequent but unbound verb-noun pairs from the pages: the lab export writes `pmi` and `noun_share`, migration 022 adds two nullable columns, the lookup hides obj and nsubj pairs with PMI < 4.5 and noun share < 10 % after the top-10 cut (the check stays whole); the user chose these gentler constants knowingly, the second validation sample's good-lost bar stays unmet
 - [#103](#103) Plakat: a word page is a typographic poster - Instrument Serif and Figtree self-hosted, one vermilion accent, partners as words whose size is their Gewicht, no tinted cards or pills (supersedes #96's hues, #63, #86, #87, #91's bar, #83's pills, #90's chip border, #82's faces, #89 and parts of #84, #92, #69, #100); adjective Gewicht now from `cooccurrence`, radius 0.25 rem
 - [#104](#104) Wortfamilie: a noun page lists the compounds ending in the headword (`noun_compounds`, migration 023, derived offline from the corpus lemmas, "Zusammensetzungen" section, 12 shown and the rest folded)
+- [#105](#105) Feste Wendungen: a verb page marks article-less preposition + noun units (`fest` flag from a rule and stop-list in `domain/festeWendung.ts`, a labelled "Feste Wendungen" row, no migration)
 
 ---
 
@@ -6067,3 +6068,44 @@ compose.prod.yml build backend frontend`, `docker compose -f compose.prod.yml
 up -d --no-deps backend frontend`; then `git checkout main` before the next
 pull. `DELETE FROM noun_compounds` removes every section; migration 023 stays
 (additive, the old backend ignores the table).
+
+
+## 105. Feste Wendungen: a mark on article-less preposition + noun chips of a verb page
+
+**Date.** 2026-11-29. Branch `backend-feature-feste-wendungen`. Spec
+`docs/superpowers/specs/2026-11-29-feste-wendungen-design.md` (approach A,
+approved; the browse page and a `fest_wendungen` table were declined).
+
+**Problem.** A verb page's prepositional chips mix fixed units a learner must
+learn whole (*zur Verfügung stehen, in Kraft treten*) with free adjuncts (*im
+Land*), and nothing told them apart.
+
+**Decision.**
+- `backend/src/domain/festeWendung.ts`: `isFesteWendung` is true for an `obl`
+  pair whose `phrase_noun` is exactly two words (a preposition or contraction,
+  then the bare noun), `pair_freq >= 40`, a noun not on a hand-cut stop-list
+  (time, quantity, direction and place, discourse, people, media, non-words),
+  and not "führen zu". The use case adds `fest: true` to the pair on a verb
+  page only; absent otherwise. No migration, no loader, no extra query.
+- Frontend: in a prepositional group the Wendungen form a labelled row
+  "Feste Wendungen" first, the rest under "Weitere" (the #93 subgroup
+  mechanism). Where the group is already split by "sich" (#93) the rows would
+  collide, so the chip carries a small "Wendung" mark and the group's order is
+  unchanged. An open Wendung shows "feste Wendung" above its phrase.
+
+**Spot-check (dev corpus, 20 verbs, flagged chips in the top five).**
+*stehen, stellen, kommen, nehmen, bringen, setzen, treten, halten, gehen,
+ziehen, geben, legen, fallen, geraten, lassen, machen, sorgen, liegen, führen,
+bleiben*: 89 flagged chips, 85 real units (95 %; bar 80 %). Noise: *fallen vom
+Himmel*, *bleiben ohne Erfolg*, and *sorgen für Stimmung / Diskussionen*
+(counted as noise, arguably light-verb units). The first pass had *führen zu
+Problemen / Ergebnissen / Konflikten* (1 real in 5, the governed *zu*), so
+"führen zu" is excluded. No verb has fewer than half real. A noun page is
+untouched.
+
+**Known limits.** The stop-list is by lemma, so a real unit with a stopped noun
+is lost (*vor Ort*, *zum Beispiel* is intended). A frequent real unit under
+40 is not flagged. Not built: the browse page, the check saying "feste
+Wendung" (#76).
+
+**Supersedes.** Nothing.

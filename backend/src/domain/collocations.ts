@@ -6,6 +6,7 @@ import type {
 } from "@collocations/types";
 import { ownFormsFirst } from "./ownForm.ts";
 import { isPassiveAgent, participleOf, passiveExamples, type PairExample } from "./voice.ts";
+import { isFesteWendung } from "./festeWendung.ts";
 import { chipOf, phraseNounWord, phraseOf, type PageSide } from "./verbNounPhrases.ts";
 
 // The domain core: plain data in, plain data out. No SQL, no Express.
@@ -42,6 +43,7 @@ export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounP
       phrase: phraseOf(pair.relation, pair.verb, pair.phraseNoun, pair.noun, participle),
       phraseNoun: phraseNounWord(pair.phraseNoun),
       voice: passive ? "passive" : "active",
+      ...(side === "verb" && isFesteWendung(pair) ? { fest: true as const } : {}),
       reflexive: pair.verb.startsWith("sich "),
       score: pair.score,
       frequency: pair.pairFreq,
