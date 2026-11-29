@@ -34,7 +34,7 @@ export interface Candidate {
 
 export const MIN_HEAD_FREQ = 20;
 const MIN_COUNT = 20;
-const MAX_LINES = 2;
+export const MAX_LINES = 2;
 
 // Shares in percent, so every comparison is on whole numbers. Use = part of
 // all uses of the head, share = part of its phrases, lift = share over the
@@ -73,6 +73,11 @@ export function parseHeadPrepositionLine(line: string): HeadPrepositionRow | nul
   if (!head || !preposition || !numbers.every((n) => /^[0-9]+$/.test(n))) return null;
   const [count, acc, dat, headUses, headPps, prepPps, classPps] = numbers.map(Number);
   return { wordClass, head, preposition, count, acc, dat, headUses, headPps, prepPps, classPps };
+}
+
+/** Whether a line may say this: a one-case preposition has its case, a two-way one any or none. */
+export function isPossibleCase(preposition: string, kase: Candidate['case']): boolean {
+  return TWO_WAY.has(preposition) || (preposition in FIXED_CASE && FIXED_CASE[preposition] === kase);
 }
 
 function caseOf(row: HeadPrepositionRow): Candidate['case'] {

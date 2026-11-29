@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { formatReview, loadableRows, mergeReview, parseReview, type ReviewLine } from './wordPrepositionsReview.ts';
+import { assertFewRemoved, formatReview, loadableRows, mergeReview, parseReview, type ReviewLine } from './wordPrepositionsReview.ts';
 
 const text =
   'keep\tadjective\tstolz\tauf\tAkkusativ\t459\n' +
@@ -97,4 +97,27 @@ test('loadable: ranks follow count and skip dropped lines', () => {
 test('loadable: the same spelling as noun and adjective ranks separately', () => {
   const rows = loadableRows([line({ head: 'gut' }), line({ head: 'gut', wordClass: 'adjective' })]);
   assert.deepEqual(rows.map((r) => r.rank), [1, 1]);
+});
+
+test('a preposition or case that cannot be right throws and names its line', () => {
+  const good = 'keep\tnoun\tAngst\tvor\tDativ\t830\n';
+  for (const bad of [
+    'keep\tnoun\tSuche\tnahc\tDativ\t9', // unknown preposition
+    'keep\tnoun\tSuche\tnach\tAkkusativ\t9', // "nach" takes the dative
+    'keep\tnoun\tSuche\tnach\t\t9', // and always has its case
+  ]) assert.throws(() => parseReview(good + bad + '\n'), /line 2/, bad);
+});
+
+test('loadable: a third kept line of one head stops the load', () => {
+  assert.throws(
+    () => loadableRows(['vor', 'um', 'nach'].map((preposition) => line({ preposition }))),
+    /more than 2 .*Angst/,
+  );
+});
+
+test('an export that would remove over 20 % of the reviewed lines, or finds nothing, is refused', () => {
+  assert.throws(() => assertFewRemoved(0, 0, 0), /no candidates/);
+  assert.throws(() => assertFewRemoved(100, 21, 79), /21 of 100/);
+  assert.doesNotThrow(() => assertFewRemoved(100, 20, 80));
+  assert.doesNotThrow(() => assertFewRemoved(0, 0, 50));
 });

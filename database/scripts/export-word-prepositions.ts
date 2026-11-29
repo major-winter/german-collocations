@@ -2,7 +2,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Client } from 'pg';
 import { candidates, MIN_HEAD_FREQ, parseHeadPrepositionLine, type LemmaInfo } from '../src/wordPrepositions.ts';
-import { formatReview, mergeReview, parseReview, type ReviewLine } from '../src/wordPrepositionsReview.ts';
+import { assertFewRemoved, formatReview, mergeReview, parseReview, type ReviewLine } from '../src/wordPrepositionsReview.ts';
 
 const MAX_MALFORMED_SHARE = 0.01;
 
@@ -56,6 +56,7 @@ async function run(): Promise<void> {
     const lemmas = new Map(lemmaRows.map(({ lemma, pos, frequency }) => [lemma, { pos, frequency }]));
 
     const { lines, added, recased, removed } = mergeReview(old, candidates(rows, lemmas));
+    assertFewRemoved(old.length, removed.length, lines.length);
     await writeFile(`${reviewPath}.tmp`, formatReview(lines));
     await rename(`${reviewPath}.tmp`, reviewPath);
 

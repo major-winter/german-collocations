@@ -1,3 +1,4 @@
+import { isPossibleCase, MAX_LINES } from './wordPrepositions.ts';
 import type { Candidate, WordClass } from './wordPrepositions.ts';
 
 // The review file of decision #106, database/reviews/word_prepositions.tsv:
@@ -22,6 +23,9 @@ export interface WordPrepositionRow {
   case: Candidate['case'];
 }
 
+// Above this share of vanished lines an export is treated as broken.
+const MAX_REMOVED_SHARE = 0.2;
+
 const keyOf = (line: Candidate) => `${line.wordClass}\t${line.head}\t${line.preposition}`;
 
 function parseLine(line: string): ReviewLine | null {
@@ -32,6 +36,8 @@ function parseLine(line: string): ReviewLine | null {
   if (wordClass !== 'noun' && wordClass !== 'adjective') return null;
   if (!head || !preposition || !/^[0-9]+$/.test(count)) return null;
   if (kase !== '' && kase !== 'Akkusativ' && kase !== 'Dativ') return null;
+  // The file is edited by hand, and a wrong case is what it must never teach.
+  if (!isPossibleCase(preposition, kase === '' ? null : kase)) return null;
   return { verdict, wordClass, head, preposition, case: kase === '' ? null : kase, count: Number(count) };
 }
 
@@ -48,6 +54,14 @@ export function parseReview(text: string): ReviewLine[] {
     lines.push(line);
   }
   return lines;
+}
+
+/** Throws when an export would throw away verdicts: a truncated counts file or a half-loaded database. */
+export function assertFewRemoved(oldCount: number, removedCount: number, foundCount: number): void {
+  if (foundCount === 0) throw new Error('no candidates found - the review file is left alone');
+  if (removedCount > oldCount * MAX_REMOVED_SHARE) {
+    throw new Error(`${removedCount} of ${oldCount} reviewed lines would be removed - the review file is left alone`);
+  }
 }
 
 export function formatReview(lines: ReviewLine[]): string {
@@ -86,6 +100,7 @@ export function loadableRows(lines: ReviewLine[]): WordPrepositionRow[] {
   return kept.map(({ wordClass, head, preposition, case: kase }) => {
     const key = `${wordClass}\t${head}`;
     const rank = (ranks.get(key) ?? 0) + 1;
+    if (rank > MAX_LINES) throw new Error(`more than ${MAX_LINES} kept lines for ${wordClass} ${head}`);
     ranks.set(key, rank);
     return { wordClass, head, rank, preposition, case: kase };
   });
