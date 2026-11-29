@@ -17,6 +17,7 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
    About 6,100 rows over 1,623 heads from the loaded `lemmas`, about 95 %
    clean on 22 heads. Size **S-M**: one additive table (migration 023), an
    offline export and loader, one indexed read, one section. No gate.
+   Follow-up: also match a prefix that drops a final -e (Miet- for Miete, so Mietvertrag).
    Status: `built` (#104, branches backend-feature-wortfamilie and frontend-feature-wortfamilie), spec
    `docs/superpowers/specs/2026-11-29-wortfamilie-compounds-design.md`.
 2. **Feste Wendungen**: a "feste Wendung" mark on article-less prepositional

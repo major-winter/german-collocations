@@ -38,6 +38,20 @@ test('a Fugen element between the parts is accepted (-s, -en, -es, -er)', () => 
   assert.deepEqual(heads('Gartenhaus'), ['Haus']);
 });
 
+test('every Fugen element is accepted once, and a bare prefix needs none', () => {
+  const small = new Map<string, number>([
+    ['Vertrag', 900], ['Land', 100], ['Staat', 100], ['Tag', 100], ['Frau', 100], ['Wort', 100],
+  ]);
+  const one = (c: string) => findHeads(c, small).map((h) => h.head);
+  assert.deepEqual(one('Landesvertrag'), ['Vertrag']); // es
+  assert.deepEqual(one('Staatsvertrag'), ['Vertrag']); // s
+  assert.deepEqual(one('Frauenvertrag'), ['Vertrag']); // en
+  assert.deepEqual(one('Wörtervertrag'), []); // umlaut stems are not handled, by design
+  const withE = new Map(small).set('Tage', 100).set('Ross', 100);
+  assert.deepEqual(findHeads('Tagevertrag', withE).map((h) => h.head), ['Vertrag']); // e
+  assert.deepEqual(findHeads('Rossevertrag', withE).map((h) => h.head), ['Vertrag']);
+});
+
 test('the prefix must itself be a noun: Kontrolle is not Kon + Rolle, Nachfrage is not Nach + Frage', () => {
   assert.deepEqual(heads('Kontrolle'), []);
   assert.deepEqual(heads('Nachfrage'), []);

@@ -16,7 +16,7 @@ export interface JumpGroup {
 
 export const verbNounGroupId = (relation: VerbNounRelation) => `group-${relation}`;
 export const COMPOUNDS_GROUP_ID = 'group-compounds';
-export const sectionGroupId =(section: CollocationSection) => `group-${section}`;
+export const sectionGroupId = (section: CollocationSection) => `group-${section}`;
 
 /** The id of a group's heading, which takes focus after a jump. */
 export const headingId = (groupId: string) => `${groupId}-heading`;

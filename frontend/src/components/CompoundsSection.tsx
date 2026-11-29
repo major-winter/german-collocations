@@ -39,7 +39,7 @@ export function CompoundsSection({ headword, compounds }: { headword: string; co
                 <span className="sect-count">{compounds.length}</span>
             </h2>
             <p className="sect-hint">
-                Wörter, die auf <i>{headword}</i> enden.
+                Wörter, die auf <i>-{headword.toLowerCase()}</i> enden.
             </p>
             <CompoundLinks items={shown} headword={headword} />
             {rest.length > 0 && (
