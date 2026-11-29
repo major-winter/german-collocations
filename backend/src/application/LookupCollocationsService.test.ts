@@ -241,3 +241,19 @@ test("a verb page never asks for compounds (#104)", async () => {
   ).lookup("warten");
   assert.equal(result?.compounds, null);
 });
+
+test("a noun with no lab pairs still gets its compounds, asked by its own lemma (#104)", async () => {
+  const asked: string[] = [];
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      findLabVerbPairs: async () => [],
+      findCompounds: async (lemma) => {
+        asked.push(lemma);
+        return compoundRows(4);
+      },
+    }),
+  ).lookup("Kritik");
+  assert.deepEqual(result?.verbNounPairs?.pairs, []); // the page has a pairs object, just an empty one
+  assert.deepEqual(asked, ["Kritik"]);
+  assert.equal(result?.compounds?.length, 4);
+});
