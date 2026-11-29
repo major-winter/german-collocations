@@ -6193,3 +6193,21 @@ candidates; earlier verdicts are kept unless the case changed.
 **Deploy (not done).** Migrate, build with `--profile manual`, run
 `load-word-prepositions`, rebuild and restart backend and frontend. The review
 file is in the image, so no data file is copied.
+
+### Follow-up: deployed to production (2026-11-29, #106)
+
+Merged as `57babf9` (`Merge branch 'backend-feature-word-prepositions'`);
+production was at `abd30cb` before (backend image `bc987a9b7c4c`, frontend image
+`759422e8f75c`). Built `migrate`, `load-word-prepositions`, `backend` and
+`frontend` one at a time (16:00 UTC). `migrate` applied 1 migration (024), then
+`load-word-prepositions` printed "done: 871 prepositions loaded" and
+`count(*)` is 871, both before any restart. Then `up -d --no-deps backend
+frontend`: backend started 16:01:17 UTC (image built 16:00:23). The frontend
+change is comments only, so its image was rebuilt from cache to the same ID and
+the container was not recreated (still started 06:59:21).
+
+Checks against the public site: `/` 200; rektion for *Angst* = vor+Dativ,
+*Frage* = zu+Dativ then nach+Dativ, *stolz* = auf+Akkusativ, *Haus* = `[]`,
+*warten* = auf+Akkusativ (unchanged); `/api/collocations/zzzqqq` 404;
+`/api/check?q=Sport%20machen` 200. Backend log clean. Smoke requests: 5 lookups
+and 1 miss lookup, 1 check (usage_counts).
