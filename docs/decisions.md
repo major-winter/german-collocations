@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #103), and add it to the index.
+(next: #104), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -79,6 +79,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#100](#100) Satzbild: the open phrase is one 22 px line with its speaker icon, sentences are 19 px with German hyphenation, the reading panel loses its plate (refines #84 and #86; fixes the known icon wrap of #97)
 - [#101](#101) Noun forms and adjective degrees from the German Wiktionary, chosen by corpus count (`des Wortes · die Worte / Wörter`, `besser · am besten`): tables `noun_forms` and `adjective_forms`, an offline extractor with two small hand lists, API fields `nounForms` / `adjectiveForms` (twin of #94 and #99)
 - [#102](#102) Hide frequent but unbound verb-noun pairs from the pages: the lab export writes `pmi` and `noun_share`, migration 022 adds two nullable columns, the lookup hides obj and nsubj pairs with PMI < 4.5 and noun share < 10 % after the top-10 cut (the check stays whole); the user chose these gentler constants knowingly, the second validation sample's good-lost bar stays unmet
+- [#103](#103) Plakat: a word page is a typographic poster - Instrument Serif and Figtree self-hosted, one vermilion accent, partners as words whose size is their Gewicht, no tinted cards or pills (supersedes #96's hues, #63, #86, #87, #91's bar, #83's pills, #90's chip border, #82's faces, #89 and parts of #84, #92, #69, #100); adjective Gewicht now from `cooccurrence`, radius 0.25 rem
 
 ---
 
@@ -5738,3 +5739,108 @@ rebuild and restart the backend (`up -d --no-deps backend`). Because the
 columns are nullable and NULL pairs are shown, the order of loader and backend
 does not matter, but the backend must not start before 022 is applied (its query
 selects the new columns), and a failed load changes nothing a visitor sees.
+
+## #103
+
+### Plakat: the word page as a typographic poster (2026-11-29)
+
+**Status: built on branch `frontend-feature-plakat`, not merged, not deployed.
+Frontend only: no API, backend or database change. The user approved design 5
+of the proto6 round ("build Plakat") and took the designer's recommendation on
+each open question.**
+
+**Context.** The word page had grown into a colour system: five word-class
+hues, tinted cards with spines, class-coloured pills in the jump strip, a bar
+on every chip, a drawing on the home page. It was legible but busy, and a
+phone showed more chrome than words. Design 5 keeps all the shipped behaviour
+and changes only how it looks.
+
+**Decision.**
+
+- **Type.** Instrument Serif (400, normal and italic) for German content,
+  Figtree (variable) for the interface, both self-hosted woff2 in
+  `frontend/public/fonts` (latin subset, SIL OFL 1.1, notice in `OFL.txt`),
+  `font-display: swap`, the normal Instrument face and Figtree preloaded.
+  Instrument has no bold; `font-synthesis-weight: none`, no bold on it
+  anywhere. Sizes grow because it is a condensed display face: sentence
+  25 px (30 px from 900 px), open phrase 34 px, forms lines 22 px italic.
+- **Colour.** Day is cooler paper, night is ink-navy. One accent, `--signal`
+  (vermilion; lighter orange at night), marks the open partner, highlighted
+  words, the panel bar and the kicker; the open partner is also italic and
+  underlined, so colour is never the only cue. `--rule` is a decorative
+  hairline only. The five `--pos-*` tokens stay for the search dropdown (#88);
+  `--tint-*` are gone. Measured contrast (WCAG 2.1): ink 17.55 / 15.73, muted
+  6.68 / 8.16, signal 4.82 / 8.48 (light / dark); signal on the 4 % speaking
+  wash 4.54 / 8.06.
+- **Gewicht is size.** `chipWeights` (#91, unchanged) still gives each partner
+  its log share of its group; `gewichtSteps` stretches one row to 0..1, curves
+  it (`t ** 1.6`) and CSS sets the font size to 20 to 50 px (22 to 55 px from
+  900 px). **Spread damping**, behind one constant `SPREAD_FULL = 0.3` in
+  `lib/chipWeight.ts` (0 reproduces the mockup): a row whose weights differ by
+  under 0.3 is graded less steeply, so a group of near-equal scores does not
+  shout (Präposition + Entscheidung + Verb: 50, 47, 44 px undamped; 30, 29,
+  28 px damped). Each row is stretched on its own; sizes do not compare across
+  rows or groups (CLAUDE.md: never merge rankings).
+- **Adjective Gewicht fix.** An adjective's `significance` is 0 to 0.1, and
+  `chipWeights` gives weight 1 to the top value and 0 to the rest when the
+  maximum is 1 or less, so the shipped #91 bars were one full and nine empty.
+  Adjective groups now take `cooccurrence` (already on `CollocationEntry`,
+  checked); other sections keep `significance`.
+- **Targets and wrapping.** Every partner is a button of at least 44 px below
+  768 px (32 px from), about 7 to 8 % taller than the still mockup, the price
+  of the project's 44 px rule. Long phrases wrap inside their own box, a long
+  word hyphenates, a no-break space precedes the "…" in prepositional chips.
+- **Headword.** Size follows length (`--len`, `lib/headword.ts`): 62 px at
+  360 px for *Entscheidung*, 36 px floor for a long compound, then
+  hyphenation; 176 px at 1280 px. Measured, no horizontal overflow at 320,
+  360 and 1280 px.
+- **Layout.** Each relation is a `section` with an `h2` label in tracked caps
+  and a count (the cards used `h3` under the `h1`, skipping a level); a 200 px
+  label column from 900 px. The jump strip is text items with an underline on
+  hover; the check card is a band between rules; the reading panel is a 4 px
+  signal bar with no plate; the header wordmark is "WORTNETZ" and the field is
+  an underlined line. Radius is 0.25 rem site-wide (was 0.625 rem).
+- **Home and not-found.** The home page is a headword-sized question, the real
+  sample as a mini poster and the example words as a one-size cloud; the
+  Wortnetz drawing is removed (it would be the only class-coloured picture
+  left). Not-found is type: the word in italic with a signal "?", then
+  "Meinten Sie:" and a cloud of links.
+- **Tap hint.** One muted line under the first group of a word page: "Tippen
+  Sie ein Wort an, um Beispielsätze zu sehen." Not repeated, no storage (#71).
+- **Kicker** shows the word class only ("Substantiv", "Verb"); the article is
+  in the h1.
+
+**Supersedes.** #96 (the warm ground and its hues; paper and ink stay as an
+idea), #63 (word-class colours as the page's colour language; one accent
+instead), #86 (tinted cards, spines, class-coloured headings, `--tint-*`),
+#87 (the pill and dot look of the jump strip; navigation stays), #91 (the bar;
+the data and `chipWeights` stay), #83 (pill chips and the filled open chip;
+the open partner is underlined), #90 (the 3:1 chip border rule; panel
+auto-scroll stays), #82 (the faces; the serif-content / sans-interface roles
+stay), #89 (the word web on the home page and the dashed thread on not-found),
+#84 and #100 (the bar colour and the sizes; trailing speaker, balance, pretty
+and hyphens stay), #92 (the headword's class colour; the forms line stays),
+#69 (the article in a chip is no longer muted; the muted article in the h1
+stays), #80 / B4 (the look of `StatusMessage`; its semantics stay). Kept as
+they are: #93, #97, #98, #99, #101, #71, #72 (fonts are same-origin, no
+external request), the Ankunft focus handling and every `aria-live`
+announcement.
+
+**Deviations from the brief.** The open phrase is plain ink, as in the
+mockup, not signal italic (the whole phrase is the collocation, so highlighting
+every word coloured the whole line); `hyphenate-limit-chars: 16 6 6` on it,
+so *Entscheidungen* stays whole at 360 px and only a long compound breaks; in
+the search dropdown the typed part of a lemma is underlined instead of bold
+(Instrument has no bold); the check band has only a bottom rule because the
+jump strip above it already ends in one.
+
+**Cost.** Fonts added 63,316 bytes (21,032 + 22,128 + 20,156), 41.2 KB on
+first paint (the italic loads when the open partner paints), none in the
+bundle. `npm run build -w frontend`, before and after:
+
+```
+before  index.html 1.43 kB (gzip 0.76)  css 46.36 kB (gzip 9.15)  js 317.50 kB (gzip 102.21)
+after   index.html 1.87 kB (gzip 0.93)  css 44.74 kB (gzip 9.06)  js 315.92 kB (gzip 101.87)
+```
+
+**Deploy.** Frontend image only; nothing to migrate or load.

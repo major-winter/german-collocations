@@ -1,14 +1,14 @@
-import { useRef, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { gewichtSteps } from '@/lib/chipWeight.ts';
 import { panelNeedsScroll } from '@/lib/panelScroll.ts';
 
-// Decisions #60, #83: a row of partner chips, one of them open. Used by the
+// Decisions #60, #83, #103: a cloud of partner words (sized by Gewicht), one of them open. Used by the
 // verb pairs and by every other partner group, so all partners share one shape.
 
 export interface Chip {
     key: string;
     label: ReactNode;
-    /** 0..1 share of the group's strongest chip (lib/chipWeight.ts); omitted: no bar; a lone chip has nothing to be compared with, so none is drawn. */
+    /** 0..1 share of the group's strongest chip (lib/chipWeight.ts); omitted: smallest size. Each row turns its chips' weights into sizes with gewichtSteps. */
     weight?: number;
     /** Decision #93: the sublabel of the labelled row this chip sits in; chips of one row must be adjacent. */
     subgroup?: string;
@@ -56,37 +56,34 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
 
     return (
         <>
-            {rows.map((row) => (
-                <div key={row.label ?? 'chips'} role={row.label ? 'group' : undefined} aria-label={row.label} className={row.label ? 'chip-subgroup' : undefined}>
-                    {row.label && (
-                        <p aria-hidden="true" className="chip-sublabel">
-                            {row.label}
-                        </p>
-                    )}
-                    <div className="flex flex-wrap gap-2 md:gap-1.5 mb-1.5">
-                        {row.items.map(({ chip, index: chipIndex }) => (
-                            <button
-                                key={chip.key}
-                                type="button"
-                                aria-pressed={openIndex === chipIndex}
-                                onClick={() => open(chipIndex)}
-                                className={cn(
-                                    'group/chip relative overflow-hidden inline-flex bg-background min-h-11 md:min-h-8 items-center rounded-full border px-4 md:px-3 py-1 text-sm transition-colors hover:bg-accent/50',
-                                    // --pos-c is set by a word-class card (index.css); outside one the open chip stays foreground ink.
-                                    openIndex === chipIndex && 'border-[color:var(--pos-c,var(--foreground))] bg-[var(--pos-c,var(--foreground))] text-background hover:bg-[var(--pos-c,var(--foreground))]',
-                                )}
-                            >
-                                {/* One inline wrapper: as direct flex items the parts would lose their spaces ("dieEntscheidung"). */}
-                                <span>{chip.label}</span>
-                                {chip.weight !== undefined && chips.length > 1 && (
-                                    <span aria-hidden="true" className="chip-weight" style={{ width: `${Math.round(chip.weight * 100)}%` }} />
-                                )}
-                            </button>
-                        ))}
+            {rows.map((row) => {
+                // Decision #103: Gewicht is size, stretched per row (a row is one cloud); sizes do not compare across rows.
+                const steps = gewichtSteps(row.items.map(({ chip }) => chip.weight ?? 0));
+                return (
+                    <div key={row.label ?? 'chips'} role={row.label ? 'group' : undefined} aria-label={row.label} className={row.label ? 'chip-subgroup' : undefined}>
+                        {row.label && (
+                            <p aria-hidden="true" className="chip-sublabel">
+                                {row.label}
+                            </p>
+                        )}
+                        <div className="cloud" lang="de">
+                            {row.items.map(({ chip, index: chipIndex }, i) => (
+                                <button
+                                    key={chip.key}
+                                    type="button"
+                                    aria-pressed={openIndex === chipIndex}
+                                    onClick={() => open(chipIndex)}
+                                    style={{ '--g': steps[i] } as CSSProperties}
+                                >
+                                    {/* One inline wrapper: as direct flex items the parts would lose their spaces ("dieEntscheidung"). */}
+                                    <span>{chip.label}</span>
+                                </button>
+                            ))}
+                        </div>
+                        {openIndex !== null && row.items.some((item) => item.index === openIndex) && panelNode}
                     </div>
-                    {openIndex !== null && row.items.some((item) => item.index === openIndex) && panelNode}
-                </div>
-            ))}
+                );
+            })}
         </>
     );
 }
