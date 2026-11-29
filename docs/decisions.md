@@ -6035,7 +6035,7 @@ user approved explicitly ("fix first and then deploy"; the fix is the dropped
 -e, Miet- for Miete). `test` (320 pass), `typecheck`, `lint`, frontend `build`
 and `test:db` (76 pass) ran green on the merged tree.
 
-- Data: `noun_compounds.tsv` (6,052 lines, md5 `4cc6a144...e9b3d` matching the
+- Data: `noun_compounds.tsv` (6,052 lines, md5 matching the
   laptop, full md5 4cc6a14421f55f607057e92c3e13b034) and the manifest copied
   to `/root/german-collocations/data/`.
 - Built `migrate`, `load-noun-compounds` (`--profile manual`), `backend`,
