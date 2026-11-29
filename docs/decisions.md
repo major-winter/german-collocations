@@ -5544,8 +5544,9 @@ up -d --no-deps backend frontend`.
 
 ### Hide weak verb-noun pairs: a PMI floor with a light-verb rescue (2026-11-29)
 
-**Status: built, not deployed; the validation below did not meet the spec's
-own bar, the user decides before it ships.**
+**Status: built, not deployed. The rule was approved on the tuning sample; the
+second sample did not meet the spec's own bar, so the ship decision (and the
+constants) is open.**
 
 **Context.** *eine Frau angreifen* (LL 85, rank 8 of 10 on *angreifen*) and
 its kind filled the verb pages of *angreifen*, *verletzen*, *töten* and the
@@ -5641,7 +5642,9 @@ BUFFERS)` for *haben* (the largest verb), warm, dev: 1.7-1.9 ms before,
 `lab_noun_genders.tsv` and the manifest are byte-identical to the live ones
 (md5 `b9ba7aa3...`, `6db4b325...`, `794508c1...`), check with `md5sum` first.
 The loader replaces all three tables from `/data` in one transaction either
-way. Then migrate (022), run the loader (`--profile manual`, `--build`), and
+way; if the pair line count differs from the live manifest's, copy the new
+manifest too (the loader checks line counts, not md5). Then migrate (022), run the loader (`--profile manual`, `--build`), and
 rebuild and restart the backend (`up -d --no-deps backend`). Because the
 columns are nullable and NULL pairs are shown, the order of loader and backend
-does not matter, and a failed load changes nothing a visitor sees.
+does not matter, but the backend must not start before 022 is applied (its query
+selects the new columns), and a failed load changes nothing a visitor sees.

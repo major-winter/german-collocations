@@ -1,6 +1,6 @@
 # Weak verb–noun pairs: hide what is frequent but not bound (design)
 
-Status: draft for approval
+Status: approved; built as #102, constants pending the user's decision after the second sample
 Date: 2026-11-29
 Author: product-builder (propose mode)
 Builds on: #60 (lab pairs), #64 (lab extraction), #69 (articles), #95
