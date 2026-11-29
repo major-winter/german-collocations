@@ -6,6 +6,7 @@ import { fetchSearch } from "../api/search.ts";
 import { Button } from "@/components/ui/button";
 import { CollocationCheckCard } from "../components/CollocationCheckCard.tsx";
 import { CollocationList } from "../components/CollocationList.tsx";
+import { CompoundsSection } from "../components/CompoundsSection.tsx";
 import { StatusMessage } from "../components/StatusMessage.tsx";
 import { JumpStrip } from "../components/JumpStrip.tsx";
 import { VerbNounPairs } from "../components/VerbNounPairs.tsx";
@@ -292,6 +293,10 @@ function WordPage({
                 openFirst={!hasPairs}
                 showHint={!hasPairs}
             />
+            {/* Decision #104: the nouns that end in the headword, after the partner groups. */}
+            {state.data.compounds && state.data.verbNounPairs && (
+                <CompoundsSection headword={state.data.verbNounPairs.lemma} compounds={state.data.compounds} />
+            )}
             {/* Decision #79: rare words keep only well-attested partners, so say why the page is short. */}
             {isThinPage(state.data) && (
                 <StatusMessage variant="thin" className="mb-6">

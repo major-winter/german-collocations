@@ -303,6 +303,15 @@
   .cloud-links a:hover { box-shadow: inset 0 -2px 0 var(--foreground); }
 }
 .cloud-links a:focus-visible { outline-offset: 3px; border-radius: 2px; }
+/* Decision #104: compounds are long words, so smaller than the examples cloud,
+   and they wrap inside the link instead of widening the page. */
+.cloud-links-compounds a {
+  font-size: 24px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+@media (min-width: 900px) { .cloud-links-compounds a { font-size: 26px; } }
 
 /* Decision #93 "Mit sich / ohne sich": two labelled clouds in one relation. */
 .chip-sublabel {
