@@ -1,4 +1,4 @@
-import type { AdjectiveForms, CollocationEntry, NounCompound, NounForms, VerbForms } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounForms, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
 import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
@@ -35,4 +35,6 @@ export interface CollocationStore {
   findAdjectiveForms(lemma: string): Promise<AdjectiveForms | null>;
   /** The verb's attached prepositional phrases by preposition and case, with global totals (#99, resumes #52). */
   findGovernedPrepositions(verbLemmaId: number): Promise<GovernedPrepositionData>;
+  /** The reviewed prepositions of a noun or adjective lemma (#106), in rank order; [] when none. */
+  findWordPrepositions(wordClass: "noun" | "adjective", lemma: string): Promise<GovernedPreposition[]>;
 }

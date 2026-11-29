@@ -267,6 +267,21 @@ export function seeder(pool: Pool) {
       );
     },
 
+    /** A preposition a noun or adjective takes (#106, table word_prepositions), keyed by lemma text. */
+    async wordPreposition(
+      wordClass: "noun" | "adjective",
+      head: string,
+      rank: number,
+      preposition: string,
+      grammaticalCase: "Akkusativ" | "Dativ" | null,
+    ): Promise<void> {
+      await pool.query(
+        `INSERT INTO word_prepositions (word_class, head, rank, preposition, grammatical_case)
+         VALUES ($1, $2, $3, $4, $5)`,
+        [wordClass, head, rank, preposition, grammaticalCase],
+      );
+    },
+
     /** A collocation-lab noun's article (#69). */
     async labNounGender(noun: string, article: "der" | "die" | "das"): Promise<void> {
       await pool.query(`INSERT INTO lab_noun_genders (noun, article) VALUES ($1, $2)`, [noun, article]);

@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { AdjectiveForms, CollocationEntry, CollocationSection, NounCompound, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -563,5 +563,15 @@ export class PgCollocationStore implements CollocationStore {
       })),
       globalTotal: result.rows[0]?.globalTotal ?? 0,
     };
+  }
+
+  // Decision #106: a primary-key read of the reviewed list; nothing is computed here.
+  async findWordPrepositions(wordClass: "noun" | "adjective", lemma: string): Promise<GovernedPreposition[]> {
+    const result = await this.#pool.query<GovernedPreposition>(
+      `SELECT preposition, grammatical_case AS "case" FROM word_prepositions
+       WHERE word_class = $1 AND head = $2 ORDER BY rank`,
+      [wordClass, lemma],
+    );
+    return result.rows;
   }
 }

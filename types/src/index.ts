@@ -108,8 +108,8 @@ export interface CollocationResponse {
   // null elsewhere and when there are fewer than three. Optional in the type so
   // frontend fixtures written before #104 still compile; the API always sends it.
   compounds?: NounCompound[] | null;
-  // Decision #99: the verb's governed prepositions, at most two; [] on a noun
-  // page and for a verb without a clear one.
+  // Decisions #99, #106: the prepositions the verb, noun or adjective takes,
+  // at most two; [] for a word without a clear one.
   rektion: GovernedPreposition[];
 }
 

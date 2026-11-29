@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { CollocationStore } from "./ports/out/CollocationStore.ts";
+import type { CollocationStore, Headword } from "./ports/out/CollocationStore.ts";
 import type { CollocationEntry } from "@collocations/types";
 import type { LabVerbPair } from "../domain/collocations.ts";
 import { LookupCollocationsService } from "./LookupCollocationsService.ts";
@@ -20,6 +20,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findCompounds: async () => [],
     findAdjectiveForms: async () => null,
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
+    findWordPrepositions: async () => [],
     ...overrides,
   };
 }
@@ -122,6 +123,54 @@ test("a noun page and a word without a lemma have no Rektion and never ask the s
     fakeStore({ ...failing, resolveHeadword: async () => ({ lemma: null, pos: "VERB" }) }),
   ).lookup("warten");
   assert.deepEqual(noLemma?.rektion, []);
+});
+
+test("a noun page returns its prepositions, asked by the lemma the page resolved to (#106)", async () => {
+  const asked: string[][] = [];
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      findWordPrepositions: async (...args) => {
+        asked.push(args);
+        return [{ preposition: "an", case: "Dativ" }];
+      },
+    }),
+  ).lookup("Kritiken");
+  assert.deepEqual(asked, [["noun", "Kritik"]]);
+  assert.deepEqual(result?.rektion, [{ preposition: "an", case: "Dativ" }]);
+});
+
+test("a noun without a lemma still gets its prepositions (#106)", async () => {
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: null, pos: "NOUN" }),
+      findWordPrepositions: async () => [{ preposition: "an", case: "Dativ" }],
+    }),
+  ).lookup("Kritik");
+  assert.deepEqual(result?.rektion, [{ preposition: "an", case: "Dativ" }]);
+});
+
+test("a page that is neither noun nor verb asks as an adjective, by its lemma (#106)", async () => {
+  const asked: string[][] = [];
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 8, text: "stolz" }, pos: "ADV" }),
+      findWordPrepositions: async (...args) => {
+        asked.push(args);
+        return [{ preposition: "auf", case: "Akkusativ" }];
+      },
+    }),
+  ).lookup("stolze");
+  assert.deepEqual(asked, [["adjective", "stolz"]]);
+  assert.deepEqual(result?.rektion, [{ preposition: "auf", case: "Akkusativ" }]);
+});
+
+test("a verb page, and a page without a side or lemma, never ask for word prepositions (#106)", async () => {
+  const failing = { findWordPrepositions: async () => { throw new Error("must not be called"); } };
+  const heads: Headword[] = [{ lemma: { id: 7, text: "warten" }, pos: "VERB" }, { lemma: null, pos: "ADV" }];
+  for (const head of heads) {
+    const service = new LookupCollocationsService(fakeStore({ ...failing, resolveHeadword: async () => head }));
+    assert.deepEqual((await service.lookup("x"))?.rektion, []);
+  }
 });
 
 test("a noun page drops the adjacency verb section in favour of lab pairs", async () => {
