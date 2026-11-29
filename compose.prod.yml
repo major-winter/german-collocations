@@ -216,6 +216,22 @@ services:
     command: ['node', 'scripts/load-noun-compounds.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
+  # Laptop only (#106): merges head_prepositions.tsv (collocation-lab) into database/reviews/.
+  export-word-prepositions:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data:ro
+      - ./database/reviews:/reviews
+    command: ['node', 'scripts/export-word-prepositions.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
   load-adjective-forms:
     build:
       context: .
