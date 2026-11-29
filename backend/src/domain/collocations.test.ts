@@ -55,3 +55,11 @@ test("an own-form example comes first, look-alikes last, nothing dropped (#95)",
   );
   assert.deepEqual(p.examples.map((e) => e.sentence), ["Der Sturm traf Kuba.", "Der neue Stürmer ..."]);
 });
+
+test("a verb page marks a feste Wendung; a noun page and a free adjunct do not (#105)", () => {
+  const unit = pair({ verb: "stehen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", pairFreq: 6323 });
+  assert.equal(toVerbNounPairs([unit], "verb")[0].fest, true);
+  assert.equal(toVerbNounPairs([unit], "noun")[0].fest, undefined);
+  const free = pair({ verb: "geben", prep: "in", noun: "Land", phraseNoun: "im Land", pairFreq: 177 });
+  assert.equal(toVerbNounPairs([free], "verb")[0].fest, undefined);
+});

@@ -321,6 +321,7 @@
   font-size: 13px;
   font-weight: 600;
 }
+.chip-mark { color: var(--muted-foreground); font-family: var(--font-sans); font-size: 11px; font-weight: 600; }
 .chip-subgroup + .chip-subgroup { margin-top: 14px; }
 
 /* Sprungleiste: one row of text items that scrolls sideways; a fade at the

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { chipParts, noBreakBeforeEllipsis } from '@/lib/chipParts.ts';
 import { chipWeights } from '@/lib/chipWeight.ts';
+import { FEST_ROW, OTHER_ROW, festSplit } from '@/lib/festeWendung.ts';
 import { chipWithoutSich, sichSplit, sichSublabels } from '@/lib/sichSplit.ts';
 import { highlightCollocates, HIGHLIGHT } from '@/lib/highlight.tsx';
 import { headingId, verbNounGroupId } from '@/lib/jumpGroups.ts';
@@ -23,6 +24,7 @@ interface VerbNounPairsProps {
 function OpenPair({ pair }: { pair: VerbNounPair }) {
     return (
         <ReadingPanel>
+            {pair.fest && <p className="chip-sublabel">feste Wendung</p>}
             <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
                 {pair.phrase}
             </SpokenLine>
@@ -45,9 +47,12 @@ export function VerbNounPairs({ data, hint = false }: VerbNounPairsProps) {
     // Decision #93: on a verb page a group with reflexive and other chips is split in two rows.
     const sublabels = sichSublabels(data.lemma);
     const groups = groupPairs(data.pairs).map((group) => {
-        if (data.side !== 'verb') return { ...group, firstReflexive: null };
+        if (data.side !== 'verb') return { ...group, firstReflexive: null, firstOther: null, marked: false };
         const { pairs, firstReflexive } = sichSplit(group.pairs);
-        return { ...group, pairs, firstReflexive };
+        // Decision #105: Wendungen get their own row, unless the "sich" rows already split the group (then a mark on the chip).
+        if (firstReflexive !== null) return { ...group, pairs, firstReflexive, firstOther: null, marked: pairs.some((pair) => pair.fest) };
+        const split = festSplit(pairs);
+        return { ...group, pairs: split.pairs, firstReflexive, firstOther: split.firstOther, marked: false };
     });
     const [openChip, setOpenChip] = useState(() => initialOpen(groups));
 
@@ -61,7 +66,7 @@ export function VerbNounPairs({ data, hint = false }: VerbNounPairsProps) {
 
     return (
         <div>
-            {groups.map(({ relation, pairs, firstReflexive }, groupIndex) => {
+            {groups.map(({ relation, pairs, firstReflexive, firstOther, marked }, groupIndex) => {
                 const openIndex = openChip[relation];
                 // Decision #91: weights compare LL scores inside this group only.
                 const weights = chipWeights(pairs.map((pair) => pair.score));
@@ -78,11 +83,14 @@ export function VerbNounPairs({ data, hint = false }: VerbNounPairsProps) {
                             chips={pairs.map((pair, chipIndex) => ({
                                 key: pair.phrase,
                                 weight: weights[chipIndex],
-                                subgroup: firstReflexive === null ? undefined : chipIndex < firstReflexive ? sublabels.plain : sublabels.reflexive,
+                                subgroup:
+                                    firstOther !== null
+                                        ? chipIndex < firstOther ? FEST_ROW : OTHER_ROW
+                                        : firstReflexive === null ? undefined : chipIndex < firstReflexive ? sublabels.plain : sublabels.reflexive,
                                 // Decision #103: the article is plain in a partner word (it was muted in a chip, #69).
                                 label: chipParts(firstReflexive === null ? pair.chip : chipWithoutSich(pair.chip), pair.chipArticle).map((part, partIndex) => (
                                     <span key={partIndex}>{noBreakBeforeEllipsis(part.text)}</span>
-                                )),
+                                )).concat(marked && pair.fest ? [<span key="fest" className="chip-mark"> Wendung</span>] : []),
                             }))}
                             openIndex={openIndex}
                             onOpen={(chipIndex) => open(relation, chipIndex)}
