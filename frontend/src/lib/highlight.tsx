@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+
+/** Decision #103 (Plakat): a highlighted word is signal and italic, never bold (Instrument Serif has no bold). */
+export const HIGHLIGHT = 'text-signal italic';
 
 // Matches against a given example's own searchWord/collocateWord - the
 // literal surface-form tokens for that specific sentence, already
@@ -14,7 +16,7 @@ export function highlightCollocates(
     searchWord: string,
     collocateWord: string,
     paintClassName: string,
-    searchClassName = 'font-semibold',
+    searchClassName = paintClassName,
 ): ReactNode[] {
     const boldFor = new Map([
         [searchWord.toLowerCase(), true],
@@ -35,7 +37,7 @@ export function highlightCollocates(
                 nodes.push(sentence.slice(lastIndex, match.index));
             }
             nodes.push(
-                <span key={key++} className={cn('not-italic', isBold ? searchClassName : paintClassName)}>
+                <span key={key++} className={isBold ? searchClassName : paintClassName}>
                     {word}
                 </span>,
             );
