@@ -6,74 +6,49 @@ VM. One line per candidate. Status: `idea`, `proposed`, `approved`,
 `built`, `shipped` (with the decision number once logged). Keep it
 short; drop what no longer ranks.
 
-Last ranked: 2026-11-29 (product-builder, propose mode; weak verb–noun pairs added at the top after the user's report on *eine Frau angreifen*; the rest keeps its order).
+Last ranked: 2026-11-29 (product-builder, propose mode). Statuses set
+against `docs/decisions.md` and the deploy follow-ups; everything up to
+#103 is live in production.
 
-## Ranked
+## Ranked (open)
 
-1. **Hide weak verb–noun pairs** (*eine Frau angreifen*, *Frauen verletzen*,
-   *Auto verkaufen*): pairs that are frequent but not bound pass today
-   because the page ranks by LL only. 26 % of the obj pairs on 30 measured
-   headwords are weak (90 % on *Frau*, 100 % on *verletzen*); a PMI floor
-   of 4.5 with a light-verb rescue (verb carries >= 10 % of the noun's uses)
-   removes 49 % of them on the tuning sample and loses 6 % of the good ones. Size **S-M**: two
-   columns from the lab export, migration 022, one filter in the lookup
-   query; the check (#70) stays whole. Status: `built` (#102, branch
-   `backend-feature-weak-collocation-filter`, not deployed): the second
-   validation sample failed the spec's good-lost bar (24 % of good obj pairs
-   lost on 15 new headwords at 4.5; 33 % at 5); the user chose 4.5 and 10 %
-   knowingly. Spec
-   `docs/superpowers/specs/2026-11-29-weak-collocation-filter-design.md`.
-   Residue (specific but free: *Motorradfahrer verletzen*) needs a
-   person-noun resource: `idea`.
-2. **Noun forms and adjective degrees on the word page**
-   (*des Wortes · die Worte / Wörter*, *besser · am besten*), the twin of
-   #94 and #99, from the Wiktionary extract with a corpus rule. Nouns about
-   87 % of the lab's 7,194, adjectives evidence-gated (734 rows shipped, 364 of the 1,735 frequent ADJ lemmas, 21 %). Size
-   **M**. Two additive tables (migration 021), offline TSVs copied to the
-   VM; no gate. Status: `built` (#101; branches `backend-feature-noun-forms`, `frontend-feature-noun-forms-line`), spec
-   `docs/superpowers/specs/2026-11-29-noun-forms-and-degrees-design.md`
-   (probe `...-noun-forms-and-degrees-probe.md`).
-3. **Rektion line on verb pages** ("Mit Präposition: auf + Akk."), reviving
-   #52 from the loaded but unused `verb_prepositions` table. Shows the
-   governed preposition and its case, which the app never states. Size
-   **S to M**. No migration; one store method, a domain rule, one line of
-   UI. Prod's table was verified identical to dev. Status: `built` (#99), spec
-   `docs/superpowers/specs/2026-11-29-verb-rektion-line-design.md`.
-4. **"Passt das zusammen?" for adjective + noun** (*schwerer Regen* →
-   Nicht typisch, *starker Regen*). The check (#70) is the app's
-   differentiator and today answers only verb + noun; adjective + noun is
-   the other classic interference error (*heavy rain*, *high chance*,
-   *big costs*). Size **M**. Builds on #70 and the #54 data; no migration
-   expected. Status: `built` (#74), spec
-   `docs/superpowers/specs/2026-11-27-adjective-noun-check-design.md`.
-5. **Check results lead somewhere**: each suggestion in the check card
-   opens that chip with its examples, and a verb the lab does not know
-   (*Entscheidung trefen*) says "Verb nicht erkannt" instead of a plain
-   search. Size **S**. Builds on #70 (UI audit, "left for later").
+1. **Wortfamilie: compounds of a noun** (*Vertrag* → *Koalitionsvertrag,
+   Tarifvertrag, Arbeitsvertrag*) as a "Zusammensetzungen" section with links.
+   About 6,100 rows over 1,623 heads from the loaded `lemmas`, about 95 %
+   clean on 22 heads. Size **S-M**: one additive table (migration 023), an
+   offline export and loader, one indexed read, one section. No gate.
+   Status: `proposed`, spec
+   `docs/superpowers/specs/2026-11-29-wortfamilie-compounds-design.md`.
+2. **Feste Wendungen**: a "feste Wendung" mark on article-less prepositional
+   chips (*zur Verfügung stehen, in Kraft treten*), later a browse page.
+   734 pairs over 190 verbs at pair_freq >= 40 with a stop-list; about 85 %
+   of the top five per verb are real units, 65 % without the stop-list. Size
+   **S** (mark) to **M** (page). Needs a hand-made stop-list. Evidence in
+   the corpus-opportunities report (branch
+   `docs-feature-corpus-opportunities-2026-11-29`, candidate 3). Status: `idea`.
+3. **Check wording for a mistyped verb** (*Entscheidung trefen*): today
+   "kein typisches Verb"; say "Verb nicht erkannt" and offer the nearest lab
+   verb. The rest of "check results lead somewhere" shipped (suggestions are
+   links, #98). Size **S**. Status: `idea`.
+4. **Lemma noise cleanup** (*verwaltigen*, `group<sos>`, inflected reflexive
+   lemmas): wrong lemmas on chips cost trust. Size **S-M**, needs a count of
+   how many lab lemmas are affected first. Status: `idea`.
+5. **Core-pair study list** ("Die häufigsten Verbindungen", 967 obj pairs at
+   pair_freq >= 100, 84 % good learner pairs): one page, also the seed for
+   the later saved list. Size **S**. Independent of the gate but it is the
+   content A1 would use, so build it with or after A1. Status: `idea`.
+6. **Article gap-fill** for the 2,909 lab-pair nouns with no
+   `lab_noun_genders` row (needs `noun_forms.artikel`). Size **S-M**.
    Status: `idea`.
-6. **Per-word page title and description** (`Entscheidung – typische
-   Verbindungen | Wortnetz`), so a browser tab, the history and a shared
-   link name the word. Size **S**. No dependency. Status: `idea`.
-7. **Prepositional verb–noun check** (*an einer Sitzung teilnehmen*,
-   *in Frage stellen*), from the lab's `obl` pairs. Size **M**. Builds on
-   #70; needs contraction handling (*zur*, *im*). Status: `built` (#76),
-   plan `docs/superpowers/plans/2026-11-27-prepositional-check.md`.
-8. **Long chip lists collapse on phones** ("mehr …" after the top 5).
-   Size **S**. A ranking/UX call (UI audit, "left for later"). Status:
-   `idea`.
-
-9. **Verb forms on a verb page** (*er trifft, er traf, hat getroffen*)
-   from an offline Wiktionary-derived table. Size **M**. No dependency.
-   Status: `built` (#94), part A of
-   `docs/superpowers/specs/2026-11-28-treffen-data-quality-design.md`.
-10. **Passive phrases and the example guard** (*von einer Kugel getroffen
-   werden*; *Stürmer* under *Sturm*), plus a `reflexive` flag. Size **S-M**,
-   no migration. Status: `built` (#95), part B of the same spec.
-11. **Sense labels per pair** for polysemous verbs. Size **L**; source of
-   labels undecided. Status: `idea`, part C of the same spec.
-
-- **Later branch of item 1:** article gap-fill for the 2,909 nouns without a
-  `lab_noun_genders` row (needs `noun_forms.artikel`), size **S-M**, `idea`.
+7. **Long cache header for `/fonts/` and `/assets/`** (Caddy): Plakat added
+   63 KB of fonts; a return visit should not revalidate them. Size **S**,
+   ops only. Status: `idea`.
+8. **Long chip lists collapse on phones** ("mehr …" after the top 5). Size
+   **S**. A ranking/UX call; re-check after Plakat's chip sizes. Status: `idea`.
+9. **Sense labels per pair** for polysemous verbs. Size **L**; the source of
+   labels is undecided. Status: `idea`.
+10. **Residue of the weak-pair filter**: specific but free pairs (*Motorradfahrer
+    verletzen*) need a person-noun resource. Size **M**. Status: `idea`.
 
 ## Gated (decision #71, baseline started 2026-11-27 under #72)
 
@@ -85,7 +60,17 @@ Last ranked: 2026-11-29 (product-builder, propose mode; weak verb–noun pairs a
 - **B: gap-fill practice on saved object pairs.** Size **L**. Gated by
   A1's measured repeat use. Status: `idea`.
 
-## Shipped recently
+## Shipped
 
-- Verb–noun check "Passt das zusammen?" (#70).
-- Usage baseline, Impressum and Datenschutz (#72).
+- Verb–noun check "Passt das zusammen?" (#70), adjective + noun (#74),
+  prepositional (#76), one input (#77), learner sentences (#78): `shipped`.
+- Usage baseline, Impressum and Datenschutz (#72): `shipped`.
+- Verb forms (#94), passive phrases and the example guard (#95): `shipped`.
+- Rektion line on verb pages (#99): `shipped`.
+- Noun forms and adjective degrees (#101): `shipped`.
+- Weak verb–noun pair filter, PMI 4.5 / 10 % (#102): `shipped`; the second
+  sample missed the spec's good-lost bar (24 % of good obj pairs lost), the
+  user chose the constants knowingly.
+- Plakat redesign (#103): `shipped`.
+- Per-word page title (`<word> – Wortnetz`): `shipped` (set in `Word.tsx`); a
+  meta description needs server rendering and is dropped.
