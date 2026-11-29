@@ -464,7 +464,7 @@ test("the store reads rows by lemma id and returns nothing for an unknown verb (
 });
 
 // Decision #102: a frequent but unbound obj or nsubj pair is hidden after
-// the top-10 cut. PMI >= 5 or the verb carrying >= 10 % of the noun's uses
+// the top-10 cut. PMI >= 4.5 or the verb carrying >= 10 % of the noun's uses
 // keeps a pair; no numbers (an older export) keeps it too.
 
 const chips = (pairs: { chip: string }[]) => pairs.map((p) => p.chip);
@@ -494,11 +494,30 @@ test("a light verb the noun is mostly used with stays despite a low PMI (#102)",
 
 test("the thresholds themselves keep a pair (#102)", async () => {
   await seed.word("Kind", { pos: "NOUN" });
-  await seed.labPair("a", "Kind", { score: 30, pmi: 5, nounShare: 0 });
+  await seed.labPair("a", "Kind", { score: 30, pmi: 4.5, nounShare: 0 });
   await seed.labPair("b", "Kind", { score: 20, pmi: 0, nounShare: 0.1 });
 
   const result = await lookup.lookup("Kind");
   assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["a", "b"]);
+});
+
+test("just below both thresholds hides a pair (#102)", async () => {
+  await seed.word("Kind", { pos: "NOUN" });
+  await seed.labPair("a", "Kind", { score: 30, pmi: 4.499, nounShare: 0.0999 });
+  await seed.labPair("b", "Kind", { score: 20, pmi: 4.5, nounShare: 0.0999 });
+  await seed.labPair("c", "Kind", { score: 10, pmi: 4.499, nounShare: 0.1 });
+
+  const result = await lookup.lookup("Kind");
+  assert.deepEqual(chips(result!.verbNounPairs!.pairs), ["b", "c"]);
+});
+
+test("a reflexive pair is filtered like any other (#102)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.labPair("sich treffen", "Freund", { score: 60, pmi: 2, nounShare: 0.01 });
+  await seed.labPair("sich treffen", "Minister", { score: 50, pmi: 6, nounShare: 0.01 });
+
+  const result = await lookup.lookup("treffen");
+  assert.deepEqual(result!.verbNounPairs!.pairs.map((p) => p.partner), ["Minister"]);
 });
 
 test("a pair without pmi and noun share, from an older export, is shown (#102)", async () => {

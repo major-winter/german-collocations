@@ -204,12 +204,12 @@ const COLLOCATIONS_QUERY = `
 // pair is hidden unless PMI (log2 observed over expected) reaches
 // MIN_PAIR_PMI, or the verb carries LIGHT_VERB_NOUN_SHARE of the noun's
 // uses (the light verbs: "Fehler machen" is 25 % of Fehler, PMI 4.1).
-// Tuned on 30 headwords: of 277 judged obj pairs it hides 44 of 73 weak
-// and 13 of 161 good ones; checked on 15 others in the decision. Applied
+// Tuned on 30 headwords: of 277 judged obj pairs it hides 36 of 73 weak
+// and 10 of 161 good ones; checked on 15 others in the decision. Applied
 // after the top PER_SECTION_LIMIT cut on purpose (a filter before it pulls
 // in rank 11-30, mostly parser artefacts), so a section can come out short
 // or empty (#60). obl is not filtered and the check (#70) reads all pairs.
-const MIN_PAIR_PMI = 5;
+const MIN_PAIR_PMI = 4.5;
 const LIGHT_VERB_NOUN_SHARE = 0.1;
 
 // Decision #60 (docs/decisions.md): collocation-lab pairs for one noun
