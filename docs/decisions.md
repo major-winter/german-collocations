@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #104), and add it to the index.
+(next: #105), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -80,6 +80,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#101](#101) Noun forms and adjective degrees from the German Wiktionary, chosen by corpus count (`des Wortes · die Worte / Wörter`, `besser · am besten`): tables `noun_forms` and `adjective_forms`, an offline extractor with two small hand lists, API fields `nounForms` / `adjectiveForms` (twin of #94 and #99)
 - [#102](#102) Hide frequent but unbound verb-noun pairs from the pages: the lab export writes `pmi` and `noun_share`, migration 022 adds two nullable columns, the lookup hides obj and nsubj pairs with PMI < 4.5 and noun share < 10 % after the top-10 cut (the check stays whole); the user chose these gentler constants knowingly, the second validation sample's good-lost bar stays unmet
 - [#103](#103) Plakat: a word page is a typographic poster - Instrument Serif and Figtree self-hosted, one vermilion accent, partners as words whose size is their Gewicht, no tinted cards or pills (supersedes #96's hues, #63, #86, #87, #91's bar, #83's pills, #90's chip border, #82's faces, #89 and parts of #84, #92, #69, #100); adjective Gewicht now from `cooccurrence`, radius 0.25 rem
+- [#104](#104) Wortfamilie: a noun page lists the compounds ending in the headword (`noun_compounds`, migration 023, derived offline from the corpus lemmas, "Zusammensetzungen" section, 12 shown and the rest folded)
 
 ---
 
@@ -5933,3 +5934,73 @@ Rollback (frontend only, nothing to undo in the database): on the server,
 `git checkout fdbd986`, `docker compose -f compose.prod.yml build frontend`,
 `docker compose -f compose.prod.yml up -d --no-deps frontend`; then `git
 checkout main` before the next pull.
+
+## #104
+
+### Wortfamilie: the compounds of a noun on its word page (2026-11-29)
+
+**Status: built on branches `backend-feature-wortfamilie` and
+`frontend-feature-wortfamilie` (the second is on top of the first), not merged,
+not deployed. Spec: `docs/superpowers/specs/2026-11-29-wortfamilie-compounds-design.md`
+(approved; floor 15, section from 3 compounds, frequency hidden).**
+
+**Decision.** A noun page shows a "Zusammensetzungen" section: the most
+frequent noun lemmas that end in the headword (*Vertrag*: *Koalitionsvertrag,
+Tarifvertrag, Arbeitsvertrag*), each a link to its own word page, the headword
+part in the page's italic signal highlight. Additive table `noun_compounds
+(head, compound, frequency)`, keyed by lemma text like `noun_forms`, no foreign
+keys (migration 023). Nothing is stored per visitor, so Impressum and
+Datenschutz are unchanged.
+
+**The rule** (`database/src/nounCompounds.ts`, constants named there). C is a
+compound of H when both are noun lemmas (dominant POS NOUN, share >= 0.5), C
+ends in H lower-cased, the rest of C minus one optional Fugen element (s, n, e,
+en, es, er) is a noun lemma of frequency >= 10 and >= 3 letters, C has
+frequency >= 15, H has frequency >= 50 and >= 4 letters, and C has a `words`
+row (so the link never lands on "Keine Ergebnisse").
+
+**Deviation from the spec.** The export applies the rule in TypeScript over one
+SQL read of the noun lemmas (27k rows at frequency >= 10), not as one SQL
+statement: the unit tests and the export share one definition, so they cannot
+disagree. Result on the dev corpus: 5,811 rows over 1,574 heads (the spec's
+SQL measured 6,101 and 1,623; the difference is the `words` filter, which
+dropped 176 candidates, and rows the spec counted differently). Heads named in
+the spec match exactly: *Vertrag* 10, *Entscheidung* 5, *Frage* 4, *Angst* 1,
+*Kritik/Meinung/Antwort* 0. Known gap: a prefix that drops a final -e
+(*Miet-* for *Miete*) is not matched, because the spec's rule only removes a
+Fugen element; *Mietvertrag* is therefore absent. A later increment can add it.
+
+**Spot check** (the export file, 20 heads read in full: *Vertrag, Entscheidung,
+Frage, Rolle, Chance, Recht, Preis, Plan, Wahl, Hilfe, Geld, Kosten, Lösung,
+Problem, Schaden, Angst, Arbeit, Spiel, Zeit, Haus*; about 350 compounds).
+False or doubtful: *Hochzeit* (Zeit), *Hinspiel* (Spiel), *Tollhaus* (Haus),
+*Geldhaus*, perhaps *Mahlzeit*. About 98 % clean against the 90 % bar; the
+spec's own estimate was 95 %.
+
+**API.** `CollocationResponse.compounds?: { lemma, frequency }[] | null`, noun
+pages only, keyed by the lemma the page resolved to (the same key as the noun
+forms); `COMPOUND_LIMIT` 24, null below `MIN_COMPOUNDS_SHOWN` 3. One query:
+`SELECT compound, frequency FROM noun_compounds WHERE head = $1 ORDER BY
+frequency DESC, compound LIMIT $2`; `EXPLAIN (ANALYZE, BUFFERS)` for *Zeit*:
+index scan on `noun_compounds_head_freq`, 0.071 ms. Every compound has a
+`words` row (checked: 0 without).
+
+**Frontend.** `CompoundsSection` in the Plakat cloud-links style (24 px, 26 px
+from 900 px, wraps inside the link), the first 12 shown and the rest in a real
+`<details>` ("N weitere anzeigen"), one muted line "Wörter, die auf <Head>
+enden.", the frequency never shown. Jump strip: yes. The strip already lists
+every group card with its count and focus-moves to the group's h2, so the
+section joins as the last entry (`group-compounds`), in page order. The
+heading's count is the number shown (at most 24), like the other sections.
+Verified in headless Chrome at 360 and 1280 px, light and dark, for *Vertrag,
+Entscheidung, Frage* (section) and *Kritik* (none): `scrollWidth` equals
+`clientWidth` in all 16 renders; with the fold open on *Zeit* and *Haus* every
+link is 44 px high at 360 px. Main bundle 317.58 kB (102.24 kB gzip) after.
+
+**Data to deploy.** `data/noun_compounds.tsv` (5,811 rows, 145 kB, md5
+`17fe5da735e605b89f75559b35febe9b`) and `data/noun_compounds.manifest`.
+Order: migration 023 (migrate service), copy the two files to `data/` on the
+VM, `load-noun-compounds` (service in both compose files, checked), rebuild
+and restart backend and frontend (`docker inspect ... StartedAt`), then check
+*Vertrag* and *Angst* live. Rollback: the field is optional; `DELETE FROM
+noun_compounds` makes every section vanish.
