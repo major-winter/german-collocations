@@ -6024,3 +6024,46 @@ VM, `load-noun-compounds` (service in both compose files, checked), rebuild
 and restart backend and frontend (`docker inspect ... StartedAt`), then check
 *Vertrag* and *Angst* live. Rollback: the field is optional; `DELETE FROM
 noun_compounds` makes every section vanish.
+
+### Follow-up: deployed to production (2026-11-29, #104)
+
+Merge `4c604da` of `main` (branch `frontend-feature-wortfamilie-fuge-e`, which
+contains `backend-feature-wortfamilie` and `frontend-feature-wortfamilie`).
+`main` was at `06c4cd9` before the merge, which was clean (no conflict, no
+markers). The server went from `d29965a` (rollback target) to `4c604da`. The
+user approved explicitly ("fix first and then deploy"; the fix is the dropped
+-e, Miet- for Miete). `test` (320 pass), `typecheck`, `lint`, frontend `build`
+and `test:db` (76 pass) ran green on the merged tree.
+
+- Data: `noun_compounds.tsv` (6,052 lines, md5 `4cc6a144...e9b3d` matching the
+  laptop, full md5 4cc6a14421f55f607057e92c3e13b034) and the manifest copied
+  to `/root/german-collocations/data/`.
+- Built `migrate`, `load-noun-compounds` (`--profile manual`), `backend`,
+  `frontend` (backend image 03:25:23 UTC, frontend 03:25:39). `IMPRESSUM_*`
+  present on the server.
+- Migration 023 applied (the only one), before the new backend started. The
+  loader reported 6,052 compounds of 1,610 heads, 0 malformed lines.
+  `SELECT count(*), count(DISTINCT head) FROM noun_compounds` = 6052 | 1610.
+- `up -d --no-deps backend frontend`: StartedAt backend 03:26:09, frontend
+  03:26:10, both after their builds.
+- `/api/collocations/Vertrag`: `compounds` has 11 entries, Mietvertrag among
+  them. Zeit has 24, Entscheidung 5, Frage 4. Angst, Kritik, treffen and
+  haben: `compounds` null. Entscheidung (contains `treffen`), Frage, treffen,
+  haben: 200. `zzzqqq` 404; `/api/check?q=Sport machen` 200.
+- `/`, `/wort/Vertrag`, `/wort/Xyzzyfoo`, `/impressum`, `/datenschutz`: 200.
+  Served bundle `index-hiMMoyM9.js` contains "Zusammensetzungen". Backend log
+  since the restart: no error.
+- Latency (cold, then warm, seconds): Entscheidung 0.71/0.21, Frage 1.29/0.30,
+  treffen 1.47/0.37, haben 1.77/0.94, Zeit 0.38/0.25, Vertrag 2.54/0.25.
+- Headless Chrome, `/wort/Vertrag` and `/wort/Zeit` at 360 and 1280 px, light
+  and dark: `scrollWidth` equals `clientWidth` in all eight renders; the
+  Zusammensetzungen section and its jump-strip entry render.
+- Smoke traffic in `usage_counts`: 15 curl lookups (Vertrag 2, Entscheidung 2,
+  Frage 2, treffen 2, haben 2, Zeit 2, Angst, Kritik, zzzqqq) and 1 check,
+  plus 8 Chrome page loads (each a lookup).
+
+Rollback: on the server `git checkout d29965a`, `docker compose -f
+compose.prod.yml build backend frontend`, `docker compose -f compose.prod.yml
+up -d --no-deps backend frontend`; then `git checkout main` before the next
+pull. `DELETE FROM noun_compounds` removes every section; migration 023 stays
+(additive, the old backend ignores the table).
