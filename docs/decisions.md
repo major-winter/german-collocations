@@ -6109,3 +6109,17 @@ is lost (*vor Ort*, *zum Beispiel* is intended). A frequent real unit under
 Wendung" (#76).
 
 **Supersedes.** Nothing.
+
+### Follow-up: deployed to production (2026-11-29, #105)
+
+Merged as `abd30cb` (`Merge branch 'backend-feature-feste-wendungen'`);
+production was at `4c604da` before. Built `backend` and `frontend` only; no
+migration, no loader. Restarted with `up -d --no-deps`: backend started
+06:59:21 UTC (image built 06:58:42), frontend 06:59:21 (image built 06:59:08).
+
+Checks against the public site: `/` 200; `/api/collocations/Entscheidung` 200
+with `treffen`; `/api/collocations/zzzqqq` 404; `/api/check?q=Sport%20machen`
+200; `/api/collocations/stehen` 200 with 8 pairs carrying `"fest":true`; the
+served JS bundle contains "Feste Wendungen". Backend log clean. The change had
+not been looked at in a browser before the deploy. Smoke requests: 6 lookups
+and 1 check (usage_counts).
