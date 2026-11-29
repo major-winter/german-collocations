@@ -5,7 +5,8 @@
 //
 // A noun lemma C is a compound of head H when C ends with H (lower-cased
 // first letter), the rest of C, minus one optional Fugen element, is a noun
-// lemma of enough frequency and at least three letters, and H is a frequent
+// lemma of enough frequency and at least three letters (or the prefix plus a
+// final -e is, Miet- for Miete), and H is a frequent
 // noun of at least four letters. Known false positives (Hochzeit under Zeit,
 // Auswahl under Wahl) are about 1 in 20 and accepted.
 
@@ -37,11 +38,16 @@ export function findHeads(compound: string, nouns: ReadonlyMap<string, number>):
     const head = capitalise(tail);
     if ((nouns.get(head) ?? 0) < MIN_HEAD_FREQ) continue;
     const prefix = compound.slice(0, k);
-    const prefixFits = FUGEN.some((fugen) => {
-      if (!prefix.endsWith(fugen)) return false;
-      const stem = prefix.slice(0, prefix.length - fugen.length);
-      return stem.length >= MIN_PREFIX_LETTERS && (nouns.get(capitalise(stem)) ?? 0) >= MIN_PREFIX_FREQ;
-    });
+    const isNoun = (lemma: string) => (nouns.get(capitalise(lemma)) ?? 0) >= MIN_PREFIX_FREQ;
+    const prefixFits =
+      FUGEN.some((fugen) => {
+        if (!prefix.endsWith(fugen)) return false;
+        const stem = prefix.slice(0, prefix.length - fugen.length);
+        return stem.length >= MIN_PREFIX_LETTERS && isNoun(stem);
+      }) ||
+      // Miet- for Miete, Schul- for Schule: the prefix drops a final -e. Tried
+      // on the bare prefix only, never after a Fugen element is stripped.
+      (prefix.length >= MIN_PREFIX_LETTERS && isNoun(`${prefix}e`));
     if (prefixFits) found.push({ head, prefix });
   }
   return found;

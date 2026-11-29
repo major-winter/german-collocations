@@ -22,6 +22,14 @@ const nouns = new Map<string, number>([
   ['Rat', 50],
   ['Hilfe', 1000],
   ['Mit', 8],
+  ['Miete', 300],
+  ['Schule', 2000],
+  ['Hund', 400],
+  ['Hütte', 60],
+  ['Buch', 900],
+  ['Hand', 900],
+  ['Liebe', 20],
+  ['Tür', 9],
 ]);
 const heads = (compound: string) => findHeads(compound, nouns).map((h) => h.head);
 
@@ -87,4 +95,29 @@ test('a compound with a hyphen is not split', () => {
 
 test('the compound floor is the approved 15', () => {
   assert.equal(MIN_COMPOUND_FREQ, 15);
+});
+
+test('a prefix that is a noun lemma minus its final -e is accepted (Miet- for Miete, Schul- for Schule)', () => {
+  assert.deepEqual(heads('Mietvertrag'), ['Vertrag']);
+  assert.deepEqual(heads('Schulbuch'), ['Buch']);
+});
+
+test('the Fugen -e reading still works next to the dropped -e (Hundehütte = Hund + e + Hütte)', () => {
+  assert.deepEqual(heads('Hundehütte'), ['Hütte']);
+});
+
+test('the dropped -e form needs a noun lemma: Hat- is not a prefix when Hate is not a noun', () => {
+  assert.deepEqual(heads('Hatvertrag'), []);
+});
+
+test('the dropped -e noun must meet the prefix frequency floor, and its stem three letters', () => {
+  const small = new Map(nouns).set('Liebe', 9).set('Ehe', 500).set('Tüte', 500);
+  assert.deepEqual(findHeads('Liebvertrag', small), []); // Liebe below the floor
+  assert.deepEqual(findHeads('Ehvertrag', small), []); // stem Eh is two letters
+  assert.deepEqual(findHeads('Tütvertrag', small).map((h) => h.head), ['Vertrag']); // three letters is enough
+});
+
+test('no double stripping: a Fugen element and a dropped -e are not combined (Miets- is not Miet + s read as Miete)', () => {
+  const only = new Map<string, number>([['Vertrag', 900], ['Miete', 300]]);
+  assert.deepEqual(findHeads('Mietsvertrag', only), []);
 });
