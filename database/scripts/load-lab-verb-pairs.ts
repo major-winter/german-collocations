@@ -142,9 +142,12 @@ async function run(): Promise<void> {
         await insertBatch(
           client,
           'lab_verb_pairs',
-          ['relation', 'verb', 'prep', 'noun', 'phrase_noun', 'score', 'pair_freq'],
+          ['relation', 'verb', 'prep', 'noun', 'phrase_noun', 'score', 'pair_freq', 'pmi', 'noun_share'],
           rows,
-          (row) => [row.relation, row.verb, row.prep, row.noun, row.phraseNoun, row.score, row.pairFreq],
+          (row) => [
+            row.relation, row.verb, row.prep, row.noun, row.phraseNoun, row.score, row.pairFreq,
+            row.pmi, row.nounShare,
+          ],
         );
         for (const row of rows) loadedPairKeys.add(pairKey(row));
       },

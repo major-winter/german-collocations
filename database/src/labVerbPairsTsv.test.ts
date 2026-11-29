@@ -18,7 +18,33 @@ test('parses a pair line', () => {
     phraseNoun: 'in der Kritik',
     score: 812.4,
     pairFreq: 153,
+    pmi: null,
+    nounShare: null,
   });
+});
+
+test('an old 7-column pair line has no pmi and noun share (#102)', () => {
+  const row = parsePairLine('obj\tüben\t\tKritik\tKritik\t2786.419\t251');
+  assert.equal(row?.pmi, null);
+  assert.equal(row?.nounShare, null);
+});
+
+test('a 9-column pair line carries pmi and noun share (#102)', () => {
+  const row = parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190\t0.00779');
+  assert.equal(row?.pairFreq, 32);
+  assert.equal(row?.pmi, 3.19);
+  assert.equal(row?.nounShare, 0.00779);
+});
+
+test('a negative pmi is a number, not a malformed line (#102)', () => {
+  assert.equal(parsePairLine('obj\tgeben\t\tDing\tDing\t12.0\t9\t-0.500\t0.01000')?.pmi, -0.5);
+});
+
+test('a malformed pmi or noun share makes a malformed line (#102)', () => {
+  assert.equal(parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\tviel\t0.00779'), null);
+  assert.equal(parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190\t'), null);
+  assert.equal(parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190'), null);
+  assert.equal(parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190\t0.1\t7'), null);
 });
 
 test('keeps an empty preposition', () => {
