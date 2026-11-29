@@ -483,6 +483,35 @@ test("the store reads rows by lemma id and returns nothing for an unknown verb (
   assert.deepEqual(await store.findGovernedPrepositions(999999), { rows: [], globalTotal: 0 });
 });
 
+test("a noun page carries its prepositions in rank order, with a null case kept (#106)", async () => {
+  await seed.word("Schwerpunkt", { pos: "NOUN" });
+  await seed.wordPreposition("noun", "Schwerpunkt", 2, "für", "Akkusativ");
+  await seed.wordPreposition("noun", "Schwerpunkt", 1, "auf", null);
+  assert.deepEqual((await lookup.lookup("Schwerpunkt"))!.rektion, [
+    { preposition: "auf", case: null },
+    { preposition: "für", case: "Akkusativ" },
+  ]);
+});
+
+test("an adjective page tagged ADV carries its preposition (#106)", async () => {
+  await seed.word("stolz", { pos: "ADV" });
+  await seed.wordPreposition("adjective", "stolz", 1, "auf", "Akkusativ");
+  assert.deepEqual((await lookup.lookup("stolz"))!.rektion, [{ preposition: "auf", case: "Akkusativ" }]);
+});
+
+test("a spelling that is both noun and adjective shows only its page's class (#106)", async () => {
+  await seed.word("Gut", { pos: "NOUN" });
+  await seed.wordPreposition("noun", "Gut", 1, "an", "Dativ");
+  await seed.wordPreposition("adjective", "Gut", 1, "für", "Akkusativ");
+  assert.deepEqual((await lookup.lookup("Gut"))!.rektion, [{ preposition: "an", case: "Dativ" }]);
+});
+
+test("a noun without reviewed prepositions has none (#106)", async () => {
+  await seed.word("Haus", { pos: "NOUN" });
+  await seed.wordPreposition("noun", "Angst", 1, "vor", "Dativ");
+  assert.deepEqual((await lookup.lookup("Haus"))!.rektion, []);
+});
+
 // Decision #102: a frequent but unbound obj or nsubj pair is hidden after
 // the top-10 cut. PMI >= 4.5 or the verb carrying >= 10 % of the noun's uses
 // keeps a pair; no numbers (an older export) keeps it too.

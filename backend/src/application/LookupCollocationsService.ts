@@ -29,22 +29,24 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
-    const [nounForms, adjectiveForms, compounds] = await Promise.all([
+    const [nounForms, adjectiveForms, compounds, wordPrepositions] = await Promise.all([
       this.#findNounForms(side, verbNounPairs),
       this.#findAdjectiveForms(side, lemma),
       this.#findCompounds(side, verbNounPairs),
+      this.#findWordPrepositions(side, verbNounPairs, lemma),
     ]);
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: [], nounForms, adjectiveForms, compounds };
+      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, adjectiveForms, compounds };
     }
 
-    const [adjacencyEntries, attributeEntries, rektion] = await Promise.all([
+    const [adjacencyEntries, attributeEntries, verbRektion] = await Promise.all([
       this.#store.findAdjacencyCollocations(lemma.id),
       this.#store.findAdjectiveAttributes(lemma.id),
       this.#findRektion(side, lemma),
     ]);
 
+    const rektion = side === "verb" ? verbRektion : wordPrepositions;
     const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
     return { word, collocations, verbNounPairs, rektion, nounForms, adjectiveForms, compounds };
   }
@@ -75,8 +77,21 @@ export class LookupCollocationsService implements LookupCollocations {
     return this.#store.findAdjectiveForms(lemma.text);
   }
 
-  // Decision #99: only a verb page has Rektion; the headword's lemma is the
-  // key of verb_prepositions, so no "sich " handling.
+  // Decision #106: a noun page asks by the lemma its forms come from (#101);
+  // a page with no side asks as an adjective, and a row is the signal that it
+  // is one (spaCy files stolz, wichtig under ADV, #79).
+  async #findWordPrepositions(
+    side: PageSide | null,
+    pairs: VerbNounPairs | null,
+    lemma: { id: number; text: string } | null,
+  ): Promise<GovernedPreposition[]> {
+    if (side === "noun" && pairs !== null) return this.#store.findWordPrepositions("noun", pairs.lemma);
+    if (side === null && lemma !== null) return this.#store.findWordPrepositions("adjective", lemma.text);
+    return [];
+  }
+
+  // Decision #99: a verb's Rektion; the headword's lemma is the key of
+  // verb_prepositions, so no "sich " handling. Nouns and adjectives: #106.
   async #findRektion(
     side: PageSide | null,
     lemma: { id: number; text: string },

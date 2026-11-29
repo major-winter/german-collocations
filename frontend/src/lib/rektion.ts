@@ -1,6 +1,6 @@
 import type { GovernedPreposition } from '@collocations/types';
 
-// Decision #99: the Rektion line under a verb headword, "Mit Präposition:
+// Decision #99: the Rektion line under a headword, "Mit Präposition:
 // auf + Akk." The case is an abbreviation with the full word as its title.
 
 export const REKTION_LABEL = 'Mit Präposition:';

@@ -245,7 +245,7 @@ function WordPage({
                         <span className="type-forms">{forms.join(" · ")}</span>
                     </p>
                 )}
-                {/* Decision #99: Rektion line - the preposition and case a verb governs, after the forms line. */}
+                {/* Decisions #99, #106: Rektion line - the preposition and case a verb, noun or adjective takes, after the forms line. */}
                 {rektion.length > 0 && (
                     <p className="mt-1 flex flex-wrap items-baseline gap-x-2">
                         <span className="text-xs text-muted-foreground">{REKTION_LABEL}</span>
