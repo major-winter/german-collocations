@@ -5889,3 +5889,47 @@ after   index.html 1.87 kB (gzip 0.93)  css 44.74 kB (gzip 9.06)  js 315.92 kB (
 ```
 
 **Deploy.** Frontend image only; nothing to migrate or load.
+
+### Follow-up: deployed to production (2026-11-29, #103)
+
+Merge `d29965a` of `main` (branch `frontend-feature-plakat`, commits
+`106ea31`, `cd22d2a`, `f0034d6`; `docs/decisions.md` conflicted with #102's
+follow-up and kept both sides). `main` was at `021aeea` before the merge; the
+server went from `fdbd986` (rollback target) to `d29965a`. The user approved
+explicitly ("merge and deploy Plakat"), with `SPREAD_FULL = 0.3` and the
+Wortnetz drawing removed from the home page. `test` (291 pass), `typecheck`,
+`lint` and frontend `build` ran green on the merged tree. No migration, no
+backend change, no data load.
+
+- Built `frontend` only (image 02:45:28 UTC, server clock); `up -d --no-deps
+  frontend`: StartedAt 02:45:31, after the build. The `IMPRESSUM_*` variables
+  were present on the server.
+- Static serving: `frontend/Caddyfile` is a plain `file_server` with
+  `encode gzip zstd`. It sends an `ETag` and no `Cache-Control` for the fonts
+  or the hashed assets; no change made (a long cache header for `/fonts/` and
+  `/assets/` is an optional later improvement, not part of this deploy).
+- `/`, `/wort/Entscheidung`, `/wort/treffen`, `/wort/Bundesverfassungsgericht`,
+  `/wort/Xyzzyfoo` (the SPA shell, 200 as before), `/impressum`,
+  `/datenschutz`: 200. The served `index.html` carries both font preloads.
+- Fonts: 200, `font/woff2`, 21,032 / 22,128 / 20,156 bytes, equal to the
+  files in the repo. Main bundle `index-CkpBgRPg.js` (the local build's hash
+  differs because the server inlines its `IMPRESSUM_*` values), CSS
+  `index-CjP8M6jS.css`, equal to the local build; no `WortNetz` component in
+  the bundle, `SPREAD_FULL` present.
+- Privacy (#72): no external host in the HTML or CSS (`tailwindcss.com` is
+  only a licence comment); headless Chrome loading both pages in light and
+  dark made no request to any host but the site.
+- API: `/api/collocations/Entscheidung` (contains `treffen`), `treffen`,
+  `haben` 200; `/api/check`-free change, API untouched.
+- Headless Chrome at 360 and 1280 px, light and dark, `/wort/Entscheidung` and
+  `/wort/treffen`: `scrollWidth` equals `clientWidth` in all eight renders;
+  `document.fonts.check` true for Instrument Serif, its italic and Figtree,
+  and all three faces report `loaded`.
+- Smoke traffic in `usage_counts`: 7 page loads do not count; lookups from
+  curl 4 (Entscheidung twice, treffen, haben) plus the Chrome renders (16
+  page loads, each a lookup).
+
+Rollback (frontend only, nothing to undo in the database): on the server,
+`git checkout fdbd986`, `docker compose -f compose.prod.yml build frontend`,
+`docker compose -f compose.prod.yml up -d --no-deps frontend`; then `git
+checkout main` before the next pull.
