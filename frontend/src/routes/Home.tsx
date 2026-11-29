@@ -1,69 +1,60 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { cn } from '@/lib/utils';
 import { HOME_SAMPLE } from '@/lib/homeSample.ts';
-import { wordClassStyle } from '@/lib/wordClass.ts';
 import { VerbNounPairs } from '@/components/VerbNounPairs.tsx';
-import { WortNetz } from '@/components/WortNetz.tsx';
 
 // Words with plenty of verb-noun pairs, checked against the live data.
-// The dot in front of each says which word class it is, in the legend's colours.
-const EXAMPLE_WORDS: { word: string; wordClass: 'noun' | 'verb' }[] = [
-    { word: 'Rolle', wordClass: 'noun' },
-    { word: 'Entscheidung', wordClass: 'noun' },
-    { word: 'Kritik', wordClass: 'noun' },
-    { word: 'Frage', wordClass: 'noun' },
-    { word: 'Verantwortung', wordClass: 'noun' },
-    { word: 'Ziel', wordClass: 'noun' },
-    { word: 'treffen', wordClass: 'verb' },
-    { word: 'stellen', wordClass: 'verb' },
-];
+const EXAMPLE_WORDS = ['Rolle', 'Entscheidung', 'Kritik', 'Frage', 'Verantwortung', 'Ziel', 'treffen', 'stellen'];
 
+// Decision #103 (Plakat): the home page speaks the word page's grammar: one
+// headword-like moment under a 2 px rule, then the real sample as a mini
+// poster. No drawing (supersedes #85) and no class dots.
 export function Home() {
     useEffect(() => {
         document.title = 'Wortnetz';
     }, []);
 
     return (
-        <div className="py-6 md:py-10 space-y-6">
-            <div className="space-y-2 text-center">
-                <WortNetz />
-                <h1 className="font-serif text-3xl font-semibold">Welche Wörter passen zusammen?</h1>
-                <p className="text-muted-foreground">
+        <div className="pb-6">
+            <div className="hero">
+                <h1
+                    className="font-serif font-normal text-balance"
+                    style={{ fontSize: 'clamp(44px, 13vw, 120px)', lineHeight: 0.95, letterSpacing: '-0.02em', margin: '8px 0 14px' }}
+                >
+                    Welche Wörter passen zusammen?
+                </h1>
+            </div>
+            <p className="pad mx-auto mt-4 mb-2 max-w-[1100px] text-[17px] leading-snug text-muted-foreground">
+                <span className="block max-w-[34ch]">
                     Suchen Sie ein Wort, und Sie sehen seine Partner mit Beispielsätzen aus echten Texten.
                     So sieht das aus:
-                </p>
-            </div>
+                </span>
+            </p>
             {/* A static sample of the real result, so the page shows what a lookup gives. */}
-            <div className="[&_section]:mb-0">
-                <VerbNounPairs data={HOME_SAMPLE} />
-            </div>
-            <ul className="flex flex-wrap justify-center gap-2 list-none" aria-label="Zum Beispiel">
-                {EXAMPLE_WORDS.map(({ word, wordClass }) => (
-                    <li key={word}>
-                        <Link
-                            to={`/wort/${encodeURIComponent(word)}`}
-                            className="inline-flex min-h-11 md:min-h-8 items-center gap-2 rounded-full border px-4 md:px-3 py-1 text-sm hover:bg-accent hover:text-accent-foreground transition-colors"
-                        >
-                            <span aria-hidden="true" className={cn('size-2 rounded-full', wordClassStyle(wordClass).dot)} />
-                            {word}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+            <VerbNounPairs data={HOME_SAMPLE} />
+            <section className="sect" aria-label="Zum Beispiel">
+                <p aria-hidden="true" className="sect-label text-muted-foreground">Zum Beispiel</p>
+                <ul className="cloud-links m-0 flex list-none flex-wrap p-0 font-serif">
+                    {EXAMPLE_WORDS.map((word) => (
+                        <li key={word}>
+                            <Link to={`/wort/${encodeURIComponent(word)}`}>{word}</Link>
+                        </li>
+                    ))}
+                </ul>
+            </section>
             {/* Decisions #70, #74: the search box also checks a whole phrase. */}
-            <p className="text-sm text-muted-foreground text-center">
+            <p className="pad mx-auto mt-4 max-w-[1100px] text-[15px] leading-snug text-muted-foreground">
                 Sie können auch eine ganze Verbindung prüfen, z.&nbsp;B.{' '}
                 <Link
                     to={`/wort/Entscheidung?pruefen=${encodeURIComponent('eine Entscheidung machen')}`}
-                    className="text-foreground underline underline-offset-4 hover:decoration-2"
+                    className="inline-block py-2 text-foreground underline decoration-signal decoration-2 underline-offset-4"
                 >
                     eine Entscheidung machen
                 </Link>{' '}
                 oder{' '}
                 <Link
                     to={`/wort/Regen?pruefen=${encodeURIComponent('schwerer Regen')}`}
-                    className="text-foreground underline underline-offset-4 hover:decoration-2"
+                    className="inline-block py-2 text-foreground underline decoration-signal decoration-2 underline-offset-4"
                 >
                     schwerer Regen
                 </Link>

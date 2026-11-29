@@ -22,3 +22,11 @@ export function chipParts(chip: string, article: string | null): ChipPart[] {
         ...(after ? [{ text: ` ${after}`, muted: false }] : []),
     ];
 }
+
+/**
+ * Decision #103: "bei der … berücksichtigen" must never break so that the
+ * "…" starts a line; the space before it becomes a no-break space.
+ */
+export function noBreakBeforeEllipsis(text: string): string {
+    return text.replace(/ …/g, '\u00a0…');
+}

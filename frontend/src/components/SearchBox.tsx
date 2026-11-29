@@ -159,13 +159,13 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
                     aria-describedby={showHint ? HINT_ID : undefined}
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="h-11 md:h-8 pr-12 md:pr-10 md:text-base shadow-sm"
+                    className="h-11 rounded-none border-0 border-b-2 border-foreground bg-transparent px-0 pr-12 text-[17px] shadow-none focus-visible:border-b-4 focus-visible:border-signal focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-foreground focus-visible:[box-shadow:0_2px_0_var(--signal)] md:h-11 md:text-[17px] dark:bg-transparent"
                 />
                 <Button
                     type="submit"
                     size="icon"
                     variant="ghost"
-                    className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 md:h-8 md:w-8 text-muted-foreground hover:text-foreground"
+                    className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 text-muted-foreground hover:text-foreground"
                     aria-label='Suchen'>
 
                     {checking ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
@@ -173,7 +173,7 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
             </form>
             {listShown && (
                 <div
-                    className="absolute z-50 inset-x-3 top-full mt-1 sm:inset-x-0 sm:mt-1.5 flex flex-col rounded-xl border bg-popover text-popover-foreground shadow-lg p-1.5"
+                    className="absolute z-50 inset-x-3 top-full mt-1 sm:inset-x-0 sm:mt-1.5 flex flex-col rounded-md border bg-popover text-popover-foreground shadow-lg p-1.5"
                     style={{ maxHeight }}
                     // Keep focus in the field when a row is pressed, or blur would close the list first.
                     onMouseDown={(e) => e.preventDefault()}
@@ -192,13 +192,13 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
                                 aria-selected={i === active}
                                 onClick={() => choose(row)}
                                 className={cn(
-                                    'flex min-h-12 cursor-pointer items-center gap-2 rounded-lg px-3 text-base hover:bg-muted',
-                                    i === active && 'bg-muted outline-2 -outline-offset-2 outline-ring',
+                                    'flex min-h-12 cursor-pointer items-center gap-2 rounded px-3 text-base hover:bg-accent',
+                                    i === active && 'bg-accent outline-2 -outline-offset-2 outline-ring',
                                 )}
                             >
-                                <span className="min-w-0 truncate">
+                                <span className="min-w-0 truncate font-serif text-xl">
                                     {row.article && <span className="text-pos-other">{row.article} </span>}
-                                    <b className="font-semibold">{row.head}</b>
+                                    <b className="font-normal underline decoration-1 underline-offset-4">{row.head}</b>
                                     {row.tail}
                                 </span>
                                 {row.classLabel && (

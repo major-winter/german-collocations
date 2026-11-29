@@ -1,0 +1,17 @@
+Fonts in this directory (decision #103), self-hosted, latin subset, as packaged
+by Fontsource (https://fontsource.org):
+
+  instrument-serif-latin-400-normal.woff2
+  instrument-serif-latin-400-italic.woff2
+    Instrument Serif. Copyright The Instrument Serif Project Authors
+    (https://github.com/Instrument/instrument-serif).
+
+  figtree-latin-wght-normal.woff2
+    Figtree (variable, weight 300 to 900). Copyright The Figtree Project
+    Authors (https://github.com/erikdkennedy/figtree).
+
+Both families are licensed under the SIL Open Font License, Version 1.1.
+The full licence text is at https://openfontlicense.org/open-font-license-official-text/
+Under the OFL the fonts may be used, embedded and redistributed with this
+application, but not sold on their own, and a modified version may not use
+the Reserved Font Names.

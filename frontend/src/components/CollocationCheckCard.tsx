@@ -17,7 +17,7 @@ import {
     verdictLabel,
     type PartnerKind,
 } from '@/lib/collocationCheck.ts';
-import { wordClassStyle } from '@/lib/wordClass.ts';
+import { HIGHLIGHT } from '@/lib/highlight.tsx';
 import { UnparsedCheckHint } from './UnparsedCheckHint.tsx';
 import { fetchCheck } from '../api/check.ts';
 import { API_BASE_URL } from '../config.ts';
@@ -41,7 +41,8 @@ function Phrase({ phrase, partner }: { phrase: CheckPhrase; partner: PartnerKind
                 part.kind === 'plain' ? (
                     <span key={i}>{part.text}</span>
                 ) : (
-                    <span key={i} className={cn(wordClassStyle(part.kind).text, part.kind === 'noun' && 'font-semibold')}>
+                    // Decision #103: the noun and the partner are signal italic, whatever their word class.
+                    <span key={i} className={HIGHLIGHT}>
                         {part.text}
                     </span>
                 ),
@@ -65,7 +66,7 @@ function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) 
     const typical = partner === 'adjective' ? 'typisches Adjektiv' : 'typisches Verb';
     return (
         <>
-            <p className="text-sm text-muted-foreground mb-2.5 leading-snug">
+            <p className="text-[15px] text-muted-foreground mb-2.5 leading-snug">
                 {check.verdict === 'usual' && (
                     <>Eine gängige Verbindung.{check.suggestions.length > 0 && ' Noch häufiger:'}</>
                 )}
@@ -102,7 +103,7 @@ function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) 
                 )}
             </p>
             {check.suggestions.length > 0 && (
-                <ul className="font-serif text-lg list-none p-0 mb-3">
+                <ul className="font-serif text-[22px] leading-tight list-none p-0 mb-3">
                     {check.suggestions.map((s) => (
                         <li key={s.phrase}>
                             <span className="text-muted-foreground">→ </span>
@@ -139,7 +140,7 @@ function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKin
     const withWord = betterWith(check);
     return (
         <>
-            <p className="text-sm text-muted-foreground mb-1 leading-snug">
+            <p className="text-[15px] text-muted-foreground mb-1 leading-snug">
                 {withWord === null ? (
                     <>Besser so:</>
                 ) : (
@@ -152,7 +153,7 @@ function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKin
             <p className="mb-1">
                 <Link
                     to={{ search: checkSearch(best.phrase) }}
-                    className="inline-block py-2 font-serif text-2xl leading-tight underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground">
+                    className="inline-block py-2 font-serif text-[34px] leading-tight underline decoration-1 underline-offset-4">
                     <Phrase phrase={best} partner={partner} />
                 </Link>
             </p>
@@ -161,7 +162,7 @@ function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKin
                     <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground underline underline-offset-4 marker:content-none [&::-webkit-details-marker]:hidden">
                         {moreSuggestionsLabel(others.length)}
                     </summary>
-                    <ul className="font-serif text-lg list-none p-0 mb-1">
+                    <ul className="font-serif text-[22px] leading-tight list-none p-0 mb-1">
                         {others.map((s) => (
                             <li key={s.phrase}>
                                 <span className="text-muted-foreground">→ </span>
@@ -185,14 +186,14 @@ function Verdict({ check }: { check: Parsed }) {
         <>
             <span
                 className={cn(
-                    // A label, not a pill: the chips below are the tappable shapes (B3).
-                    'inline-block text-xs font-semibold uppercase tracking-wide',
+                    // A label: the verdict is a word, not a colour.
+                    'type-label inline-block',
                     check.verdict === 'usual' ? 'text-foreground' : 'text-muted-foreground',
                 )}
             >
                 {verdictLabel(check.verdict)}
             </span>
-            <p className="font-serif text-xl mt-2 mb-1.5">
+            <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
                 {check.verdict === 'unusual' ? (
                     <s className="decoration-muted-foreground">
                         <Phrase phrase={typedPhrase(check)} partner={partner} />
@@ -266,7 +267,7 @@ export function CollocationCheckCard({ word, lemma, showHint, hintExample }: Col
     if (!check && !unparsed) {
         if (!showHint) return null;
         return (
-            <p className="mt-4 mb-3 text-sm text-muted-foreground leading-snug">
+            <p className="pad mx-auto mt-4 mb-3 max-w-[1100px] text-sm text-muted-foreground leading-snug">
                 Passt ein Wort zu <i>{word}</i>? Geben Sie oben die ganze Verbindung ein
                 {hintExample !== null && (
                     <>
@@ -284,7 +285,7 @@ export function CollocationCheckCard({ word, lemma, showHint, hintExample }: Col
     }
 
     return (
-        <section className="mt-4 mb-3 rounded-xl border p-3.5" aria-label="Verbindung prüfen">
+        <section className="mx-auto max-w-[1100px] border-b border-rule px-[18px] py-4" aria-label="Verbindung prüfen">
             {/* Announced when a check arrives; the learner corrects the phrase in the header field. */}
             <div aria-live="polite">
                 {check && <Verdict check={check} />}

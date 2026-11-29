@@ -16,3 +16,6 @@ export function initialOpenGroups<K extends string>(groups: K[], openFirst: bool
 export function openGroupChip<K extends string>(open: OpenGroups<K>, group: K, chipIndex: number): OpenGroups<K> {
     return { ...open, [group]: chipIndex };
 }
+
+/** Decision #103 (Plakat): plain words do not look tappable the way pills did, so the first group says it once. */
+export const TAP_HINT = 'Tippen Sie ein Wort an, um Beispielsätze zu sehen.';
