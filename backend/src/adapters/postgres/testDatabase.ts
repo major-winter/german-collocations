@@ -240,6 +240,15 @@ export function seeder(pool: Pool) {
       ]);
     },
 
+    /** A compound of a head noun (#104, table noun_compounds), keyed by lemma text. */
+    async nounCompound(head: string, compound: string, frequency: number): Promise<void> {
+      await pool.query(`INSERT INTO noun_compounds (head, compound, frequency) VALUES ($1, $2, $3)`, [
+        head,
+        compound,
+        frequency,
+      ]);
+    },
+
     /** An adjective's degrees (#101, table adjective_forms), keyed by the lemma. */
     async adjectiveForms(adjective: string, komparativ: string, superlativ: string): Promise<void> {
       await pool.query(`INSERT INTO adjective_forms (adjective, komparativ, superlativ) VALUES ($1, $2, $3)`, [

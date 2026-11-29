@@ -182,6 +182,35 @@ services:
     command: ['node', 'scripts/load-noun-forms.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
+  # Laptop only (reads the loaded corpus lemmas, writes data/noun_compounds.tsv, #104).
+  export-noun-compounds:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data
+    command: ['node', 'scripts/export-noun-compounds.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
+  load-noun-compounds:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data:ro        # noun_compounds.tsv (export-noun-compounds)
+    command: ['node', 'scripts/load-noun-compounds.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
   load-adjective-forms:
     build:
       context: .

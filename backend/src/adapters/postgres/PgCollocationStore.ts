@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { AdjectiveForms, CollocationEntry, CollocationSection, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, NounCompound, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -509,6 +509,16 @@ export class PgCollocationStore implements CollocationStore {
       [lemma],
     );
     return result.rows[0] ?? null;
+  }
+
+  // Decision #104: one indexed read of noun_compounds (head, frequency DESC).
+  async findCompounds(lemma: string, limit: number): Promise<NounCompound[]> {
+    const result = await this.#pool.query<NounCompound>(
+      `SELECT compound AS lemma, frequency FROM noun_compounds
+       WHERE head = $1 ORDER BY frequency DESC, compound LIMIT $2`,
+      [lemma, limit],
+    );
+    return result.rows;
   }
 
   async findAdjectiveForms(lemma: string): Promise<AdjectiveForms | null> {

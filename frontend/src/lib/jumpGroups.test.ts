@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CollocationEntry, CollocationResponse, CollocationSection, VerbNounPair, VerbNounRelation } from '@collocations/types';
-import { jumpGroups, sectionGroupId, verbNounGroupId } from './jumpGroups.ts';
+import { COMPOUNDS_GROUP_ID, jumpGroups, sectionGroupId, verbNounGroupId } from './jumpGroups.ts';
 
 function pair(relation: VerbNounRelation): VerbNounPair {
   return {
@@ -35,6 +35,21 @@ test('a noun page lists verb-noun groups first, then the word-class sections, as
       [sectionGroupId('other'), 'Sonstige', 'other', 1],
     ],
   );
+});
+
+test('a page with compounds lists them last, as the page renders them (#104)', () => {
+  const response = {
+    ...page('noun', [pair('obj')], [entry('adjective')]),
+    compounds: [
+      { lemma: 'Xvertrag', frequency: 3 },
+      { lemma: 'Yvertrag', frequency: 2 },
+      { lemma: 'Zvertrag', frequency: 1 },
+    ],
+  };
+  const groups = jumpGroups(response);
+  assert.deepEqual(groups.map((g) => [g.id, g.label, g.count]).slice(-1), [[COMPOUNDS_GROUP_ID, 'Zusammensetzungen', 3]]);
+  assert.equal(groups.length, 3);
+  assert.equal(jumpGroups({ ...response, compounds: null }).length, 2);
 });
 
 test('a verb page names its groups like its cards: Objekt, mit Präposition, als Subjekt', () => {

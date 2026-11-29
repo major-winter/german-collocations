@@ -79,6 +79,13 @@ export interface NounForms {
   keinPlural: boolean;
 }
 
+// Decision #104: a noun that ends in the headword ("Koalitionsvertrag" under
+// "Vertrag"). The frequency only orders the list; the app does not show it.
+export interface NounCompound {
+  lemma: string;
+  frequency: number;
+}
+
 // Decision #101: "besser" / "am besten".
 export interface AdjectiveForms {
   komparativ: string;
@@ -95,6 +102,10 @@ export interface CollocationResponse {
   // frontend fixtures written before #101 still compile; the API always sends them.
   nounForms?: NounForms | null;
   adjectiveForms?: AdjectiveForms | null;
+  // Decision #104: a noun page's compounds, most frequent first, at most 24;
+  // null elsewhere and when there are fewer than three. Optional in the type so
+  // frontend fixtures written before #104 still compile; the API always sends it.
+  compounds?: NounCompound[] | null;
   // Decision #99: the verb's governed prepositions, at most two; [] on a noun
   // page and for a verb without a clear one.
   rektion: GovernedPreposition[];
