@@ -36,22 +36,18 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
 4. **Lemma noise cleanup** (*verwaltigen*, `group<sos>`, inflected reflexive
    lemmas): wrong lemmas on chips cost trust. Size **S-M**, needs a count of
    how many lab lemmas are affected first. Status: `idea`.
-5. **Core-pair study list** ("Die häufigsten Verbindungen", 967 obj pairs at
-   pair_freq >= 100, 84 % good learner pairs): one page, also the seed for
-   the later saved list. Size **S**. Independent of the gate but it is the
-   content A1 would use, so build it with or after A1. Status: `idea`.
-6. **Article gap-fill** for the 2,909 lab-pair nouns with no
+5. **Article gap-fill** for the 2,909 lab-pair nouns with no
    `lab_noun_genders` row (needs `noun_forms.artikel`). Size **S-M**.
    Status: `idea`.
-7. **Long cache header for `/fonts/` and `/assets/`** (Caddy): Plakat added
+6. **Long cache header for `/fonts/` and `/assets/`** (Caddy): Plakat added
    63 KB of fonts; a return visit should not revalidate them. Size **S**,
    ops only. Status: `idea`.
-8. **Long chip lists collapse on phones** ("mehr …" after the top 5). Size
+7. **Long chip lists collapse on phones** ("mehr …" after the top 5). Size
    **S**. A ranking/UX call; re-check after Plakat's chip sizes. Status: `idea`.
-9. **Sense labels per pair** for polysemous verbs. Size **L**; the source of
+8. **Sense labels per pair** for polysemous verbs. Size **L**; the source of
    labels is undecided. Status: `idea`.
-10. **Residue of the weak-pair filter**: specific but free pairs (*Motorradfahrer
-    verletzen*) need a person-noun resource. Size **M**. Status: `idea`.
+9. **Residue of the weak-pair filter**: specific but free pairs (*Motorradfahrer
+   verletzen*) need a person-noun resource. Size **M**. Status: `idea`.
 
 - **Prepositions of nouns and adjectives** (*Angst vor + Dat.*, *stolz auf +
   Akk.*): 871 reviewed lines. Size **M**. Status: `deployed 2026-11-29` (#106, branch

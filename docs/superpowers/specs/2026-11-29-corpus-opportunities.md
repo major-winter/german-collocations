@@ -1,4 +1,4 @@
-# Corpus opportunities: the five best features the data can support next
+# Corpus opportunities: the four best features the data can support next
 
 Written 2026-11-29 by the corpus-explorer. Every number below comes from a
 query on the dev database or a scan of `data/` on the laptop, run today.
@@ -235,45 +235,10 @@ of improvement item 12 plus a revival of #52; it says so below.
   Spot-check about 20 head nouns with a real German compound list.
 - **Depends on.** Nothing; independent of #91 to #95.
 
-### 5. "Die häufigsten Verbindungen": a core-pair study list across headwords
-
-- **Learner sees.** A page (and a seed for the later saved list) with the
-  most frequent verb-noun pairs of the corpus, grouped by verb or by
-  frequency band: *spielen eine Rolle, die Möglichkeit haben/bieten, einen
-  Beitrag leisten, Entscheidungen treffen, Wert legen, Verantwortung
-  übernehmen, Kontakt aufnehmen*.
-- **Level.** A2 to B1: "what should I learn first" across words, not within
-  one headword (the weight bars #91 only compare chips of one group).
-- **Evidence.** Relation `obj` has 43,348 pairs; **967 have pair_freq >= 100**
-  (289 verbs, 476 nouns) and 2,462 have >= 50, which carry 42.5 % of all `obj`
-  pair mass. Random 50 of the 967: about 84 % are good learner pairs
-  (*Entscheidungen treffen, Probleme lösen, Spaß haben, Zugang haben,
-  Hinweise erhalten, Wünsche erfüllen, Tests durchführen*), 16 % are news
-  noise (*erhalten Euro, halten Prozent, steigen Zahl, haben Einwohner,
-  speichern eine Stelle, sehen die Karte*). The top 45 include sports and
-  money news (*belegen den Platz 1,418, kosten Euro 1,223, erzielen Tore
-  1,083, betragen Euro 1,002*). Filtered by `haben/sein/werden/geben` the
-  list loses 142 light-verb pairs, but *haben Angst, haben Spaß* are worth
-  keeping, so do not filter the verb.
-- **Data needed.** Existing `lab_verb_pairs` and `lab_verb_pair_examples`; a
-  stop-list for units and for sport-only nouns (or the topic data from "Not
-  ranked, B" below). The list itself is a query: top 300 by pair_freq
-  measured 9.0 ms, 1,988 buffers, a sequential scan of 105k rows, so cache
-  the response or add an index on `(relation, pair_freq DESC)`.
-- **Size.** S.
-- **VM cost.** One small cached read; no new storage.
-- **Risk.** News bias (a Leipzig news corpus is not a learner corpus): the
-  list says "häufig in Nachrichten", not "wichtig für A2". Pair_freq is
-  corpus count and does not merge with LL or logDice (CLAUDE.md terms): the
-  list ranks by count only and says so.
-- **Depends on.** #71 and #72: this is the content the gated A1 list
-  and B practice would use first; it is independent of both and can ship
-  before 2026-12-11.
-
 ## 4. Probed but not ranked
 
 **B. Topic cue per word ("Thema: Sport / Politik / Polizeibericht").**
-Passed its probe, ranked sixth. A scan of the 1M package joins each sentence
+Passed its probe, ranked fifth. A scan of the 1M package joins each sentence
 to its source URL (`inv_so` maps sentence to source, `sources` carries the
 URL). First path segment gives a section for 36 % of sentences (sport 91,407,
 lokales 71,318, politik 66,779, wirtschaft 29,728, panorama 28,861, kultur
@@ -291,9 +256,8 @@ content words, and most mid-frequency words show no skew (*Entscheidung:
 sport 38 %, politik 26 %*; *Frage*, *Verfügung*). It needs one offline scan
 (10 s on the laptop) and a table `lemma_topics(lemma_id, topic, share)`, and
 the gap report called register flags impossible without metadata; this
-is a partial answer, labelled as a news topic. Its main use is a filter for
-candidate 5 and a sense hint for the later senses decision, so it ranks as
-an enabler, not a feature.
+is a partial answer, labelled as a news topic. Its main use is a sense hint for the
+later senses decision, so it ranks as an enabler, not a feature.
 
 ## 5. Failed probes
 
@@ -407,8 +371,8 @@ repeated. All three are additive and none touches `words`.
 > Read first: `docs/decisions.md` #60, #69, #76, #91, #93;
 > `docs/collocation-fluency-gap-report-2026-09-08.md` section 6.
 
-Candidates 4 and 5 are ready for the same treatment once these three are
-chosen or declined; their probes are above.
+Candidate 4 is ready for the same treatment once these three are
+chosen or declined; its probe is above.
 
 ## Could not measure
 
