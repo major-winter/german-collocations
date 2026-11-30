@@ -6,60 +6,40 @@ VM. One line per candidate. Status: `idea`, `proposed`, `approved`,
 `built`, `shipped` (with the decision number once logged). Keep it
 short; drop what no longer ranks.
 
-Last ranked: 2026-11-29 (product-builder, propose mode). Statuses set
-against `docs/decisions.md` and the deploy follow-ups; everything up to
-#103 is live in production.
+Last ranked: 2026-12-01 (product-builder, propose mode). Statuses checked
+against `docs/decisions.md` and git history; everything up to #108 is live
+in production (#109 is a rule change). Ranking follows #109: the strongest
+version that fits the VM, with evidence, hand-made resources allowed.
 
 ## Ranked (open)
 
-1. **Wortfamilie: compounds of a noun** (*Vertrag* → *Koalitionsvertrag,
-   Tarifvertrag, Arbeitsvertrag*) as a "Zusammensetzungen" section with links.
-   About 6,100 rows over 1,623 heads from the loaded `lemmas`, about 95 %
-   clean on 22 heads. Size **S-M**: one additive table (migration 023), an
-   offline export and loader, one indexed read, one section. No gate.
-   Follow-up closed (#104): a prefix that drops a final -e (Miet- for Miete) is matched, so Mietvertrag is in.
-   Status: `built` (#104, branches backend-feature-wortfamilie, frontend-feature-wortfamilie and frontend-feature-wortfamilie-fuge-e), spec
-   `docs/superpowers/specs/2026-11-29-wortfamilie-compounds-design.md`.
-2. **Feste Wendungen**: a "feste Wendung" mark on article-less prepositional
-   chips (*zur Verfügung stehen, in Kraft treten*), later a browse page.
-   734 pairs over 190 verbs at pair_freq >= 40 with a stop-list; about 85 %
-   of the top five per verb are real units, 65 % without the stop-list. Size
-   **S** (mark) to **M** (page). Needs a hand-made stop-list. Evidence in
-   the corpus-opportunities report (branch
-   `docs-feature-corpus-opportunities-2026-11-29`, candidate 3). Status:
-   `built` (#105, branch backend-feature-feste-wendungen; mark only, rule in a domain module, no migration), spec
-   `docs/superpowers/specs/2026-11-29-feste-wendungen-design.md`.
-3. **Check wording for a mistyped verb** (*Entscheidung trefen*): today
-   "kein typisches Verb"; say "Verb nicht erkannt" and offer the nearest lab
-   verb. The rest of "check results lead somewhere" shipped (suggestions are
-   links, #98). Size **S**. Status: `idea`.
-4. **Lemma noise cleanup** (*verwaltigen*, `group<sos>`, inflected reflexive
-   lemmas): wrong lemmas on chips cost trust. Size **S-M**, needs a count of
-   how many lab lemmas are affected first. Status: `idea`.
-5. **Article gap-fill** for the 2,909 lab-pair nouns with no
-   `lab_noun_genders` row (needs `noun_forms.artikel`). Size **S-M**.
+1. **Adverb + verb** (*strikt ablehnen, schmerzlich vermissen*): an "Adverbien"
+   group on verb pages from the 3M parses, every line reviewed. 936 of the top
+   1,000 verbs get a line; blind precision 82 % by rule against 42 % today. Size
+   **M-L** (the reading). No gate. Status: `proposed`, spec
+   `docs/superpowers/specs/2026-12-01-adverb-verb-design.md`.
+2. **Check for adverb + verb** (*stark ablehnen*): today read as adjective + noun
+   ("noData" for a noun *ablehnen*, or *Empfehle* for *dringend empfehlen*). Says
+   "Üblich" or offers the reviewed adverbs, never "Nicht typisch". Size **M**.
+   Depends on 1. Status: `idea`.
+3. **Lemma noise cleanup** (*verwaltigen, bederfen, suchsen*): 195 of 3,183 lab verbs
+   have no `verb_forms` row, many of the most frequent 30 broken (measured
+   2026-12-01). Review that list. Size **S-M**. Status: `idea`.
+4. **Check wording for a mistyped verb** (*Entscheidung trefen*): today not parsed;
+   say "Verb nicht erkannt" and offer the nearest lab verb. Size **S**. Status: `idea`.
+5. **Article gap-fill**: 2,895 of 7,957 object nouns (5,022 nouns over all
+   relations) have no `lab_noun_genders` row; needs `noun_forms.artikel`. Size
+   **S-M**. Status: `idea`.
+6. **Sense labels per pair** for polysemous verbs. Size **L**; under #109 an
+   offline LLM pass with a review file is open, no probe yet. Status: `idea`.
+7. **Long chip lists collapse on phones** ("mehr …" after the top 5). Size **S**.
    Status: `idea`.
-6. **Long cache header for `/fonts/` and `/assets/`** (Caddy): Plakat added
-   63 KB of fonts; a return visit should not revalidate them. Size **S**,
-   ops only. Status: `idea`.
-7. **Long chip lists collapse on phones** ("mehr …" after the top 5). Size
-   **S**. A ranking/UX call; re-check after Plakat's chip sizes. Status: `idea`.
-8. **Sense labels per pair** for polysemous verbs. Size **L**; the source of
-   labels is undecided. Status: `idea`.
+8. **Long cache header for `/fonts/` and `/assets/`** (Caddy). Size **S**, ops
+   only. Status: `idea`.
 9. **Residue of the weak-pair filter**: specific but free pairs (*Motorradfahrer
    verletzen*) need a person-noun resource. Size **M**. Status: `idea`.
 
-- **Prepositions of nouns and adjectives** (*Angst vor + Dat.*, *stolz auf +
-  Akk.*): 871 reviewed lines. Size **M**. Status: `deployed 2026-11-29` (#106, branch
-  backend-feature-word-prepositions), spec
-  `docs/superpowers/specs/2026-11-29-noun-adjective-prepositions-design.md`.
-- **Dative objects** (*der Frage nachgehen, Menschen helfen*): 953 pairs on 68
-  reviewed verbs. Size **M**. Status: `deployed 2026-11-30` (#107, branch
-  backend-feature-dative-objects), spec
-  `docs/superpowers/specs/2026-11-29-dative-objects-design.md`.
-- **Case on phrases** (*auf die Frage antworten: Akk.*): 69,843 pairs marked. Size
-  **M**. Status: `deployed 2026-11-30` (#108, branch backend-feature-phrase-case), spec
-  `docs/superpowers/specs/2026-11-30-phrase-case-design.md`.
+Measured and dropped: adverb + adjective (47 partners on 30 random adjectives).
 
 ## Gated (decision #71, baseline started 2026-11-27 under #72)
 
@@ -85,3 +65,6 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
 - Plakat redesign (#103): `shipped`.
 - Per-word page title (`<word> – Wortnetz`): `shipped` (set in `Word.tsx`); a
   meta description needs server rendering and is dropped.
+- Wortfamilie (#104), Feste Wendungen mark (#105; the browse page was declined),
+  prepositions of nouns and adjectives (#106), dative objects (#107), case on
+  phrases (#108): `shipped`.
