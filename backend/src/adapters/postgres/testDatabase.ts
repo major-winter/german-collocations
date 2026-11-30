@@ -85,6 +85,7 @@ interface LabPairOptions {
   pairFreq?: number;
   pmi?: number | null;        // #102; null (the default) = an export without it
   nounShare?: number | null;
+  phraseCase?: "Akkusativ" | "Dativ" | null;  // #108; null (the default) = an export without it
 }
 
 /**
@@ -208,11 +209,12 @@ export function seeder(pool: Pool) {
     async labPair(verb: string, noun: string, options: LabPairOptions = {}): Promise<void> {
       const {
         relation = "obj", prep = "", phraseNoun = noun, score = 10, pairFreq = 5, pmi = null, nounShare = null,
+        phraseCase = null,
       } = options;
       await pool.query(
-        `INSERT INTO lab_verb_pairs (relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-        [relation, verb, prep, noun, phraseNoun, score, pairFreq, pmi, nounShare],
+        `INSERT INTO lab_verb_pairs (relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share, phrase_case)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+        [relation, verb, prep, noun, phraseNoun, score, pairFreq, pmi, nounShare, phraseCase],
       );
     },
 

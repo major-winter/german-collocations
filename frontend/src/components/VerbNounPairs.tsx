@@ -7,6 +7,7 @@ import { highlightCollocates, HIGHLIGHT } from '@/lib/highlight.tsx';
 import { headingId, verbNounGroupId } from '@/lib/jumpGroups.ts';
 import { groupPairs, headingParts, initialOpen, openAfterClick } from '@/lib/verbNounGroups.ts';
 import { TAP_HINT } from '@/lib/partnerChips.ts';
+import { phraseCaseLabel } from '@/lib/phraseCase.ts';
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
 import { SpokenLine } from './SpokenLine.tsx';
@@ -22,11 +23,19 @@ interface VerbNounPairsProps {
 // Decision #103: the open phrase is plain ink (the whole phrase is the collocation);
 // only the words inside the example sentences are signal italic.
 function OpenPair({ pair }: { pair: VerbNounPair }) {
+    // Decision #108: the case of the phrase, after it; the spoken line stays the phrase.
+    const kase = phraseCaseLabel(pair.phraseCase);
     return (
         <ReadingPanel>
             {pair.fest && <p className="chip-sublabel">feste Wendung</p>}
             <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
                 {pair.phrase}
+                {kase && (
+                    <span className="ml-3 whitespace-nowrap font-sans text-sm font-normal not-italic text-muted-foreground">
+                        {kase.prefix}
+                        <abbr title={kase.title}>{kase.abbr}</abbr>
+                    </span>
+                )}
             </SpokenLine>
             {pair.examples.map((example, exampleIndex) => (
                 <SpokenLine key={exampleIndex} text={example.sentence} className="type-example">

@@ -74,3 +74,31 @@ test("a dative pair on a verb page has no nominative article in its chip (#107)"
   const [nounPage] = toVerbNounPairs([dative], "noun");
   assert.equal(nounPage.chip, "nachgehen");
 });
+
+// Decision #108: the case of the phrase, with the preposition it belongs to.
+test("the phrase case carries the pair's preposition for obl and none for obj and dat (#108)", () => {
+  const phraseCaseOf = (overrides: Partial<LabVerbPair>) => toVerbNounPairs([pair(overrides)], "verb")[0].phraseCase;
+  assert.deepEqual(
+    phraseCaseOf({ relation: "obj", prep: "", noun: "Entscheidung", phraseNoun: "Entscheidungen", phraseCase: "Akkusativ" }),
+    { preposition: null, case: "Akkusativ" },
+  );
+  assert.deepEqual(
+    phraseCaseOf({ prep: "auf", noun: "Frage", phraseNoun: "auf die Frage", phraseCase: "Akkusativ" }),
+    { preposition: "auf", case: "Akkusativ" },
+  );
+  assert.deepEqual(
+    phraseCaseOf({ relation: "dat", prep: "", noun: "Frage", phraseNoun: "der Frage", phraseCase: "Dativ" }),
+    { preposition: null, case: "Dativ" },
+  );
+});
+
+test("a passive agent pair keeps its phrase case (#108)", () => {
+  const [p] = toVerbNounPairs([pair({ examples: passiveExamples, phraseCase: "Dativ" })], "verb");
+  assert.equal(p.voice, "passive");
+  assert.deepEqual(p.phraseCase, { preposition: "von", case: "Dativ" });
+});
+
+test("a pair whose case is not settled, or has no such field, has phraseCase null (#108)", () => {
+  assert.equal(toVerbNounPairs([pair({ phraseCase: null })], "noun")[0].phraseCase, null);
+  assert.equal(toVerbNounPairs([pair({})], "noun")[0].phraseCase, null);
+});

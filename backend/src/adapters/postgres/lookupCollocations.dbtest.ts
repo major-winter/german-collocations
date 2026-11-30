@@ -640,3 +640,21 @@ test("the relation constraint still refuses an unknown relation (#107)", async (
     /lab_verb_pairs_relation_check/,
   );
 });
+
+test("the phrase case is read for both page sides, and is null for a pair without one (#108)", async () => {
+  await seed.word("Frage", { pos: "NOUN" });
+  await seed.word("antworten", { pos: "VERB" });
+  await seed.labPair("antworten", "Frage", {
+    relation: "obl", prep: "auf", phraseNoun: "auf die Frage", phraseCase: "Akkusativ",
+  });
+  await seed.labPair("nachgehen", "Frage", { relation: "dat", phraseNoun: "der Frage", phraseCase: "Dativ" });
+  await seed.labPair("stellen", "Frage", { phraseNoun: "Fragen" });
+
+  const noun = (await lookup.lookup("Frage"))!.verbNounPairs!.pairs;
+  assert.deepEqual(
+    noun.map((p) => [p.relation, p.phraseCase]).sort(),
+    [["dat", { preposition: null, case: "Dativ" }], ["obj", null], ["obl", { preposition: "auf", case: "Akkusativ" }]],
+  );
+  const verb = (await lookup.lookup("antworten"))!.verbNounPairs!.pairs;
+  assert.deepEqual(verb.map((p) => p.phraseCase), [{ preposition: "auf", case: "Akkusativ" }]);
+});
