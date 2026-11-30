@@ -6406,3 +6406,25 @@ say why *in* takes the accusative here.
 load-lab-verb-pairs` with `--profile manual`; run `migrate` (026); `up -d --no-deps
 backend frontend`; keep a copy of the VM's `data/lab_*`; copy the `export-case`
 files over them; load. Way back: load the kept files; migration 026 can stay.
+
+### Follow-up: deployed to production (2026-11-30, #108)
+
+Merged as `43b1c45` (`Merge branch 'backend-feature-phrase-case'`), pushed; the lab
+branch merged locally as `fea8868` (the lab has no remote). Production was at
+`b3747c2`. The live `data/lab_*` equalled `export-dative3` by md5 and were kept in
+`data/lab-pre108/` on the VM. Built `migrate backend frontend` and
+`load-lab-verb-pairs` (`--profile manual`); `migrate` applied 1 migration (026);
+`up -d --no-deps backend frontend` (both started 08:58 UTC); the `export-case2` files
+were copied (`lab_verb_pairs.tsv` md5 `ddc92ea9f182...`) and loaded: 106,476 pairs,
+316,845 examples, 7,216 genders, 69,843 with a `phrase_case`.
+
+Way back: load the files in `data/lab-pre108/` (the old API sends `phraseCase: null`
+for them, so no mark shows); migration 026 can stay. No `:pre108` image tags were
+made before the build (the previous `:latest` was overwritten); `:pre107` images are
+the older fallback.
+
+Checks against the public site: `/` 200; `zzzqqq` 404; *Frage* = nachgehen, sich
+widmen, ... with `Dat.`; *helfen* = den Menschen, ... `Dat.`; *beruhen* = auf der
+Annahme ... with preposition; *auflösen* has *sein Vertrag* without a mark (the
+ein-word fix); the bundle contains the mark; backend log clean.
+
