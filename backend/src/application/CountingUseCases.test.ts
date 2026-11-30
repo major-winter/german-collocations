@@ -18,7 +18,7 @@ function recorder(behaviour: "ok" | "reject" | "hang" = "ok") {
 }
 
 const found = { word: "Frage" } as unknown as CollocationResponse;
-const parsed = { parsed: true } as unknown as CollocationCheck;
+const parsed = { parsed: true, relation: "obj" } as unknown as CollocationCheck;
 
 const quiet = { error: () => {} };
 
