@@ -6313,10 +6313,33 @@ bare plural shows no case. Verbs with two cases or below the thresholds are
 missing (*glauben, gehören, gefallen*); one can be added by hand. A kept verb's
 accusative uses are dropped.
 
-**Deploy (not done).** In this order, because the old loader rejects `dat` and
+**Deploy.** In this order, because the old loader rejects `dat` and
 the old CHECK refuses it: pull; build `migrate backend frontend
 load-lab-verb-pairs` with `--profile manual`; run `migrate` (025); `up -d`
 backend and frontend; keep a copy of the VM's four `data/lab_*` files, copy those
 of `export-dative3` over them; load. The way back is to load the kept files,
 before rolling back any code (the old backend would show `dat` rows with
 nominative articles). Migration 025 can stay.
+
+### Follow-up: deployed to production (2026-11-30, #107)
+
+Merged as `b5e747b` (`Merge branch 'backend-feature-dative-objects'`); production
+was at `57babf9` before. The user accepted the lost verb forms as a limit. Built
+`migrate`, `load-lab-verb-pairs`, `backend`, `frontend` one at a time (03:50
+UTC); `migrate` applied 1 migration (025); `up -d --no-deps backend frontend`
+(both started 03:50:33 UTC, backend image `276cf520bb86`, frontend image
+`9988f7ea0c6d`); then the `export-dative3` files were copied (md5 equal,
+`lab_verb_pairs.tsv` `462959178d71...`) and loaded: 106,476 pairs (953 `dat`),
+316,845 examples, 7,216 genders. Before that the live files equalled
+`export-pmi-share` by md5.
+
+Way back: the old files are in `data/lab-pre107/` on the VM, the old images are
+tagged `:pre107` (the frontend one by its cached build, since the container's
+image ID was no longer in the store).
+
+Checks against the public site: `/` 200; *Frage* = nachgehen, sich widmen,
+ausweichen, sich nähern; *helfen* = den Menschen, den Kindern, ...; *geben*
+none; *Jahr* = entsprechen; `zzzqqq` 404; the four target checks are usual as
+`dat`, *einen Überblick haben* usual, *eine Entscheidung machen* unusual; bundle
+contains "im Dativ"; `/wort/helfen` looked at. Backend log clean. Smoke
+requests: 4 lookups, 1 miss, up to 2 page loads and 6 checks (usage_counts).

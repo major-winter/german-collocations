@@ -1,6 +1,6 @@
 # Dative objects: "der Frage nachgehen", "Menschen helfen"
 
-Status: approved 2026-11-29, built 2026-11-30 (#107, which adds two fixes to
+Status: approved 2026-11-29, deployed 2026-11-30 (#107, which adds two fixes to
 sections 2 and 3: `not_dat` and bare dative phrases).
 Date: 2026-11-29
 Increment B of three: A = noun and adjective prepositions (#106, live),
