@@ -31,10 +31,16 @@ function OpenPair({ pair }: { pair: VerbNounPair }) {
             <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
                 {pair.phrase}
                 {kase && (
-                    <span className="ml-3 whitespace-nowrap font-sans text-sm font-normal not-italic text-muted-foreground">
-                        {kase.prefix}
-                        <abbr title={kase.title}>{kase.abbr}</abbr>
-                    </span>
+                    <>
+                        {/* A real space, so copying or reading the line gives "treffen auf + Akk.", not "treffenauf". The margin only widens it. */}
+                        {' '}
+                        <span className="ml-2 whitespace-nowrap font-sans text-sm font-normal not-italic text-muted-foreground">
+                            {kase.prefix}
+                            {/* Screen readers get the full case name (a title is often not read); it is left out of a copy. */}
+                            <abbr title={kase.title} aria-hidden="true">{kase.abbr}</abbr>
+                            <span className="sr-only select-none">{kase.title}</span>
+                        </span>
+                    </>
                 )}
             </SpokenLine>
             {pair.examples.map((example, exampleIndex) => (

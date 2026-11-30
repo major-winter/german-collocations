@@ -1,4 +1,5 @@
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { nextChipAnnouncement } from '@/lib/chipAnnouncement.ts';
 import { gewichtSteps } from '@/lib/chipWeight.ts';
 import { panelNeedsScroll } from '@/lib/panelScroll.ts';
 
@@ -24,12 +25,17 @@ interface PartnerChipsProps {
 
 export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChipsProps) {
     const panel = useRef<HTMLDivElement>(null);
+    const panelId = useId();
+    // Said by a screen reader when a tap opens a chip: the chip only reads "pressed",
+    // while its sentences appear below the row. Empty until the learner taps.
+    const [announcement, setAnnouncement] = useState('');
 
     // Decision #90: the panel sits after the whole row, so on a phone it can
     // open a screen below the tap. Bring it in, with no animation when the
     // learner asked for none. Runs after the click's state has rendered.
-    function open(chipIndex: number) {
+    function open(chipIndex: number, chipText: string | null) {
         onOpen(chipIndex);
+        setAnnouncement((previous) => nextChipAnnouncement(previous, chipText));
         requestAnimationFrame(() => {
             const el = panel.current;
             if (!el || !panelNeedsScroll(el.getBoundingClientRect().top, window.innerHeight)) return;
@@ -49,13 +55,14 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
     });
 
     const panelNode = openIndex !== null && (
-        <div ref={panel} className="scroll-mt-20">
+        <div ref={panel} id={panelId} className="scroll-mt-20">
             {children}
         </div>
     );
 
     return (
         <>
+            <p role="status" className="sr-only">{announcement}</p>
             {rows.map((row) => {
                 // Decision #103: Gewicht is size, stretched per row (a row is one cloud); sizes do not compare across rows.
                 const steps = gewichtSteps(row.items.map(({ chip }) => chip.weight ?? 0));
@@ -72,7 +79,8 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
                                     key={chip.key}
                                     type="button"
                                     aria-pressed={openIndex === chipIndex}
-                                    onClick={() => open(chipIndex)}
+                                    aria-controls={openIndex === chipIndex ? panelId : undefined}
+                                    onClick={(e) => open(chipIndex, e.currentTarget.textContent)}
                                     style={{ '--g': steps[i] } as CSSProperties}
                                 >
                                     {/* One inline wrapper: as direct flex items the parts would lose their spaces ("dieEntscheidung"). */}
