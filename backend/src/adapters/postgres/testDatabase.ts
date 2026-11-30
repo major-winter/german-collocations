@@ -78,7 +78,7 @@ interface WordOptions {
 }
 
 interface LabPairOptions {
-  relation?: "obj" | "obl" | "nsubj";
+  relation?: "obj" | "dat" | "obl" | "nsubj";
   prep?: string;
   phraseNoun?: string;   // defaults to the noun
   score?: number;
@@ -293,7 +293,7 @@ export function seeder(pool: Pool) {
       rank: number,
       sentence: string,
       surfaces: { verb: string; noun: string },
-      relation: "obj" | "obl" | "nsubj" = "obj",
+      relation: "obj" | "dat" | "obl" | "nsubj" = "obj",
       prep = "",
     ): Promise<void> {
       await pool.query(

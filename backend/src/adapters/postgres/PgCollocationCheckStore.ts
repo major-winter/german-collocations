@@ -45,6 +45,16 @@ const OBJECT_PAIRS_QUERY = `
   ORDER BY score DESC, verb
 `;
 
+// Decision #107: all of a noun's dative pairs, best-first. No subject-error
+// filter: their verbs are hand-reviewed.
+const DATIVE_PAIRS_QUERY = `
+  SELECT verb, noun, phrase_noun AS "phraseNoun", score,
+    NULL::real AS "subjectScore", NULL::real AS "verbObjectShare"
+  FROM lab_verb_pairs
+  WHERE relation = 'dat' AND noun = $1
+  ORDER BY score DESC, verb
+`;
+
 // Decision #76: all of a noun's prepositional pairs, best-first; the domain
 // drops the weak ones. Through idx_lab_verb_pairs_noun: 0.6 ms for the
 // largest noun ("Zeit", 155 obl pairs), local, warm.
@@ -129,6 +139,11 @@ export class PgCollocationCheckStore implements CollocationCheckStore {
 
   async findObjectPairs(noun: string): Promise<CheckPair[]> {
     const result = await this.#pool.query<CheckPair>(OBJECT_PAIRS_QUERY, [noun]);
+    return result.rows;
+  }
+
+  async findDativePairs(noun: string): Promise<CheckPair[]> {
+    const result = await this.#pool.query<CheckPair>(DATIVE_PAIRS_QUERY, [noun]);
     return result.rows;
   }
 

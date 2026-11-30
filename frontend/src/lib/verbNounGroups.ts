@@ -5,9 +5,9 @@ import type {
     VerbNounRelation,
 } from '@collocations/types';
 
-// Decision #60: the lab's verb-noun pairs are shown in three groups,
+// Decision #60: the lab's verb-noun pairs are shown in groups,
 // in this order, each ranked on its own (layout "C").
-export const RELATION_ORDER: VerbNounRelation[] = ['obj', 'obl', 'nsubj'];
+export const RELATION_ORDER: VerbNounRelation[] = ['obj', 'dat', 'obl', 'nsubj'];
 
 export interface VerbNounGroup {
     relation: VerbNounRelation;
@@ -28,11 +28,13 @@ export function headingParts(
     return side === 'noun'
         ? {
               obj: [noun(lemma), other(' + Verb')],
+              dat: [noun(lemma), other(' im Dativ + Verb')],
               obl: [other('Präposition + '), noun(lemma), other(' + Verb')],
               nsubj: [noun(lemma), other(' als Subjekt')],
           }
         : {
               obj: [noun('Substantiv'), other(` + ${lemma}`)],
+              dat: [noun('Substantiv'), other(` im Dativ + ${lemma}`)],
               obl: [other('Präposition + '), noun('Substantiv'), other(` + ${lemma}`)],
               nsubj: [noun('Substantiv'), other(' als Subjekt')],
           };
@@ -45,6 +47,7 @@ export function groupHeadings(
     const parts = headingParts(side, lemma);
     return {
         obj: parts.obj.map((part) => part.text).join(''),
+        dat: parts.dat.map((part) => part.text).join(''),
         obl: parts.obl.map((part) => part.text).join(''),
         nsubj: parts.nsubj.map((part) => part.text).join(''),
     };
@@ -60,7 +63,7 @@ export function groupPairs(pairs: VerbNounPair[]): VerbNounGroup[] {
 
 /** Which chip is open per group when the page loads: the first chip of the first group. */
 export function initialOpen(groups: VerbNounGroup[]): Record<VerbNounRelation, number | null> {
-    const open: Record<VerbNounRelation, number | null> = { obj: null, obl: null, nsubj: null };
+    const open: Record<VerbNounRelation, number | null> = { obj: null, dat: null, obl: null, nsubj: null };
     if (groups.length > 0) open[groups[0].relation] = 0;
     return open;
 }

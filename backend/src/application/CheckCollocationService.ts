@@ -73,7 +73,7 @@ export class CheckCollocationService implements CheckCollocation {
     return (await this.#adjectiveCheck(q, split.words))?.check ?? NOT_PARSED;
   }
 
-  async #verbCheck(q: string, split: Split): Promise<Extract<CollocationCheck, { relation: "obj" }> | null> {
+  async #verbCheck(q: string, split: Split): Promise<Extract<CollocationCheck, { relation: "obj" | "dat" }> | null> {
     const roles = await this.#roles(split.words);
     if (roles === null) return null;
     const { nounToken, verbToken, verbCandidates } = roles;
@@ -88,20 +88,24 @@ export class CheckCollocationService implements CheckCollocation {
     // more likely a predicative adjective ("Die Frage ist offen") or a word
     // we cannot read than a wrong verb: not parsed, never "Nicht typisch".
     if (verb === null && split.particle !== null) return null;
-    const { noun, pairs } = await this.#pairsOf(nounForm, headword.lemma?.text ?? null, (n) => this.#store.findObjectPairs(n));
-    const { verdict, matched, suggestions } = judge(verb, split.sich, pairs, split.reflexiveDropped === true);
+    const lemmaText = headword.lemma?.text ?? null;
+    const typed = { parsed: true, phrase: normalisePhrase(q), verbTyped: verbToken, verb } as const;
+    const reflexiveDropped = split.reflexiveDropped === true;
 
-    return {
-      parsed: true,
-      phrase: normalisePhrase(q),
-      noun,
-      verbTyped: verbToken,
-      verb,
-      relation: "obj",
-      verdict,
-      matched,
-      suggestions,
-    };
+    const objects = await this.#pairsOf(nounForm, lemmaText, (n) => this.#store.findObjectPairs(n));
+    const objectJudgement = judge(verb, split.sich, objects.pairs, reflexiveDropped);
+
+    // Decision #107: only a phrase that is not usual as an object is tried as
+    // a dative, and only a usual dative changes the answer. Its better-ranked
+    // pairs are not suggested: dat and obj scores are not comparable.
+    if (objectJudgement.verdict !== "usual") {
+      const datives = await this.#pairsOf(nounForm, lemmaText, (n) => this.#store.findDativePairs(n));
+      const { verdict, matched } = judge(verb, split.sich, datives.pairs, reflexiveDropped, "dat");
+      if (verdict === "usual") {
+        return { ...typed, noun: datives.noun, relation: "dat", verdict, matched, suggestions: [] };
+      }
+    }
+    return { ...typed, noun: objects.noun, relation: "obj", ...objectJudgement };
   }
 
   // Decision #76: the same roles and verb lemma as #verbCheck, judged

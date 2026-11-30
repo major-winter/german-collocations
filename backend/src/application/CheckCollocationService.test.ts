@@ -19,6 +19,8 @@ const headwords: Record<string, Headword> = {
   Sitzung: { lemma: { id: 600, text: "Sitzung" }, pos: "NOUN" },
   Verfügung: { lemma: { id: 700, text: "Verfügung" }, pos: "NOUN" },
   Foto: { lemma: { id: 800, text: "Foto" }, pos: "NOUN" },
+  Versuchung: { lemma: { id: 900, text: "Versuchung" }, pos: "NOUN" },
+  Themen: { lemma: { id: 1000, text: "Thema" }, pos: "NOUN" },
   Hohe: { lemma: { id: 3, text: "hoch" }, pos: "ADJ" },
   Starker: { lemma: { id: 1, text: "stark" }, pos: "ADJ" },
 };
@@ -42,6 +44,7 @@ const verbs: Record<string, string | string[]> = {
   nehme: ["nehmen", "teilnehmen"], nimmt: ["nehmen", "teilnehmen", "aufnehmen"], ist: "sein",
   aufnehmen: "aufnehmen", // the lab verb itself, found by its lemma
   aufmachen: "aufmachen",
+  widerstehen: "widerstehen", nachgehen: "nachgehen", widmen: "sich widmen",
 };
 
 // Decision #76: the nouns whose obl pairs the fake store knows, and every noun it was asked about.
@@ -50,6 +53,15 @@ const oblPairs: Record<string, OblPair[]> = {
   Verfügung: [{ verb: "stellen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", score: 9000 }],
 };
 const oblLookups: string[] = [];
+
+// Decision #107: Versuchung has dative pairs only; Frage has both kinds, and
+// "stellen" in both, with a dative phrase that must never win.
+const dativePairs: Record<string, [string, string][]> = {
+  Versuchung: [["erliegen", "der Versuchung"], ["widerstehen", "der Versuchung"]],
+  Frage: [["nachgehen", "der Frage"], ["stellen", "der Frage"], ["sich widmen", "der Frage"]],
+  Thema: [["sich widmen", "dem Thema"]],
+};
+const dativeLookups: string[] = [];
 
 const lemmaOf = (id: number) => Object.values(adjectives).find((a) => a.id === id)?.lemma ?? `adj${id}`;
 const pair = (adjectiveId: number, count: number, adjectiveTotal: number): AdjectiveCount => ({
@@ -72,6 +84,12 @@ function store(): CollocationCheckStore {
             subjectScore: null, verbObjectShare: null,
           }]
         : [],
+    findDativePairs: async (noun) => {
+      dativeLookups.push(noun);
+      return (dativePairs[noun] ?? []).map(([verb, phraseNoun], i) => ({
+        verb, noun, phraseNoun, score: 5000 - i, subjectScore: null, verbObjectShare: null,
+      }));
+    },
     findOblPairs: async (noun) => {
       oblLookups.push(noun);
       return oblPairs[noun] ?? [];
@@ -254,4 +272,77 @@ test("a trailing particle the typed verb has no particle verb for is not parsed"
   // "offen" is also a predicative adjective: "Die Frage ist offen" must not
   // become "ist kein typisches Verb zu Frage".
   assert.deepEqual(await service.check("Die Frage ist offen"), { parsed: false });
+});
+
+function verbCheck(check: CollocationCheck) {
+  assert.ok(check.parsed && (check.relation === "obj" || check.relation === "dat"));
+  return check as Extract<CollocationCheck, { relation: "obj" | "dat" }>;
+}
+
+test("an object pair that is usual never asks for dative pairs (#107)", async () => {
+  dativeLookups.length = 0;
+  const check = verbCheck(await service.check("Frage stellen"));
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.relation, "obj");
+  assert.equal(check.matched?.phrase, "Frage stellen"); // not the dative "der Frage stellen"
+  assert.deepEqual(dativeLookups, []);
+});
+
+test("a dative pair makes the check usual, with no suggestions (#107)", async () => {
+  const check = verbCheck(await service.check("einer Frage nachgehen"));
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.relation, "dat");
+  assert.equal(check.noun, "Frage");
+  assert.deepEqual(check.matched, { phrase: "der Frage nachgehen", nounWord: "Frage", partnerWord: "nachgehen" });
+  assert.deepEqual(check.suggestions, []);
+});
+
+test("a noun with dative pairs only: usual when one matches, without the better-ranked ones as suggestions (#107)", async () => {
+  const check = verbCheck(await service.check("der Versuchung widerstehen"));
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.relation, "dat");
+  assert.equal(check.matched?.phrase, "der Versuchung widerstehen");
+  assert.deepEqual(check.suggestions, []);
+});
+
+test("a noun with dative pairs only: noData as before when none matches (#107)", async () => {
+  const check = verbCheck(await service.check("Versuchung machen"));
+  assert.equal(check.verdict, "noData");
+  assert.equal(check.relation, "obj");
+  assert.equal(check.noun, "Versuchung");
+  assert.equal(check.matched, null);
+  assert.deepEqual(check.suggestions, []);
+});
+
+test("neither object nor dative: exactly the object answer, its suggestions from the objects (#107)", async () => {
+  assert.deepEqual(await service.check("Frage machen"), {
+    parsed: true, phrase: "Frage machen", noun: "Frage", verbTyped: "machen", verb: "machen", relation: "obj",
+    verdict: "unusual", matched: null,
+    suggestions: [{ phrase: "Frage stellen", nounWord: "Frage", partnerWord: "stellen" }],
+  });
+});
+
+test("a reflexive dative verb matches with its sich (#107)", async () => {
+  const check = verbCheck(await service.check("sich der Frage widmen"));
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.relation, "dat");
+  assert.deepEqual(check.matched, { phrase: "sich der Frage widmen", nounWord: "Frage", partnerWord: "widmen" });
+});
+
+test("dative pairs are looked up under the typed form, then the lemma; the answer opens the one that matched (#107)", async () => {
+  dativeLookups.length = 0;
+  const check = verbCheck(await service.check("sich Themen widmen"));
+  assert.deepEqual(dativeLookups, ["Themen", "Thema"]);
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.noun, "Thema");
+});
+
+test("the adjective branch does not run for a usual dative, and still runs otherwise (#107)", async () => {
+  adjectives.nachgehen = { id: 40, lemma: "nachgehen", mostlyAdjective: true };
+  try {
+    assert.equal(verbCheck(await service.check("Frage nachgehen")).relation, "dat");
+  } finally {
+    delete adjectives.nachgehen;
+  }
+  amod(await service.check("bekannte Frage"));
 });

@@ -218,3 +218,12 @@ test('moreSuggestionsLabel counts the suggestions behind the best one (#98)', ()
     assert.equal(moreSuggestionsLabel(1), '1 weiteren Vorschlag anzeigen');
     assert.equal(moreSuggestionsLabel(2), '2 weitere Vorschläge anzeigen');
 });
+
+test('checkHintExample takes a dative pair after the objects, before the prepositional ones (#107)', () => {
+    const obj = { relation: 'obj' as const, phrase: 'eine Frage stellen' };
+    const dat = { relation: 'dat' as const, phrase: 'der Frage nachgehen' };
+    const obl = { relation: 'obl' as const, phrase: 'auf die Frage antworten' };
+    assert.equal(checkHintExample([obl, dat, obj]), 'eine Frage stellen');
+    assert.equal(checkHintExample([obl, dat]), 'der Frage nachgehen');
+    assert.equal(checkHintExample([dat]), 'der Frage nachgehen');
+});

@@ -57,7 +57,11 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
   Akk.*): 871 reviewed lines. Size **M**. Status: `deployed 2026-11-29` (#106, branch
   backend-feature-word-prepositions), spec
   `docs/superpowers/specs/2026-11-29-noun-adjective-prepositions-design.md`.
-  Next from the same plan: dative objects, then case on phrases (`idea`).
+- **Dative objects** (*der Frage nachgehen, Menschen helfen*): 953 pairs on 68
+  reviewed verbs. Size **M**. Status: `built` (#107, branch
+  backend-feature-dative-objects), spec
+  `docs/superpowers/specs/2026-11-29-dative-objects-design.md`.
+  Next from the same plan: case on phrases (`idea`).
 
 ## Gated (decision #71, baseline started 2026-11-27 under #72)
 

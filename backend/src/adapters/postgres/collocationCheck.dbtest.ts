@@ -21,7 +21,7 @@ after(() => db.close());
 
 function parsed(check: CollocationCheck) {
   assert.equal(check.parsed && check.relation, "obj");
-  return check as Extract<CollocationCheck, { relation: "obj" }>;
+  return check as Extract<CollocationCheck, { relation: "obj" | "dat" }>;
 }
 function amod(check: CollocationCheck) {
   assert.equal(check.parsed && check.relation, "amod");
@@ -294,4 +294,29 @@ test("the check still knows a pair the pages hide for a low PMI (#102)", async (
 
   const check = parsed(await service.check("eine Frau angreifen"));
   assert.equal(check.verdict, "usual");
+});
+
+test("findDativePairs returns only dat pairs, best-first, without subject fields (#107)", async () => {
+  await seed.labPair("nachgehen", "Frage", { relation: "dat", score: 10, phraseNoun: "der Frage" });
+  await seed.labPair("sich widmen", "Frage", { relation: "dat", score: 30, phraseNoun: "der Frage" });
+  await seed.labPair("ausweichen", "Frage", { relation: "dat", score: 10, phraseNoun: "der Frage" });
+  await seed.labPair("stellen", "Frage", { score: 900 });
+  await seed.labPair("kommen", "Frage", { relation: "nsubj", score: 900 });
+  await seed.labPair("gehen", "Frage", { relation: "obl", prep: "um", score: 900 });
+  await seed.labPair("zustimmen", "Vorschlag", { relation: "dat", score: 900 });
+
+  const pairs = await store.findDativePairs("Frage");
+  assert.deepEqual(pairs.map((p) => p.verb), ["sich widmen", "ausweichen", "nachgehen"]);
+  assert.deepEqual(pairs[0], {
+    verb: "sich widmen", noun: "Frage", phraseNoun: "der Frage", score: 30, subjectScore: null, verbObjectShare: null,
+  });
+});
+
+test("der Versuchung widerstehen is usual through its dative pair (#107)", async () => {
+  await seed.word("Versuchung", { pos: "NOUN" });
+  await seed.labPair("widerstehen", "Versuchung", { relation: "dat", phraseNoun: "der Versuchung" });
+  const check = await service.check("der Versuchung widerstehen");
+  assert.ok(check.parsed && check.relation === "dat");
+  assert.equal(check.verdict, "usual");
+  assert.deepEqual(phrases(check), []);
 });

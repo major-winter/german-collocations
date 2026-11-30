@@ -63,3 +63,14 @@ test("a verb page marks a feste Wendung; a noun page and a free adjunct do not (
   const free = pair({ verb: "geben", prep: "in", noun: "Land", phraseNoun: "im Land", pairFreq: 177 });
   assert.equal(toVerbNounPairs([free], "verb")[0].fest, undefined);
 });
+
+test("a dative pair on a verb page has no nominative article in its chip (#107)", () => {
+  const dative = pair({ relation: "dat", verb: "nachgehen", prep: "", noun: "Frage", phraseNoun: "der Frage", nounArticle: "die" });
+  const [verbPage] = toVerbNounPairs([dative], "verb");
+  assert.equal(verbPage.chip, "der Frage");
+  assert.equal(verbPage.chipArticle, null);
+  assert.equal(verbPage.phrase, "der Frage nachgehen");
+  assert.equal(verbPage.phraseNoun, "Frage");
+  const [nounPage] = toVerbNounPairs([dative], "noun");
+  assert.equal(nounPage.chip, "nachgehen");
+});

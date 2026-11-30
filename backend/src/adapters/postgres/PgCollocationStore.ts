@@ -209,6 +209,8 @@ const COLLOCATIONS_QUERY = `
 // after the top PER_SECTION_LIMIT cut on purpose (a filter before it pulls
 // in rank 11-30, mostly parser artefacts), so a section can come out short
 // or empty (#60). obl is not filtered and the check (#70) reads all pairs.
+// Nor is dat (#107): PMI depends on its relation's small total, so a bound pair
+// like "den Menschen helfen" is only 3.2, and its verbs are hand-reviewed.
 const MIN_PAIR_PMI = 4.5;
 const LIGHT_VERB_NOUN_SHARE = 0.1;
 
@@ -239,7 +241,7 @@ function buildLabVerbPairsQuery(side: PageSide): string {
       ON (ex.relation, ex.verb, ex.prep, ex.noun) = (r.relation, r.verb, r.prep, r.noun)
       AND ex.rank <= 3
     WHERE r.rn <= ${PER_SECTION_LIMIT}
-      AND (r.relation = 'obl'
+      AND (r.relation IN ('obl', 'dat')
         OR r.pmi IS NULL
         OR r.pmi >= ${MIN_PAIR_PMI}
         OR r.noun_share >= ${LIGHT_VERB_NOUN_SHARE})

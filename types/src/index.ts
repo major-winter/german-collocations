@@ -24,8 +24,8 @@ export interface CollocationEntry {
 
 // Decision #60 (docs/decisions.md): verb-noun pairs from collocation-lab
 // (LL-ranked, Stanza-parsed). obj = "Kritik üben", obl = "in der Kritik
-// stehen", nsubj = "die Kritik kommt".
-export type VerbNounRelation = 'obj' | 'obl' | 'nsubj';
+// stehen", nsubj = "die Kritik kommt". Decision #107: dat = "der Frage nachgehen".
+export type VerbNounRelation = 'obj' | 'dat' | 'obl' | 'nsubj';
 
 export interface VerbNounPair {
   relation: VerbNounRelation;
@@ -141,7 +141,7 @@ export type CollocationCheck =
       noun: string;          // the noun page to open
       verbTyped: string;     // the verb token as typed ("macht")
       verb: string | null;   // the lab verb lemma, null when unknown
-      relation: 'obj';
+      relation: 'obj' | 'dat'; // 'dat' only when usual as a dative object (#107)
       verdict: CheckVerdict;
       matched: CheckPhrase | null;  // the matched pair as written, only when usual
       suggestions: CheckPhrase[];

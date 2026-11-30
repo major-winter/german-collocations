@@ -69,3 +69,9 @@ test('ids are distinct, so each can be a scroll target', () => {
   const ids = jumpGroups(page('noun', [pair('obj'), pair('obl'), pair('nsubj')], [entry('adjective'), entry('other')])).map((g) => g.id);
   assert.equal(new Set(ids).size, ids.length);
 });
+
+test('the dative group is "im Dativ" on both pages, after the objects (#107)', () => {
+  const labels = (side: 'noun' | 'verb') => jumpGroups(page(side, [pair('obl'), pair('dat'), pair('obj')], [])).map((g) => g.label);
+  assert.deepEqual(labels('noun'), ['Verben', 'im Dativ', 'mit Präposition']);
+  assert.deepEqual(labels('verb'), ['Objekt', 'im Dativ', 'mit Präposition']);
+});

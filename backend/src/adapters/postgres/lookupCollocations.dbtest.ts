@@ -623,3 +623,20 @@ test("a verb page flags a feste Wendung, a free adjunct and a noun page do not (
   const noun = (await lookup.lookup("Verfügung"))!.verbNounPairs!.pairs;
   assert.equal(noun[0].fest, undefined);
 });
+
+test("a dative pair is stored and never hidden by the weak-pair rule, the same object pair is (#107)", async () => {
+  await seed.word("Mensch", { pos: "NOUN" });
+  await seed.labPair("helfen", "Mensch", { relation: "dat", phraseNoun: "den Menschen", pmi: 1, nounShare: 0.01 });
+  await seed.labPair("helfen", "Mensch", { pmi: 1, nounShare: 0.01 });
+
+  const result = await lookup.lookup("Mensch");
+  const pairs = result!.verbNounPairs!.pairs;
+  assert.deepEqual(pairs.map((p) => [p.relation, p.phrase]), [["dat", "den Menschen helfen"]]);
+});
+
+test("the relation constraint still refuses an unknown relation (#107)", async () => {
+  await assert.rejects(
+    seed.labPair("gedenken", "Opfer", { relation: "gen" as "dat" }),
+    /lab_verb_pairs_relation_check/,
+  );
+});
