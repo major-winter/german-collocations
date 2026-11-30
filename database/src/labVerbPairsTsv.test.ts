@@ -20,6 +20,7 @@ test('parses a pair line', () => {
     pairFreq: 153,
     pmi: null,
     nounShare: null,
+    phraseCase: null,
   });
 });
 
@@ -118,4 +119,24 @@ test('a dative pair and its example parse, an unknown relation does not (#107)',
   assert.equal(row?.phraseNoun, 'der Frage');
   assert.equal(parseExampleLine('dat\tnachgehen\t\tFrage\t1\tEr ging der Frage nach.\tging\tFrage')?.relation, 'dat');
   assert.equal(parsePairLine('gen\tgedenken\t\tOpfer\tder Opfer\t812.400\t153\t7.100\t0.01000'), null);
+});
+
+test('a 10-column pair line carries the phrase case, empty meaning none (#108)', () => {
+  const line = (kase: string) => `obl\tantworten\tauf\tFrage\tauf die Frage\t3323.474\t267\t9.901\t0.28896\t${kase}`;
+  assert.equal(parsePairLine(line('Akkusativ'))?.phraseCase, 'Akkusativ');
+  assert.equal(parsePairLine(line('Dativ'))?.phraseCase, 'Dativ');
+  assert.equal(parsePairLine(line(''))?.phraseCase, null);
+  assert.equal(parsePairLine(line(''))?.nounShare, 0.28896);
+});
+
+test('7- and 9-column pair lines have no phrase case (#108)', () => {
+  assert.equal(parsePairLine('obj\tüben\t\tKritik\tKritik\t2786.419\t251')?.phraseCase, null);
+  assert.equal(parsePairLine('obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190\t0.00779')?.phraseCase, null);
+});
+
+test('a phrase case that is neither case, or a wrong column count, is malformed (#108)', () => {
+  const nine = 'obj\tangreifen\t\tFrau\teine Frau\t85.248\t32\t3.190\t0.00779';
+  assert.equal(parsePairLine(`${nine}\tGenitiv`), null);
+  assert.equal(parsePairLine(`${nine}\takkusativ`), null);
+  assert.equal(parsePairLine(`${nine}\tDativ\tDativ`), null);
 });
