@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 
-// B4 of docs/ui-review-2026-11-27-search-and-cohesion.md: one look for the
+// Decision #80: one look for the
 // word page's loading, error, empty and thin-page states, left-aligned like
 // the content they stand in for. Decision #103 (Plakat) sets them in
 // Instrument Serif; the semantics (role, h1) are unchanged.
