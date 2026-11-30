@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #111), and add it to the index.
+(next: #112), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -87,6 +87,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#108](#108) Case on phrases (*auf die Frage antworten: Akk.*): nullable `lab_verb_pairs.phrase_case` (migration 026), the lab export's tenth column decided from written forms only, shown beside the open phrase; amends #60
 - [#109](#109) "Learner first, ambition earned" replaces "boring and minimal"
 - [#110](#110) The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
+- [#111](#111) Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
 
 ---
 
@@ -6505,3 +6506,39 @@ afterwards, about 245 of the 262 from the deploy, the exact number unknown. The 
 in `usage_counts` are unchanged; add `WHERE day <> '2026-11-30'` to the #72 query.
 The jump is not the R11 crawler trigger. Poll an uncounted route (`/` or
 `/api/suggest`) in a deploy.
+
+---
+
+<a id="111"></a>
+## 111. Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
+
+**Date.** 2026-12-01. Branch `backend-bug-corpus-prefix`.
+
+**Problem.** Production's `words` is the 100K package (166,354 rows) while its lemma
+pairs, adjective pairs and examples come from the 1M package. Nothing failed: rows of
+the other package are skipped silently. logDice then divides 1M counts by 100K
+frequencies, about 3.3 too high, so the 6.3 floor lets about three and a half times as
+many pairs through (simulated on dev before the page's filters: 169,326 against 47,560). Values are
+impossible (*dicht* + *Nebel* 19 times, *Nebel* 13 times). The likely slip: `load-data.ts`
+run without `CORPUS_PREFIX` (default 100K) while `extract-examples.ts` defaulted to 1M.
+The lab pairs are unaffected, by row count.
+
+**Decision.**
+- `CORPUS_PREFIX` is required by `load-data.ts` and `extract-examples.ts`; there is no
+  default any more.
+- `load-data.ts` refuses a non-empty `words` table (#37 asks for a full reload).
+- `load-pos.ts` and `load-lemmas.ts` refuse a file of which under 90 % of the lines are
+  loaded words, before they write. Measured: 95.8 % and 98.5 % for a healthy load, 20.6 % and
+  20.4 % for the mix.
+- `extract-examples.ts` compares 1,000 words spread over the ids with the named
+  package's words file, before its TRUNCATE.
+
+**Checked.** 405 tests. In a throwaway database with the 100K words (the same 166,354
+words and 25,029 collocations as production), each mixed or unnamed load is refused and
+writes nothing; the matching load runs. Not exercised: a full 1M load with the guards.
+
+**Repair.** Plan: `docs/superpowers/plans/2026-12-01-production-corpus-repair.md`, not
+approved and not run. Until then #79's production measurement, whose frequency groups were
+100K frequencies, and the `words` figure in #110 describe the mixed database.
+
+**Deploy.** Loaders only: rebuild the `manual` services when they next run. No migration.

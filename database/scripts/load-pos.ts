@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
 import { Client } from 'pg';
+import { assertSameCorpus, wordMatches } from '../src/corpus.ts';
 
 const BATCH_SIZE = 1000;
 
@@ -153,6 +154,9 @@ async function run(): Promise<void> {
 
     const filePath = path.join(getDataDir(), 'word_pos.tsv');
     console.log(`loading POS data from ${filePath}`);
+
+    const lines = createInterface({ input: createReadStream(filePath, 'utf8'), crlfDelay: Infinity });
+    assertSameCorpus(await wordMatches(lines, (word) => wordIdByText.has(word)), 'word_pos.tsv');
 
     const { matched, skipped } = await processFile(
       client,
