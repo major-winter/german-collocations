@@ -6484,9 +6484,10 @@ Outage: about 10 s (db recreated 18:02:17, backend up 18:02:23, caddy up 18:02:2
 one 502 from caddy at 18:02:25 with connection refused). My status poller was
 broken, so the figure comes from container start times and the caddy log.
 
-Way back: image `german_collocations-backend:pre110`; `git checkout 69840a5`,
-`docker compose -f compose.prod.yml build backend`, `up -d --no-deps backend`
-(the restart policies would stay unless compose.prod.yml is reverted too).
+Way back: `docker tag german_collocations-backend:pre110
+german_collocations-backend:latest`, then `docker compose -f compose.prod.yml up -d
+--no-deps --no-build backend` (not tried). The restart policies stay unless
+`compose.prod.yml` is reverted too.
 
 Checks: all four containers `unless-stopped`, restart count 0; the backend
 container's `index.ts` contains the listener; `/` 200; *Entscheidung* 200 with
@@ -6495,3 +6496,12 @@ container's `index.ts` contains the listener; `/` 200; *Entscheidung* 200 with
 crashed in production. Smoke traffic in `usage_counts` (2026-11-30): about 245
 `word_page` (a 240-request poller and 3 smoke lookups, minus failures during the
 outage) and 1 `check`.
+
+### Baseline: 2026-11-30 is excluded (the user, 2026-12-01, #110)
+
+Leave 2026-11-30 (UTC) out of the #71 A0 baseline. The deploy's poller made up to
+240 counted *Entscheidung* lookups; the day stood at `word_page` 262 and `check` 19
+afterwards, about 245 of the 262 from the deploy, the exact number unknown. The rows
+in `usage_counts` are unchanged; add `WHERE day <> '2026-11-30'` to the #72 query.
+The jump is not the R11 crawler trigger. Poll an uncounted route (`/` or
+`/api/suggest`) in a deploy.
