@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #110), and add it to the index.
+(next: #111), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -86,6 +86,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#107](#107) Dative objects (*der Frage nachgehen, Menschen helfen*): relation `dat` in `lab_verb_pairs` (migration 025) from a reviewed list of 95 verbs in collocation-lab, own group on pages, accepted by the check; amends #60, #70 and #102
 - [#108](#108) Case on phrases (*auf die Frage antworten: Akk.*): nullable `lab_verb_pairs.phrase_case` (migration 026), the lab export's tenth column decided from written forms only, shown beside the open phrase; amends #60
 - [#109](#109) "Learner first, ambition earned" replaces "boring and minimal"
+- [#110](#110) The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
 
 ---
 
@@ -6439,3 +6440,30 @@ simplest alternative and its measured cost fits the VM.
 **Unchanged.** The other philosophy rules, the 1 GB VM constraint, the gates in
 #71, and earlier decisions that cite "boring and minimal": they stand until a
 new entry supersedes them.
+
+---
+
+<a id="110"></a>
+## 110. The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
+
+**Date.** 2026-12-01. Branch `backend-bug-crash-recovery`.
+
+**Problem.** One idle database connection that drops emits `error` on the pg
+pool. Without a listener that ends the process, and no service had a `restart:`
+policy, so the backend stayed down until someone noticed.
+
+**Decision.** `pool.on("error")` logs and carries on (the pool drops the broken
+client itself). `restart: unless-stopped` on `db`, `backend`, `frontend` (both
+compose files) and `caddy` (`compose.prod.yml` only; it is not in
+`compose.yml`). One-shot services (`migrate`, loaders) get none. This makes the
+"no restart policy" wording in #71 and #72 stale once deployed. R4 (the
+production Dockerfile) is not part of this.
+
+**Checked (dev).** Terminating the pool's idle connection: before, the backend
+exited with code 1 and lookups failed; after, it logs one line, does not restart
+and the next lookup is 200. Killing the backend process: restarted by itself
+(restart count 1), lookup 200 within 5 s. No unit test: the listener is one line
+in the composition root.
+
+**Deploy.** Rebuild `backend`, then `up -d` for **all four** services: a changed
+`restart:` recreates `db` and `caddy` too, a short outage. The data volumes stay.
