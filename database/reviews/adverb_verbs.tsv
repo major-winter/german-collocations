@@ -990,7 +990,7 @@ keep	beenden	endgültig	endgültig beenden	193.46	42
 keep	abweichen	erheblich	erheblich abweichen	193.40	29
 keep	ansetzen	niedrig	niedrig ansetzen	193.28	24
 drop	verwieben	miteinander	miteinander verwoben	192.81	22
-drop	bergaufgehen	steil	steil bergaufgehen	192.67	14
+keep	bergaufgehen	steil	steil bergaufgehen	192.67	14
 drop	verwieben	eng	eng verwoben	192.61	21
 keep	stimmen	optimistisch	optimistisch stimmen	192.42	24
 keep	lagern	drehbar	drehbar gelagert	192.25	13
@@ -1028,1106 +1028,1106 @@ keep	verankern	strukturell	strukturell verankern	188.25	18
 keep	verdienen	brutto	brutto verdienen	188.21	19
 keep	nehmen	übel	übel nehmen	188.21	26
 keep	aufrollen	neu	neu aufrollen	188.15	25
-?	anbieten	kostenlos	kostenlos anbieten	188.01	56
-?	erhöhen	massiv	massiv erhöhen	187.68	37
-?	bezeichnen	gelegentlich	gelegentlich bezeichnet	187.59	45
-?	prüfen	regelmäßig	regelmäßig prüfen	187.54	68
-?	erforschen	wenig	wenig erforscht	187.19	33
-?	sich geben	gegenseitig	sich gegenseitig geben	186.98	29
-?	herunterladen	kostenfrei	kostenfrei herunterladen	186.95	24
-?	sich engagieren	aktiv	sich aktiv engagieren	186.85	45
-?	sich engagieren	freiwillig	sich freiwillig engagieren	186.55	31
-?	informieren	bestens	bestens informiert	186.15	37
-?	arbeiten	effizient	effizient arbeiten	186.06	49
-?	untermalen	musikalisch	musikalisch untermalen	185.88	13
-?	genießen	sehr	sehr genießen	185.59	50
-?	abrufen	englisch	englisch abgerufen	185.40	15
-?	laufen	parallel	parallel laufen	185.20	61
-?	nehmen	zustimmend	zustimmend nehmen	185.19	22
-?	zusammenarbeiten	vertrauensvoll	vertrauensvoll zusammenarbeiten	184.99	19
-?	sich erinnern	gut	sich gut erinnern	184.79	78
-?	verzichten	komplett	komplett verzichten	184.64	48
-?	überfordern	völlig	völlig überfordert	184.56	24
-?	gehen	bergab	bergab gehen	184.40	28
-?	beschädigen	mutwillig	mutwillig beschädigen	184.06	17
-?	sich weiterentwickeln	beruflich	sich beruflich weiterentwickeln	183.53	21
-?	zählen	weltweit	weltweit zählen	183.39	61
-?	kündigen	schriftlich	schriftlich kündigen	183.26	29
-?	einschätzen	hoch	hoch einschätzen	183.06	35
-?	beantworten	richtig	richtig beantworten	182.91	43
-?	überarbeiten	grundlegend	grundlegend überarbeitet	182.32	22
-?	sich unterscheiden	kaum	sich kaum unterscheiden	182.29	57
-?	leben	gesund	gesund leben	182.23	40
-?	bringen	vorsorglich	vorsorglich bringen	182.09	34
-?	bitten	dringend	dringend bitten	181.94	36
-?	empfehlen	wärmstens	wärmstens empfehlen	181.81	15
-?	spüren	deutlich	deutlich spüren	181.74	49
-?	sich vernetzen	untereinander	sich untereinander vernetzen	181.37	18
-?	sich ändern	wenig	sich wenig ändern	181.36	48
-?	abbremsen	verkehrsbedingt	verkehrsbedingt abbremsen	181.19	12
-?	verlieren	knapp	knapp verlieren	180.23	51
-?	steigen	rasant	rasant steigen	180.13	30
-?	sich vorwerfen	gegenseitig	sich gegenseitig vorwerfen	180.11	15
-?	überprüfen	unabhängig	unabhängig überprüfen	179.97	36
-?	wirken	authentisch	authentisch wirken	179.69	25
-?	ansprechen	offen	offen ansprechen	179.41	35
-?	verbessern	kontinuierlich	kontinuierlich verbessern	179.41	36
-?	handeln	schnell	schnell handeln	179.37	74
-?	bewölken	wechselnd	wechselnd bewölkt	179.34	11
-?	führen	unweigerlich	unweigerlich führen	179.18	29
-?	verbieten	streng	streng verboten	179.16	25
-?	verabschieden	feierlich	feierlich verabschieden	178.93	19
-?	taufen	evangelisch	evangelisch taufen	178.89	12
-?	übertragen	verschlüsselt	verschlüsselt übertragen	178.70	19
-?	sich vorstellen	anders	sich anders vorstellen	178.29	44
-?	passen	zueinander	zueinander passen	178.03	26
-?	sich einsetzen	unermüdlich	sich unermüdlich einsetzen	178.00	19
-?	passieren	genau	genau passieren	177.90	71
-?	sich entwickeln	rasch	sich rasch entwickeln	177.88	41
-?	reagieren	prompt	prompt reagieren	177.79	29
-?	bedrohen	existenziell	existenziell bedrohen	177.73	13
-?	wirken	entzündungshemmend	entzündungshemmend wirken	177.64	15
-?	sich reiben	verwundert	sich verwundert reiben	177.61	10
-?	sich beschuldigen	gegenseitig	sich gegenseitig beschuldigen	177.17	13
-?	betonen	mehrfach	mehrfach betonen	177.15	48
-?	erfolgen	automatisch	automatisch erfolgen	177.00	71
-?	anwenden	praktisch	praktisch anwenden	176.91	30
-?	angeprüftrufen	unverbindlich	unverbindlich angeprüftrufen	176.86	9
-?	beschenken	reich	reich beschenken	176.61	12
-?	entgegennehmen	stellvertretend	stellvertretend entgegennehmen	176.55	16
-?	angreifen	tätlich	tätlich angreifen	176.53	14
-?	helfen	sehr	sehr helfen	176.42	86
-?	zusammenfassen	kompakt	kompakt zusammenfassen	176.21	18
-?	besetzen	unbefristet	unbefristet besetzen	176.19	17
-?	ordnen	alphabetisch	alphabetisch geordnet	175.81	13
-?	diskutieren	gemeinsam	gemeinsam diskutieren	175.72	79
-?	aussehen	schlecht	schlecht aussehen	175.55	56
-?	ansteigen	leicht	leicht ansteigen	175.30	53
-?	arbeiten	selbstständig	selbstständig arbeiten	175.29	54
-?	besetzen	hochkarätig	hochkarätig besetzt	175.26	14
-?	lernen	spielerisch	spielerisch lernen	175.24	31
-?	kleiden	schwarz	schwarz gekleidet	174.91	15
-?	reglementieren	streng	streng reglementiert	174.56	14
-?	absperren	großräumig	großräumig absperren	174.49	12
-?	erschüttern	zutiefst	zutiefst erschüttern	174.37	14
-?	sich ausschließen	gegenseitig	sich gegenseitig ausschließen	174.27	15
-?	begrüßen	sehr	sehr begrüßen	174.27	43
-?	vertreten	stark	stark vertreten	174.13	77
-?	füllen	gut	gut gefüllt	173.93	64
-?	davonkommen	glimpflich	glimpflich davonkommen	173.66	12
-?	sinken	drastisch	drastisch sinken	173.64	25
-?	bemessen	knapp	knapp bemessen	173.61	19
-?	unterrichten	zweistündig	zweistündig unterrichtet	173.61	13
-?	belasten	sehr	sehr belasten	173.56	45
-?	wirtschaften	nachhaltig	nachhaltig wirtschaften	173.51	20
-?	enttäuschen	bitter	bitter enttäuscht	173.31	15
-?	meistern	gut	gut meistern	173.01	57
-?	wirken	modern	modern wirken	172.99	26
-?	erledigen	online	online erledigen	172.76	35
-?	beschädigen	leicht	leicht beschädigt	172.57	51
-?	beweisen	eindrucksvoll	eindrucksvoll beweisen	172.37	21
-?	leben	gesünder	gesünder leben	172.32	22
-?	zusenden	gerne	gerne zusenden	172.29	29
-?	sich verändern	kaum	sich kaum verändern	172.26	53
-?	verzichten	gänzlich	gänzlich verzichten	171.84	27
-?	kollidieren	miteinander	miteinander kollidieren	171.80	28
-?	untersuchen	archäologisch	archäologisch untersucht	171.79	17
-?	trennen	räumlich	räumlich trennen	171.67	18
-?	zurückbleiben	deutlich	deutlich zurückbleiben	171.54	37
-?	bezahlen	bar	bar bezahlen	171.35	16
-?	reinigen	regelmäßig	regelmäßig reinigen	171.33	36
-?	überarbeiten	komplett	komplett überarbeiten	171.33	31
-?	wechseln	beliebig	beliebig wechseln	170.98	25
-?	sinken	kontinuierlich	kontinuierlich sinken	170.90	34
-?	vorschreiben	zwingend	zwingend vorschreiben	170.46	19
-?	schützen	wirksam	wirksam schützen	170.46	28
-?	vorübergehen	spurlos	spurlos vorübergehen	170.44	11
-?	geben	reichlich	reichlich geben	170.42	59
-?	biegen	leicht	leicht gebogen	170.28	26
-?	einschätzen	realistisch	realistisch einschätzen	170.20	18
-?	erscheinen	vierteljährlich	vierteljährlich erscheinen	169.86	21
-?	erweitern	kontinuierlich	kontinuierlich erweitern	169.80	34
-?	wirken	beruhigend	beruhigend wirken	169.79	19
-?	unterrichten	bilingual	bilingual unterrichten	169.40	13
-?	schlagen	unvermittelt	unvermittelt schlagen	169.26	20
-?	bewältigen	gut	gut bewältigen	169.21	60
-?	starten	neu	neu starten	169.07	80
-?	warten	sehnsüchtig	sehnsüchtig warten	169.06	16
-?	unterstellen	direkt	direkt unterstellt	169.02	36
-?	treffen	schwer	schwer treffen	168.77	81
-?	verwurzeln	fest	fest verwurzelt	168.68	19
-?	sich richten	primär	sich primär richten	168.65	23
-?	sich formieren	neu	sich neu formieren	168.59	23
-?	sich wenden	telefonisch	sich telefonisch wenden	168.55	30
-?	modernisieren	grundlegend	grundlegend modernisieren	168.50	18
-?	erfolgen	schriftlich	schriftlich erfolgen	168.20	52
-?	steigen	enorm	enorm steigen	168.19	31
-?	gegenüberstehen	positiv	positiv gegenüberstehen	168.02	29
-?	untersuchen	näher	näher untersuchen	167.94	36
-?	verbieten	strengstens	strengstens verboten	167.50	14
-?	loben	ausdrücklich	ausdrücklich loben	167.45	26
-?	wegkommen	gut	gut wegkommen	167.12	34
-?	sich anmelden	online	sich online anmelden	166.86	34
-?	beurteilen	schwer	schwer beurteilen	166.86	40
-?	stehen	symbolisch	symbolisch stehen	166.60	41
-?	erfolgen	schrittweise	schrittweise erfolgen	166.52	40
-?	sich durchsetzen	souverän	sich souverän durchsetzen	166.52	23
-?	sinken	stark	stark sinken	166.43	67
-?	herankommen	nah	nah herankommen	166.33	20
-?	vergüten	extrabudgetär	extrabudgetär vergütet	166.26	9
-?	verringern	deutlich	deutlich verringern	166.21	37
-?	auswählen	zufällig	zufällig auswählen	166.19	24
-?	gelangen	direkt	direkt gelangen	166.16	69
-?	vernetzen	bestens	bestens vernetzt	165.98	22
-?	integrieren	fest	fest integrieren	165.94	31
-?	verwachsen	miteinander	miteinander verwachsen	165.92	19
-?	durchstarten	voll	voll durchstarten	165.89	22
-?	gefallen	gut	gut gefallen	165.82	34
-?	erwähnen	explizit	explizit erwähnen	165.79	33
-?	unterstützen	gezielt	gezielt unterstützen	165.77	64
-?	sich äußern	zurückhaltend	sich zurückhaltend äußern	165.76	21
-?	sich bedenken	herzlich	sich herzlich bedenken	165.76	15
-?	dokumentieren	schriftlich	schriftlich dokumentieren	165.72	27
-?	sichern	nachhaltig	nachhaltig sichern	165.67	34
-?	renovieren	grundlegend	grundlegend renoviert	165.42	19
-?	beraten	umfassend	umfassend beraten	165.42	29
-?	nachkommen	unverzüglich	unverzüglich nachgekommen	165.23	20
-?	absteigen	direkt	direkt absteigen	164.98	45
-?	fahren	langsam	langsam fahren	164.92	54
-?	erfassen	systematisch	systematisch erfassen	164.89	26
-?	sich einfügen	nahtlos	sich nahtlos einfügen	164.78	14
-?	geben	vereinzelt	vereinzelt geben	164.67	76
-?	eingreifen	aktiv	aktiv eingreifen	164.62	32
-?	interpretieren	falsch	falsch interpretieren	164.55	21
-?	kennen	näher	näher kennen	164.40	42
-?	restaurieren	aufwendig	aufwendig restaurieren	164.30	15
-?	singen	gemeinsam	gemeinsam singen	164.01	57
-?	nachvollziehen	gut	gut nachvollziehen	163.94	49
-?	spielen	live	live spielen	163.75	62
-?	sich unterscheiden	geringfügig	sich geringfügig unterscheiden	163.57	21
-?	verlaufen	ruhig	ruhig verlaufen	163.43	32
-?	schlafen	gut	gut schlafen	163.35	62
-?	kaufen	günstig	günstig kaufen	163.19	28
-?	erklären	anschaulich	anschaulich erklären	162.83	27
-?	gelaunt	gut	gut gelaunt	162.76	29
-?	ausbauen	massiv	massiv ausbauen	162.68	33
-?	vorkommen	verdächtig	verdächtig vorkommen	162.58	17
-?	nennen	beispielhaft	beispielhaft nennen	162.43	26
-?	sich melden	krank	sich krank melden	162.22	21
-?	hören	gerne	gerne hören	161.70	61
-?	verabschieden	einstimmig	einstimmig verabschieden	161.63	19
-?	sich zurechtfinden	schnell	sich schnell zurechtfinden	161.60	30
-?	ausbrennen	vollständig	vollständig ausbrennen	161.51	18
-?	einstellen	vorläufig	vorläufig einstellen	161.38	28
-?	sich verhalten	neutral	sich neutral verhalten	161.32	17
-?	feiern	ausgiebig	ausgiebig feiern	161.32	22
-?	zusammenarbeiten	interdisziplinär	interdisziplinär zusammenarbeiten	161.22	19
-?	aussehen	düster	düster aussehen	161.11	20
-?	empfangen	herzlich	herzlich empfangen	160.84	23
-?	teufen	tiefer	tiefer geteuft	160.71	14
-?	binden	langfristig	langfristig binden	160.70	27
-?	sich ausbreiten	rasant	sich rasant ausbreiten	160.39	18
-?	sammeln	fleißig	fleißig sammeln	160.33	20
-?	nutzen	gewerblich	gewerblich nutzen	160.19	20
-?	spannen	sehr	sehr gespannt	160.17	28
-?	klingen	paradox	paradox klingen	160.05	14
-?	sich sehen	außerstande	sich außerstande sehen	160.04	11
-?	unterrichten	unverzüglich	unverzüglich unterrichten	160.04	25
-?	klingen	banal	banal klingen	160.00	15
-?	kämpfen	gegeneinander	gegeneinander kämpfen	159.98	27
-?	begegnen	einander	einander begegnen	159.95	22
-?	sehen	live	live sehen	159.78	70
-?	ausschreiben	öffentlich	öffentlich ausschreiben	159.76	23
-?	sprechen	deutsch	deutsch sprechen	159.72	24
-?	sich entwickeln	schnell	sich schnell entwickeln	159.64	85
-?	nutzen	rege	rege nutzen	159.55	23
-?	behaaren	drüsig	drüsig behaart	159.46	10
-?	anstellen	fest	fest angestellt	159.42	22
-?	einheizen	ordentlich	ordentlich einheizen	159.28	13
-?	senken	drastisch	drastisch senken	158.97	20
-?	sich fühlen	hilflos	sich hilflos fühlen	158.73	20
-?	untersuchen	wissenschaftlich	wissenschaftlich untersuchen	158.43	25
-?	nutzen	kostenlos	kostenlos nutzen	158.42	65
-?	umleiten	großräumig	großräumig umgeleitet	158.25	11
-?	verlassen	vorzeitig	vorzeitig verlassen	158.21	32
-?	scheitern	krachend	krachend scheitern	157.77	14
-?	erleuchten	hell	hell erleuchten	157.76	11
-?	sich unterscheiden	wesentlich	sich wesentlich unterscheiden	157.57	28
-?	treffen	aufeinander	aufeinander treffen	157.54	34
-?	arbeiten	hauptberuflich	hauptberuflich arbeiten	157.53	23
-?	warten	vergeblich	vergeblich warten	157.51	27
-?	festlegen	individuell	individuell festlegen	157.46	31
-?	organisieren	neu	neu organisieren	157.42	54
-?	sterben	jung	jung sterben	157.42	23
-?	ausrichten	speziell	speziell ausgerichtet	157.35	29
-?	kündigen	fristgerecht	fristgerecht kündigen	157.30	16
-?	wegdenken	kaum	kaum wegdenken	157.29	24
-?	überstehen	gut	gut überstehen	157.09	51
-?	bewölken	stark	stark bewölkt	157.09	24
-?	verarbeiten	hochwertig	hochwertig verarbeitet	156.96	15
-?	sich zurücklehnen	entspannt	sich entspannt zurücklehnen	156.83	12
-?	bewerten	unterschiedlich	unterschiedlich bewerten	156.83	29
-?	frequentieren	stark	stark frequentiert	156.82	23
-?	greifen	kurz	kurz greifen	156.67	54
-?	sich austauschen	regelmäßig	sich regelmäßig austauschen	156.66	32
-?	versichern	privat	privat versichern	156.66	19
-?	aufgeben	endgültig	endgültig aufgeben	156.65	32
-?	kennenlernen	besser	besser kennenlernen	156.61	61
-?	gratulieren	persönlich	persönlich gratulieren	156.49	22
-?	raten	dringend	dringend raten	156.44	24
-?	hervorgehen	gestärkt	gestärkt hervorgehen	156.41	13
-?	trinken	ausreichend	ausreichend trinken	156.27	25
-?	nachweisen	archäologisch	archäologisch nachweisen	156.10	15
-?	vermitteln	spielerisch	spielerisch vermitteln	156.08	22
-?	schützen	ausreichend	ausreichend schützen	155.91	34
-?	beurkunden	notariell	notariell beurkunden	155.86	8
-?	betreiben	elektrisch	elektrisch betrieben	155.84	20
-?	einhalten	strikt	strikt einhalten	155.64	17
-?	vorkommen	zerstreut	zerstreut vorkommen	155.62	15
-?	hinauswollen	hoch	hoch hinauswollen	155.61	14
-?	streichen	weiß	weiß gestrichen	155.52	17
-?	informieren	ausführlich	ausführlich informieren	155.31	32
-?	sich verbreiten	rasant	sich rasant verbreiten	155.23	16
-?	eindringen	tief	tief eindringen	155.14	23
-?	profitieren	enorm	enorm profitieren	155.09	25
-?	sehen	skeptisch	skeptisch sehen	155.07	36
-?	sich ernähren	ausgewogen	sich ausgewogen ernähren	155.07	12
-?	entsorgen	fachgerecht	fachgerecht entsorgen	154.69	13
-?	ausbauen	stetig	stetig ausbauen	154.53	30
-?	währen	kurz	kurz währen	154.53	25
-?	abweichen	stark	stark abweichen	154.51	41
-?	eröffnen	neu	neu eröffnen	154.40	53
-?	klingen	simpel	simpel klingen	154.36	15
-?	umgeben	vollständig	vollständig umgeben	154.34	25
-?	entfachen	neu	neu entfachen	154.31	22
-?	modernisieren	umfassend	umfassend modernisieren	154.26	18
-?	beieinanderliegen	nah	nah beieinanderliegen	154.25	15
-?	mitgestalten	maßgeblich	maßgeblich mitgestalten	154.03	21
-?	integrieren	nahtlos	nahtlos integrieren	154.02	19
-?	verwalten	zentral	zentral verwalten	153.92	19
-?	überfallen	brutal	brutal überfallen	153.74	13
-?	verletzen	mittelschwer	mittelschwer verletzt	153.67	13
-?	finden	super	super finden	153.60	40
-?	hermachen	optisch	optisch hermachen	153.57	12
-?	brennen	lichterloh	lichterloh brennen	153.38	11
-?	berichten	live	live berichten	153.28	43
-?	annehmen	einstimmig	einstimmig annehmen	153.23	26
-?	aufwachsen	gesund	gesund aufwachsen	153.01	18
-?	ablaufen	reibungslos	reibungslos ablaufen	152.82	18
-?	zustimmen	einstimmig	einstimmig zustimmen	152.69	21
+keep	anbieten	kostenlos	kostenlos anbieten	188.01	56
+keep	erhöhen	massiv	massiv erhöhen	187.68	37
+drop	bezeichnen	gelegentlich	gelegentlich bezeichnet	187.59	45
+keep	prüfen	regelmäßig	regelmäßig prüfen	187.54	68
+keep	erforschen	wenig	wenig erforscht	187.19	33
+keep	sich geben	gegenseitig	sich gegenseitig geben	186.98	29
+keep	herunterladen	kostenfrei	kostenfrei herunterladen	186.95	24
+keep	sich engagieren	aktiv	sich aktiv engagieren	186.85	45
+keep	sich engagieren	freiwillig	sich freiwillig engagieren	186.55	31
+keep	informieren	bestens	bestens informiert	186.15	37
+keep	arbeiten	effizient	effizient arbeiten	186.06	49
+keep	untermalen	musikalisch	musikalisch untermalen	185.88	13
+keep	genießen	sehr	sehr genießen	185.59	50
+drop	abrufen	englisch	englisch abgerufen	185.40	15
+keep	laufen	parallel	parallel laufen	185.20	61
+drop	nehmen	zustimmend	zustimmend nehmen	185.19	22
+keep	zusammenarbeiten	vertrauensvoll	vertrauensvoll zusammenarbeiten	184.99	19
+keep	sich erinnern	gut	sich gut erinnern	184.79	78
+keep	verzichten	komplett	komplett verzichten	184.64	48
+keep	überfordern	völlig	völlig überfordert	184.56	24
+drop	gehen	bergab	bergab gehen	184.40	28
+keep	beschädigen	mutwillig	mutwillig beschädigen	184.06	17
+keep	sich weiterentwickeln	beruflich	sich beruflich weiterentwickeln	183.53	21
+drop	zählen	weltweit	weltweit zählen	183.39	61
+keep	kündigen	schriftlich	schriftlich kündigen	183.26	29
+keep	einschätzen	hoch	hoch einschätzen	183.06	35
+keep	beantworten	richtig	richtig beantworten	182.91	43
+keep	überarbeiten	grundlegend	grundlegend überarbeitet	182.32	22
+keep	sich unterscheiden	kaum	sich kaum unterscheiden	182.29	57
+keep	leben	gesund	gesund leben	182.23	40
+drop	bringen	vorsorglich	vorsorglich bringen	182.09	34
+keep	bitten	dringend	dringend bitten	181.94	36
+keep	empfehlen	wärmstens	wärmstens empfehlen	181.81	15
+keep	spüren	deutlich	deutlich spüren	181.74	49
+keep	sich vernetzen	untereinander	sich untereinander vernetzen	181.37	18
+keep	sich ändern	wenig	sich wenig ändern	181.36	48
+keep	abbremsen	verkehrsbedingt	verkehrsbedingt abbremsen	181.19	12
+keep	verlieren	knapp	knapp verlieren	180.23	51
+keep	steigen	rasant	rasant steigen	180.13	30
+keep	sich vorwerfen	gegenseitig	sich gegenseitig vorwerfen	180.11	15
+keep	überprüfen	unabhängig	unabhängig überprüfen	179.97	36
+keep	wirken	authentisch	authentisch wirken	179.69	25
+keep	ansprechen	offen	offen ansprechen	179.41	35
+keep	verbessern	kontinuierlich	kontinuierlich verbessern	179.41	36
+keep	handeln	schnell	schnell handeln	179.37	74
+keep	bewölken	wechselnd	wechselnd bewölkt	179.34	11
+keep	führen	unweigerlich	unweigerlich führen	179.18	29
+keep	verbieten	streng	streng verboten	179.16	25
+keep	verabschieden	feierlich	feierlich verabschieden	178.93	19
+keep	taufen	evangelisch	evangelisch taufen	178.89	12
+keep	übertragen	verschlüsselt	verschlüsselt übertragen	178.70	19
+keep	sich vorstellen	anders	sich anders vorstellen	178.29	44
+drop	passen	zueinander	zueinander passen	178.03	26
+keep	sich einsetzen	unermüdlich	sich unermüdlich einsetzen	178.00	19
+drop	passieren	genau	genau passieren	177.90	71
+keep	sich entwickeln	rasch	sich rasch entwickeln	177.88	41
+keep	reagieren	prompt	prompt reagieren	177.79	29
+keep	bedrohen	existenziell	existenziell bedrohen	177.73	13
+keep	wirken	entzündungshemmend	entzündungshemmend wirken	177.64	15
+keep	sich reiben	verwundert	sich verwundert reiben	177.61	10
+keep	sich beschuldigen	gegenseitig	sich gegenseitig beschuldigen	177.17	13
+keep	betonen	mehrfach	mehrfach betonen	177.15	48
+keep	erfolgen	automatisch	automatisch erfolgen	177.00	71
+keep	anwenden	praktisch	praktisch anwenden	176.91	30
+drop	angeprüftrufen	unverbindlich	unverbindlich angeprüftrufen	176.86	9
+keep	beschenken	reich	reich beschenken	176.61	12
+keep	entgegennehmen	stellvertretend	stellvertretend entgegennehmen	176.55	16
+keep	angreifen	tätlich	tätlich angreifen	176.53	14
+keep	helfen	sehr	sehr helfen	176.42	86
+keep	zusammenfassen	kompakt	kompakt zusammenfassen	176.21	18
+keep	besetzen	unbefristet	unbefristet besetzen	176.19	17
+keep	ordnen	alphabetisch	alphabetisch geordnet	175.81	13
+keep	diskutieren	gemeinsam	gemeinsam diskutieren	175.72	79
+keep	aussehen	schlecht	schlecht aussehen	175.55	56
+keep	ansteigen	leicht	leicht ansteigen	175.30	53
+keep	arbeiten	selbstständig	selbstständig arbeiten	175.29	54
+keep	besetzen	hochkarätig	hochkarätig besetzt	175.26	14
+keep	lernen	spielerisch	spielerisch lernen	175.24	31
+keep	kleiden	schwarz	schwarz gekleidet	174.91	15
+keep	reglementieren	streng	streng reglementiert	174.56	14
+keep	absperren	großräumig	großräumig absperren	174.49	12
+keep	erschüttern	zutiefst	zutiefst erschüttern	174.37	14
+keep	sich ausschließen	gegenseitig	sich gegenseitig ausschließen	174.27	15
+keep	begrüßen	sehr	sehr begrüßen	174.27	43
+keep	vertreten	stark	stark vertreten	174.13	77
+keep	füllen	gut	gut gefüllt	173.93	64
+keep	davonkommen	glimpflich	glimpflich davonkommen	173.66	12
+keep	sinken	drastisch	drastisch sinken	173.64	25
+keep	bemessen	knapp	knapp bemessen	173.61	19
+keep	unterrichten	zweistündig	zweistündig unterrichtet	173.61	13
+keep	belasten	sehr	sehr belasten	173.56	45
+keep	wirtschaften	nachhaltig	nachhaltig wirtschaften	173.51	20
+keep	enttäuschen	bitter	bitter enttäuscht	173.31	15
+keep	meistern	gut	gut meistern	173.01	57
+keep	wirken	modern	modern wirken	172.99	26
+keep	erledigen	online	online erledigen	172.76	35
+keep	beschädigen	leicht	leicht beschädigt	172.57	51
+keep	beweisen	eindrucksvoll	eindrucksvoll beweisen	172.37	21
+keep	leben	gesünder	gesünder leben	172.32	22
+keep	zusenden	gerne	gerne zusenden	172.29	29
+keep	sich verändern	kaum	sich kaum verändern	172.26	53
+keep	verzichten	gänzlich	gänzlich verzichten	171.84	27
+keep	kollidieren	miteinander	miteinander kollidieren	171.80	28
+keep	untersuchen	archäologisch	archäologisch untersucht	171.79	17
+keep	trennen	räumlich	räumlich trennen	171.67	18
+keep	zurückbleiben	deutlich	deutlich zurückbleiben	171.54	37
+keep	bezahlen	bar	bar bezahlen	171.35	16
+keep	reinigen	regelmäßig	regelmäßig reinigen	171.33	36
+keep	überarbeiten	komplett	komplett überarbeiten	171.33	31
+drop	wechseln	beliebig	beliebig wechseln	170.98	25
+keep	sinken	kontinuierlich	kontinuierlich sinken	170.90	34
+keep	vorschreiben	zwingend	zwingend vorschreiben	170.46	19
+keep	schützen	wirksam	wirksam schützen	170.46	28
+keep	vorübergehen	spurlos	spurlos vorübergehen	170.44	11
+drop	geben	reichlich	reichlich geben	170.42	59
+keep	biegen	leicht	leicht gebogen	170.28	26
+keep	einschätzen	realistisch	realistisch einschätzen	170.20	18
+keep	erscheinen	vierteljährlich	vierteljährlich erscheinen	169.86	21
+keep	erweitern	kontinuierlich	kontinuierlich erweitern	169.80	34
+keep	wirken	beruhigend	beruhigend wirken	169.79	19
+keep	unterrichten	bilingual	bilingual unterrichten	169.40	13
+drop	schlagen	unvermittelt	unvermittelt schlagen	169.26	20
+keep	bewältigen	gut	gut bewältigen	169.21	60
+keep	starten	neu	neu starten	169.07	80
+keep	warten	sehnsüchtig	sehnsüchtig warten	169.06	16
+keep	unterstellen	direkt	direkt unterstellt	169.02	36
+keep	treffen	schwer	schwer treffen	168.77	81
+keep	verwurzeln	fest	fest verwurzelt	168.68	19
+keep	sich richten	primär	sich primär richten	168.65	23
+keep	sich formieren	neu	sich neu formieren	168.59	23
+keep	sich wenden	telefonisch	sich telefonisch wenden	168.55	30
+keep	modernisieren	grundlegend	grundlegend modernisieren	168.50	18
+keep	erfolgen	schriftlich	schriftlich erfolgen	168.20	52
+keep	steigen	enorm	enorm steigen	168.19	31
+keep	gegenüberstehen	positiv	positiv gegenüberstehen	168.02	29
+keep	untersuchen	näher	näher untersuchen	167.94	36
+keep	verbieten	strengstens	strengstens verboten	167.50	14
+keep	loben	ausdrücklich	ausdrücklich loben	167.45	26
+keep	wegkommen	gut	gut wegkommen	167.12	34
+keep	sich anmelden	online	sich online anmelden	166.86	34
+keep	beurteilen	schwer	schwer beurteilen	166.86	40
+keep	stehen	symbolisch	symbolisch stehen	166.60	41
+keep	erfolgen	schrittweise	schrittweise erfolgen	166.52	40
+keep	sich durchsetzen	souverän	sich souverän durchsetzen	166.52	23
+keep	sinken	stark	stark sinken	166.43	67
+keep	herankommen	nah	nah herankommen	166.33	20
+keep	vergüten	extrabudgetär	extrabudgetär vergütet	166.26	9
+keep	verringern	deutlich	deutlich verringern	166.21	37
+keep	auswählen	zufällig	zufällig auswählen	166.19	24
+keep	gelangen	direkt	direkt gelangen	166.16	69
+keep	vernetzen	bestens	bestens vernetzt	165.98	22
+keep	integrieren	fest	fest integrieren	165.94	31
+keep	verwachsen	miteinander	miteinander verwachsen	165.92	19
+keep	durchstarten	voll	voll durchstarten	165.89	22
+keep	gefallen	gut	gut gefallen	165.82	34
+keep	erwähnen	explizit	explizit erwähnen	165.79	33
+keep	unterstützen	gezielt	gezielt unterstützen	165.77	64
+keep	sich äußern	zurückhaltend	sich zurückhaltend äußern	165.76	21
+drop	sich bedenken	herzlich	sich herzlich bedenken	165.76	15
+keep	dokumentieren	schriftlich	schriftlich dokumentieren	165.72	27
+keep	sichern	nachhaltig	nachhaltig sichern	165.67	34
+keep	renovieren	grundlegend	grundlegend renoviert	165.42	19
+keep	beraten	umfassend	umfassend beraten	165.42	29
+keep	nachkommen	unverzüglich	unverzüglich nachgekommen	165.23	20
+keep	absteigen	direkt	direkt absteigen	164.98	45
+keep	fahren	langsam	langsam fahren	164.92	54
+keep	erfassen	systematisch	systematisch erfassen	164.89	26
+keep	sich einfügen	nahtlos	sich nahtlos einfügen	164.78	14
+drop	geben	vereinzelt	vereinzelt geben	164.67	76
+keep	eingreifen	aktiv	aktiv eingreifen	164.62	32
+keep	interpretieren	falsch	falsch interpretieren	164.55	21
+drop	kennen	näher	näher kennen	164.40	42
+keep	restaurieren	aufwendig	aufwendig restaurieren	164.30	15
+keep	singen	gemeinsam	gemeinsam singen	164.01	57
+keep	nachvollziehen	gut	gut nachvollziehen	163.94	49
+keep	spielen	live	live spielen	163.75	62
+keep	sich unterscheiden	geringfügig	sich geringfügig unterscheiden	163.57	21
+keep	verlaufen	ruhig	ruhig verlaufen	163.43	32
+keep	schlafen	gut	gut schlafen	163.35	62
+keep	kaufen	günstig	günstig kaufen	163.19	28
+keep	erklären	anschaulich	anschaulich erklären	162.83	27
+drop	gelaunt	gut	gut gelaunt	162.76	29
+keep	ausbauen	massiv	massiv ausbauen	162.68	33
+keep	vorkommen	verdächtig	verdächtig vorkommen	162.58	17
+keep	nennen	beispielhaft	beispielhaft nennen	162.43	26
+drop	sich melden	krank	sich krank melden	162.22	21
+keep	hören	gerne	gerne hören	161.70	61
+keep	verabschieden	einstimmig	einstimmig verabschieden	161.63	19
+keep	sich zurechtfinden	schnell	sich schnell zurechtfinden	161.60	30
+keep	ausbrennen	vollständig	vollständig ausbrennen	161.51	18
+keep	einstellen	vorläufig	vorläufig einstellen	161.38	28
+keep	sich verhalten	neutral	sich neutral verhalten	161.32	17
+keep	feiern	ausgiebig	ausgiebig feiern	161.32	22
+keep	zusammenarbeiten	interdisziplinär	interdisziplinär zusammenarbeiten	161.22	19
+keep	aussehen	düster	düster aussehen	161.11	20
+keep	empfangen	herzlich	herzlich empfangen	160.84	23
+drop	teufen	tiefer	tiefer geteuft	160.71	14
+keep	binden	langfristig	langfristig binden	160.70	27
+keep	sich ausbreiten	rasant	sich rasant ausbreiten	160.39	18
+keep	sammeln	fleißig	fleißig sammeln	160.33	20
+keep	nutzen	gewerblich	gewerblich nutzen	160.19	20
+drop	spannen	sehr	sehr gespannt	160.17	28
+keep	klingen	paradox	paradox klingen	160.05	14
+keep	sich sehen	außerstande	sich außerstande sehen	160.04	11
+keep	unterrichten	unverzüglich	unverzüglich unterrichten	160.04	25
+keep	klingen	banal	banal klingen	160.00	15
+keep	kämpfen	gegeneinander	gegeneinander kämpfen	159.98	27
+keep	begegnen	einander	einander begegnen	159.95	22
+keep	sehen	live	live sehen	159.78	70
+keep	ausschreiben	öffentlich	öffentlich ausschreiben	159.76	23
+keep	sprechen	deutsch	deutsch sprechen	159.72	24
+keep	sich entwickeln	schnell	sich schnell entwickeln	159.64	85
+keep	nutzen	rege	rege nutzen	159.55	23
+keep	behaaren	drüsig	drüsig behaart	159.46	10
+keep	anstellen	fest	fest angestellt	159.42	22
+keep	einheizen	ordentlich	ordentlich einheizen	159.28	13
+keep	senken	drastisch	drastisch senken	158.97	20
+keep	sich fühlen	hilflos	sich hilflos fühlen	158.73	20
+keep	untersuchen	wissenschaftlich	wissenschaftlich untersuchen	158.43	25
+keep	nutzen	kostenlos	kostenlos nutzen	158.42	65
+keep	umleiten	großräumig	großräumig umgeleitet	158.25	11
+keep	verlassen	vorzeitig	vorzeitig verlassen	158.21	32
+keep	scheitern	krachend	krachend scheitern	157.77	14
+keep	erleuchten	hell	hell erleuchten	157.76	11
+keep	sich unterscheiden	wesentlich	sich wesentlich unterscheiden	157.57	28
+drop	treffen	aufeinander	aufeinander treffen	157.54	34
+keep	arbeiten	hauptberuflich	hauptberuflich arbeiten	157.53	23
+keep	warten	vergeblich	vergeblich warten	157.51	27
+keep	festlegen	individuell	individuell festlegen	157.46	31
+keep	organisieren	neu	neu organisieren	157.42	54
+keep	sterben	jung	jung sterben	157.42	23
+keep	ausrichten	speziell	speziell ausgerichtet	157.35	29
+keep	kündigen	fristgerecht	fristgerecht kündigen	157.30	16
+keep	wegdenken	kaum	kaum wegdenken	157.29	24
+keep	überstehen	gut	gut überstehen	157.09	51
+keep	bewölken	stark	stark bewölkt	157.09	24
+keep	verarbeiten	hochwertig	hochwertig verarbeitet	156.96	15
+keep	sich zurücklehnen	entspannt	sich entspannt zurücklehnen	156.83	12
+keep	bewerten	unterschiedlich	unterschiedlich bewerten	156.83	29
+keep	frequentieren	stark	stark frequentiert	156.82	23
+keep	greifen	kurz	kurz greifen	156.67	54
+keep	sich austauschen	regelmäßig	sich regelmäßig austauschen	156.66	32
+keep	versichern	privat	privat versichern	156.66	19
+keep	aufgeben	endgültig	endgültig aufgeben	156.65	32
+keep	kennenlernen	besser	besser kennenlernen	156.61	61
+keep	gratulieren	persönlich	persönlich gratulieren	156.49	22
+keep	raten	dringend	dringend raten	156.44	24
+keep	hervorgehen	gestärkt	gestärkt hervorgehen	156.41	13
+keep	trinken	ausreichend	ausreichend trinken	156.27	25
+keep	nachweisen	archäologisch	archäologisch nachweisen	156.10	15
+keep	vermitteln	spielerisch	spielerisch vermitteln	156.08	22
+keep	schützen	ausreichend	ausreichend schützen	155.91	34
+keep	beurkunden	notariell	notariell beurkunden	155.86	8
+keep	betreiben	elektrisch	elektrisch betrieben	155.84	20
+keep	einhalten	strikt	strikt einhalten	155.64	17
+keep	vorkommen	zerstreut	zerstreut vorkommen	155.62	15
+keep	hinauswollen	hoch	hoch hinauswollen	155.61	14
+keep	streichen	weiß	weiß gestrichen	155.52	17
+keep	informieren	ausführlich	ausführlich informieren	155.31	32
+keep	sich verbreiten	rasant	sich rasant verbreiten	155.23	16
+keep	eindringen	tief	tief eindringen	155.14	23
+keep	profitieren	enorm	enorm profitieren	155.09	25
+keep	sehen	skeptisch	skeptisch sehen	155.07	36
+keep	sich ernähren	ausgewogen	sich ausgewogen ernähren	155.07	12
+keep	entsorgen	fachgerecht	fachgerecht entsorgen	154.69	13
+keep	ausbauen	stetig	stetig ausbauen	154.53	30
+keep	währen	kurz	kurz währen	154.53	25
+keep	abweichen	stark	stark abweichen	154.51	41
+keep	eröffnen	neu	neu eröffnen	154.40	53
+keep	klingen	simpel	simpel klingen	154.36	15
+keep	umgeben	vollständig	vollständig umgeben	154.34	25
+keep	entfachen	neu	neu entfachen	154.31	22
+keep	modernisieren	umfassend	umfassend modernisieren	154.26	18
+keep	beieinanderliegen	nah	nah beieinanderliegen	154.25	15
+keep	mitgestalten	maßgeblich	maßgeblich mitgestalten	154.03	21
+keep	integrieren	nahtlos	nahtlos integrieren	154.02	19
+keep	verwalten	zentral	zentral verwalten	153.92	19
+keep	überfallen	brutal	brutal überfallen	153.74	13
+keep	verletzen	mittelschwer	mittelschwer verletzt	153.67	13
+keep	finden	super	super finden	153.60	40
+drop	hermachen	optisch	optisch hermachen	153.57	12
+keep	brennen	lichterloh	lichterloh brennen	153.38	11
+keep	berichten	live	live berichten	153.28	43
+keep	annehmen	einstimmig	einstimmig annehmen	153.23	26
+keep	aufwachsen	gesund	gesund aufwachsen	153.01	18
+keep	ablaufen	reibungslos	reibungslos ablaufen	152.82	18
+keep	zustimmen	einstimmig	einstimmig zustimmen	152.69	21
 ?	sterben	überraschend	überraschend sterben	152.67	36
-?	versorgen	ambulant	ambulant versorgen	152.66	18
-?	beleuchten	näher	näher beleuchten	152.62	23
-?	sich wenden	gern	sich gern wenden	152.57	39
-?	verpassen	verletzungsbedingt	verletzungsbedingt verpassen	152.55	17
-?	erstversorgen	medizinisch	medizinisch erstversorgt	152.39	10
-?	berücksichtigen	bevorzugt	bevorzugt berücksichtigt	152.33	23
-?	beschreiben	genau	genau beschreiben	152.11	61
-?	einschätzen	gut	gut einschätzen	152.07	64
-?	ergänzen	sinnvoll	sinnvoll ergänzen	152.05	21
-?	bedienen	intuitiv	intuitiv bedienen	151.99	15
-?	eingehen	individuell	individuell eingehen	151.87	31
-?	sinken	leicht	leicht sinken	151.69	50
-?	erschießen	standrechtlich	standrechtlich erschossen	151.67	9
-?	schildern	ausführlich	ausführlich schildern	151.63	19
-?	erschließen	gut	gut erschließen	151.46	54
-?	auffallen	unangenehm	unangenehm auffallen	151.46	16
-?	besetzen	paritätisch	paritätisch besetzen	151.43	13
-?	untersagen	ausdrücklich	ausdrücklich untersagen	151.18	22
-?	stecken	tief	tief stecken	151.03	35
-?	ticken	anders	anders ticken	150.95	23
-?	vertragen	gut	gut vertragen	150.93	30
-?	verankern	nachhaltig	nachhaltig verankern	150.76	26
-?	zulegen	leicht	leicht zulegen	150.74	34
-?	bewältigen	gemeinsam	gemeinsam bewältigen	150.57	44
-?	aufstellen	zukunftsfähig	zukunftsfähig aufstellen	150.51	15
-?	senden	live	live senden	150.29	26
-?	ausbrannen	völlig	völlig ausbrannen	150.26	16
-?	abrechnen	verbrauchsabhängig	verbrauchsabhängig abrechnen	150.19	9
-?	übertreffen	deutlich	deutlich übertreffen	150.11	34
-?	bezahlen	bargeldlos	bargeldlos bezahlen	149.92	14
-?	schließen	endgültig	endgültig schließen	149.78	36
-?	enthüllen	feierlich	feierlich enthüllen	149.61	14
-?	treffen	unvorbereitet	unvorbereitet treffen	149.49	17
-?	öffnen	ganzjährig	ganzjährig öffnen	149.46	22
-?	behandeln	pfleglich	pfleglich behandeln	149.46	13
-?	kommen	statistisch	statistisch kommen	149.43	50
-?	sich verschlechtern	zunehmend	sich zunehmend verschlechtern	149.13	25
-?	umgehen	sorgsam	sorgsam umgehen	149.11	17
-?	erschüttern	tief	tief erschüttern	149.08	19
-?	sagen	lachend	lachend sagen	148.90	24
-?	sich fühlen	bedroht	sich bedroht fühlen	148.85	12
-?	entgegennehmen	gerne	gerne entgegennehmen	148.64	30
-?	verabschieden	offiziell	offiziell verabschiedet	148.47	25
-?	speichern	lokal	lokal speichern	148.26	19
-?	bestimmen	genau	genau bestimmen	148.07	56
-?	sich zurückziehen	weitgehend	sich weitgehend zurückziehen	147.88	30
-?	erfolgen	anonym	anonym erfolgen	147.72	30
-?	erhöhen	signifikant	signifikant erhöhen	147.65	20
-?	klingen	hohl	hohl klingen	147.33	12
-?	vorstellen	kurz	kurz vorstellen	147.27	59
-?	sich treffen	heimlich	sich heimlich treffen	146.83	23
-?	sich überlegen	genau	sich genau überlegen	146.76	30
-?	heißen	konkret	konkret heißen	146.68	50
-?	festlegen	vertraglich	vertraglich festlegen	146.57	19
-?	belasten	unnötig	unnötig belasten	146.49	17
-?	vorbeischrammen	knapp	knapp vorbeischrammen	146.17	13
-?	stören	empfindlich	empfindlich stören	146.15	15
-?	begehren	sehr	sehr begehrt	146.03	23
-?	wegkommen	schlecht	schlecht wegkommen	145.81	17
-?	einplanen	fest	fest einplanen	145.80	20
-?	entsorgen	ordnungsgemäß	ordnungsgemäß entsorgen	145.75	14
-?	sich etablieren	fest	sich fest etablieren	145.72	23
+keep	versorgen	ambulant	ambulant versorgen	152.66	18
+keep	beleuchten	näher	näher beleuchten	152.62	23
+keep	sich wenden	gern	sich gern wenden	152.57	39
+keep	verpassen	verletzungsbedingt	verletzungsbedingt verpassen	152.55	17
+keep	erstversorgen	medizinisch	medizinisch erstversorgt	152.39	10
+keep	berücksichtigen	bevorzugt	bevorzugt berücksichtigt	152.33	23
+keep	beschreiben	genau	genau beschreiben	152.11	61
+keep	einschätzen	gut	gut einschätzen	152.07	64
+keep	ergänzen	sinnvoll	sinnvoll ergänzen	152.05	21
+keep	bedienen	intuitiv	intuitiv bedienen	151.99	15
+keep	eingehen	individuell	individuell eingehen	151.87	31
+keep	sinken	leicht	leicht sinken	151.69	50
+keep	erschießen	standrechtlich	standrechtlich erschossen	151.67	9
+keep	schildern	ausführlich	ausführlich schildern	151.63	19
+keep	erschließen	gut	gut erschließen	151.46	54
+keep	auffallen	unangenehm	unangenehm auffallen	151.46	16
+keep	besetzen	paritätisch	paritätisch besetzen	151.43	13
+keep	untersagen	ausdrücklich	ausdrücklich untersagen	151.18	22
+keep	stecken	tief	tief stecken	151.03	35
+keep	ticken	anders	anders ticken	150.95	23
+keep	vertragen	gut	gut vertragen	150.93	30
+keep	verankern	nachhaltig	nachhaltig verankern	150.76	26
+keep	zulegen	leicht	leicht zulegen	150.74	34
+keep	bewältigen	gemeinsam	gemeinsam bewältigen	150.57	44
+keep	aufstellen	zukunftsfähig	zukunftsfähig aufstellen	150.51	15
+keep	senden	live	live senden	150.29	26
+drop	ausbrannen	völlig	völlig ausbrannen	150.26	16
+keep	abrechnen	verbrauchsabhängig	verbrauchsabhängig abrechnen	150.19	9
+keep	übertreffen	deutlich	deutlich übertreffen	150.11	34
+keep	bezahlen	bargeldlos	bargeldlos bezahlen	149.92	14
+keep	schließen	endgültig	endgültig schließen	149.78	36
+keep	enthüllen	feierlich	feierlich enthüllen	149.61	14
+keep	treffen	unvorbereitet	unvorbereitet treffen	149.49	17
+keep	öffnen	ganzjährig	ganzjährig öffnen	149.46	22
+keep	behandeln	pfleglich	pfleglich behandeln	149.46	13
+drop	kommen	statistisch	statistisch kommen	149.43	50
+keep	sich verschlechtern	zunehmend	sich zunehmend verschlechtern	149.13	25
+keep	umgehen	sorgsam	sorgsam umgehen	149.11	17
+keep	erschüttern	tief	tief erschüttern	149.08	19
+drop	sagen	lachend	lachend sagen	148.90	24
+keep	sich fühlen	bedroht	sich bedroht fühlen	148.85	12
+keep	entgegennehmen	gerne	gerne entgegennehmen	148.64	30
+keep	verabschieden	offiziell	offiziell verabschiedet	148.47	25
+keep	speichern	lokal	lokal speichern	148.26	19
+keep	bestimmen	genau	genau bestimmen	148.07	56
+keep	sich zurückziehen	weitgehend	sich weitgehend zurückziehen	147.88	30
+keep	erfolgen	anonym	anonym erfolgen	147.72	30
+keep	erhöhen	signifikant	signifikant erhöhen	147.65	20
+keep	klingen	hohl	hohl klingen	147.33	12
+keep	vorstellen	kurz	kurz vorstellen	147.27	59
+keep	sich treffen	heimlich	sich heimlich treffen	146.83	23
+keep	sich überlegen	genau	sich genau überlegen	146.76	30
+keep	heißen	konkret	konkret heißen	146.68	50
+keep	festlegen	vertraglich	vertraglich festlegen	146.57	19
+keep	belasten	unnötig	unnötig belasten	146.49	17
+keep	vorbeischrammen	knapp	knapp vorbeischrammen	146.17	13
+keep	stören	empfindlich	empfindlich stören	146.15	15
+keep	begehren	sehr	sehr begehrt	146.03	23
+keep	wegkommen	schlecht	schlecht wegkommen	145.81	17
+keep	einplanen	fest	fest einplanen	145.80	20
+keep	entsorgen	ordnungsgemäß	ordnungsgemäß entsorgen	145.75	14
+keep	sich etablieren	fest	sich fest etablieren	145.72	23
 ?	abschätzen	schwer	schwer abschätzen	145.70	22
-?	versorgen	ärztlich	ärztlich versorgen	145.70	16
-?	bedingen	genetisch	genetisch bedingt	145.67	11
-?	vorangehen	langsam	langsam vorangehen	145.67	21
-?	wachsen	strauchig	strauchig wachsen	145.60	11
-?	weiterleiten	automatisch	automatisch weitergeleitet	145.55	24
-?	vertreiben	weltweit	weltweit vertreiben	145.34	27
-?	riechen	unangenehm	unangenehm riechen	145.26	12
-?	bezahlen	teuer	teuer bezahlen	145.25	27
-?	einschränken	massiv	massiv einschränken	144.89	26
-?	streiten	heftig	heftig streiten	144.85	16
-?	abklären	ärztlich	ärztlich abklären	144.84	11
-?	kringen	frontal	frontal kringen	144.83	12
-?	sich bedanken	ausdrücklich	sich ausdrücklich bedanken	144.76	22
-?	löschen	rasch	rasch löschen	144.74	28
-?	durchatmen	tief	tief durchatmen	144.74	16
-?	sich ändern	kurzfristig	sich kurzfristig ändern	144.59	30
-?	schätzen	hoch	hoch schätzen	144.54	31
-?	festlegen	gesetzlich	gesetzlich festgelegt	144.47	24
-?	besetzen	dicht	dicht besetzt	144.32	22
-?	auflösen	vorzeitig	vorzeitig auflösen	144.31	21
-?	steuern	zentral	zentral steuern	144.27	19
-?	lüften	regelmäßig	regelmäßig lüften	144.18	23
-?	stehen	exemplarisch	exemplarisch stehen	144.13	41
-?	erstellen	gerne	gerne erstellen	144.06	50
-?	anpassen	dynamisch	dynamisch anpassen	143.72	18
-?	abnehmen	stark	stark abnehmen	143.70	51
-?	übergehen	fließend	fließend übergehen	143.62	16
-?	erwischen	kalt	kalt erwischen	143.58	14
-?	einschlafen	friedlich	friedlich eingeschlafen	143.55	13
-?	überbieten	kaum	kaum überbieten	143.16	19
-?	sich verschlechtern	dramatisch	sich dramatisch verschlechtern	143.14	15
-?	schneiden	klein	klein schneiden	143.06	17
-?	verheiraten	glücklich	glücklich verheiratet	142.86	17
-?	beziehen	aufeinander	aufeinander beziehen	142.80	20
-?	verbieten	gesetzlich	gesetzlich verbieten	142.72	22
-?	verwalten	treuhänderisch	treuhänderisch verwalten	142.65	10
-?	gehen	bergauf	bergauf gehen	142.61	24
-?	verscheiden	sehr	sehr verschieden	142.61	20
-?	sich bewerben	initiativ	sich initiativ bewerben	142.38	12
-?	regeln	unterschiedlich	unterschiedlich geregelt	142.34	25
-?	verschonen	weitgehend	weitgehend verschont	142.31	16
-?	sich äußern	positiv	sich positiv äußern	142.00	36
-?	vereinbaren	individuell	individuell vereinbaren	141.75	27
-?	abstimmen	perfekt	perfekt abstimmen	141.65	24
-?	kündigen	außerordentlich	außerordentlich kündigen	141.56	13
-?	ausstatten	gut	gut ausstatten	141.55	70
-?	instrumentalisieren	politisch	politisch instrumentalisieren	141.50	13
-?	sich zuspitzen	dramatisch	sich dramatisch zuspitzen	141.42	13
-?	bergabgehen	steil	steil bergabgehen	141.40	11
-?	beraten	ausführlich	ausführlich beraten	141.37	25
-?	erodieren	stark	stark erodiert	141.35	19
-?	sich richten	gezielt	sich gezielt richten	141.06	30
-?	davonkommen	ungeschoren	ungeschoren davonkommen	141.01	8
-?	fördern	nachhaltig	nachhaltig fördern	140.98	37
-?	sanieren	denkmalgerecht	denkmalgerecht saniert	140.57	11
-?	zurückgehen	leicht	leicht zurückgehen	140.50	47
-?	aufnehmen	begeistert	begeistert aufnehmen	140.43	26
-?	erkennen	leicht	leicht erkennen	140.43	69
-?	absichern	rechtlich	rechtlich absichern	140.34	17
-?	sich wünschen	sehnlicher	sich sehnlicher wünschen	140.20	10
-?	entsprechen	genau	genau entsprechen	140.19	49
-?	abnehmen	kontinuierlich	kontinuierlich abnehmen	140.16	26
-?	stehen	zueinander	zueinander stehen	139.89	46
-?	betreuen	intensivmedizinisch	intensivmedizinisch betreut	139.82	12
-?	beurteilen	kritisch	kritisch beurteilen	139.79	24
-?	finden	schade	schade finden	139.65	23
-?	behandeln	stiefmütterlich	stiefmütterlich behandeln	139.62	11
-?	ansteigen	rapide	rapide ansteigen	139.61	17
-?	sich einsetzen	gemeinsam	sich gemeinsam einsetzen	139.60	66
-?	sich beschäftigen	eingehend	sich eingehend beschäftigen	139.40	16
-?	betrachten	historisch	historisch betrachtet	139.38	20
-?	einstufen	rechtsextremistisch	rechtsextremistisch einstufen	139.19	10
-?	treten	politisch	politisch treten	138.87	28
-?	aussehen	rosig	rosig aussehen	138.69	15
-?	sich zurückmelden	eindrucksvoll	sich eindrucksvoll zurückmelden	138.69	12
-?	handeln	fahrlässig	fahrlässig handeln	138.55	14
-?	wirken	abschreckend	abschreckend wirken	138.52	13
-?	attackieren	brutal	brutal attackieren	138.46	14
-?	sich laden	kostenlos	sich kostenlos laden	138.44	15
-?	beäugen	kritisch	kritisch beäugen	138.44	13
-?	durchstarten	richtig	richtig durchstarten	138.25	22
-?	lieben	aufrichtig	aufrichtig lieben	138.09	12
-?	erlauben	grundsätzlich	grundsätzlich erlauben	137.72	38
-?	sitzen	nebeneinander	nebeneinander sitzen	137.64	22
-?	verbieten	grundsätzlich	grundsätzlich verbieten	137.64	35
-?	ansprechen	gerne	gerne ansprechen	137.62	49
-?	zusammenarbeiten	partnerschaftlich	partnerschaftlich zusammenarbeiten	137.49	13
-?	werten	positiv	positiv werten	137.44	22
-?	klingen	vielversprechend	vielversprechend klingen	137.36	14
-?	beeindrucken	tief	tief beeindrucken	137.27	22
-?	kreuzen	schräg	schräg kreuzen	137.22	11
-?	durchdenken	gut	gut durchdenken	137.21	25
-?	zusammenfassen	kurz	kurz zusammenfassen	137.00	38
-?	stattfinden	traditionell	traditionell stattfinden	136.99	42
-?	ausscheiden	altersbedingt	altersbedingt ausscheiden	136.82	12
-?	ausschreiben	europaweit	europaweit ausschreiben	136.79	14
-?	tut	leid	leid tut	136.75	9
-?	gegenüberstehen	aufgeschlossen	aufgeschlossen gegenüberstehen	136.69	10
-?	genießen	sichtlich	sichtlich genießen	136.67	19
-?	angehen	gemeinsam	gemeinsam angehen	136.41	48
-?	heißen	offiziell	offiziell heißen	136.39	57
-?	sich informieren	unverbindlich	sich unverbindlich informieren	136.36	15
-?	erproben	praktisch	praktisch erproben	136.23	17
-?	verlieben	frisch	frisch verliebt	136.23	13
-?	behaaren	zottig	zottig behaart	136.18	8
-?	auffinden	wohlbehalten	wohlbehalten aufgefunden	136.14	12
-?	feiern	groß	groß feiern	136.08	36
-?	sich ernähren	räuberisch	sich räuberisch ernähren	136.07	9
-?	belegen	eindeutig	eindeutig belegen	136.04	28
-?	bekämpfen	wirksam	wirksam bekämpfen	136.01	16
-?	verfolgen	aufmerksam	aufmerksam verfolgen	135.83	24
-?	vernetzen	eng	eng vernetzen	135.82	25
-?	konkurrieren	miteinander	miteinander konkurrieren	135.76	18
-?	entwickeln	aufbauend	aufbauend entwickeln	135.66	21
-?	verputzen	weiß	weiß verputzt	135.62	11
-?	abstimmen	optimal	optimal abstimmen	135.54	24
-?	verlaufen	unterirdisch	unterirdisch verlaufen	135.53	18
-?	schlagen	mehrfach	mehrfach schlagen	135.51	35
-?	reparieren	notdürftig	notdürftig reparieren	135.50	11
-?	gedeihen	gut	gut gedeihen	135.22	31
-?	begleiten	fachlich	fachlich begleiten	135.18	19
-?	unterscheiden	grundsätzlich	grundsätzlich unterscheiden	135.16	35
-?	untersuchen	eingehend	eingehend untersuchen	134.86	16
-?	festnehmen	kurz	kurz festnehmen	134.84	41
-?	auseinanderklaffen	weit	weit auseinanderklaffen	134.77	15
-?	darstellen	grafisch	grafisch darstellen	134.77	17
-?	unterbrechen	kurzzeitig	kurzzeitig unterbrechen	134.76	18
-?	verlassen	endgültig	endgültig verlassen	134.69	36
-?	testen	negativ	negativ getestet	134.65	23
-?	spalten	tief	tief spalten	134.64	18
-?	sich wehren	juristisch	sich juristisch wehren	134.58	14
-?	sich verhalten	unauffällig	sich unauffällig verhalten	134.54	15
-?	informieren	gerne	gerne informieren	134.51	69
-?	pflegen	gesund	gesund pflegen	134.27	18
-?	bezeichnen	allgemein	allgemein bezeichnen	134.25	32
-?	gebrauchen	gut	gut gebrauchen	134.24	65
-?	einspringen	kurzfristig	kurzfristig einspringen	134.05	15
-?	versorgen	notfallmedizinisch	notfallmedizinisch versorgt	133.98	10
-?	ausbauen	vierspurig	vierspurig ausgebaut	133.86	11
-?	beraten	telefonisch	telefonisch beraten	133.84	25
-?	weitergehen	unvermindert	unvermindert weitergehen	133.82	13
-?	bauen	kompakt	kompakt gebaut	133.62	19
-?	verändern	radikal	radikal verändern	133.58	17
-?	wiederkennennen	kaum	kaum wiederkennennen	133.42	14
-?	lesen	sinnerfassend	sinnerfassend lesen	133.37	10
-?	sich verändern	rasant	sich rasant verändern	133.30	19
-?	beteiligen	wesentlich	wesentlich beteiligt	133.19	24
-?	sich verhalten	auffällig	sich auffällig verhalten	133.17	17
-?	einstellen	endgültig	endgültig einstellen	133.15	33
-?	markieren	rot	rot markieren	132.96	14
-?	leben	zurückgezogen	zurückgezogen leben	132.85	14
-?	gegenüberstehen	offen	offen gegenüberstehen	132.82	22
-?	zulegen	kräftig	kräftig zulegen	132.73	17
-?	laufen	sportlich	sportlich laufen	132.67	29
-?	löschen	vollständig	vollständig löschen	132.51	35
-?	beteiligen	massgeblich	massgeblich beteiligt	132.27	13
-?	hinweisen	explizit	explizit hinweisen	132.10	23
-?	zusammengehören	untrennbar	untrennbar zusammengehören	131.83	9
-?	auswerten	statistisch	statistisch auswerten	131.82	15
-?	richten	direkt	direkt richten	131.79	44
-?	verordnen	ärztlich	ärztlich verordnet	131.77	10
-?	ausklingen	gemütlich	gemütlich ausklingen	131.76	10
-?	verbringen	lieb	lieb verbringen	131.75	32
-?	einführen	offiziell	offiziell eingeführt	131.70	33
-?	ausliefern	hilflos	hilflos ausgeliefert	131.65	12
-?	vorbereiten	gezielt	gezielt vorbereiten	131.60	35
-?	bestellen	bequem	bequem bestellen	131.54	22
-?	springen	hoch	hoch springen	131.50	25
-?	einreichen	online	online einreichen	131.46	30
-?	passen	hervorragend	hervorragend passen	131.39	22
-?	einbeziehen	aktiv	aktiv einbeziehen	131.17	31
-?	begegnen	zufällig	zufällig begegnen	131.11	19
-?	lagern	kühl	kühl gelagert	130.89	13
-?	sortieren	absteigend	absteigend sortieren	130.85	8
-?	übernehmen	interimistisch	interimistisch übernehmen	130.76	15
-?	zusammenstellen	individuell	individuell zusammenstellen	130.75	21
-?	ablegen	einzeln	einzeln ablegen	130.68	19
-?	sich ergänzen	perfekt	sich perfekt ergänzen	130.64	14
-?	essen	roh	roh essen	130.50	12
-?	überstehen	unbeschädigt	unbeschädigt überstehen	130.32	10
-?	abnehmen	rapide	rapide abnehmen	130.27	15
-?	angreifen	unvermittelt	unvermittelt angreifen	130.05	16
-?	verbessern	wesentlich	wesentlich verbessern	130.03	25
-?	aussehen	schick	schick aussehen	130.00	16
-?	vereinbaren	miteinander	miteinander vereinbaren	129.88	32
-?	sich ausbreiten	rasch	sich rasch ausbreiten	129.83	21
-?	funktionieren	problemlos	problemlos funktionieren	129.66	29
-?	bestellen	direkt	direkt bestellen	129.59	52
-?	organisieren	gemeinsam	gemeinsam organisieren	129.58	62
-?	sich stellen	schützend	sich schützend stellen	129.48	13
-?	misshandeln	körperlich	körperlich misshandeln	129.46	11
-?	nutzen	kommerziell	kommerziell nutzen	129.43	22
-?	sich darstellen	anders	sich anders darstellen	129.37	23
-?	sich wehren	vehement	sich vehement wehren	129.35	14
-?	funktionieren	ähnlich	ähnlich funktionieren	129.31	39
-?	entsprechen	weitestgehend	weitestgehend entsprechen	129.25	20
-?	gewinnen	überraschend	überraschend gewinnen	129.23	39
-?	wägen	schwer	schwer wägen	129.17	17
-?	anweisen	dringend	dringend angewiesen	129.17	22
+keep	versorgen	ärztlich	ärztlich versorgen	145.70	16
+keep	bedingen	genetisch	genetisch bedingt	145.67	11
+keep	vorangehen	langsam	langsam vorangehen	145.67	21
+keep	wachsen	strauchig	strauchig wachsen	145.60	11
+keep	weiterleiten	automatisch	automatisch weitergeleitet	145.55	24
+keep	vertreiben	weltweit	weltweit vertreiben	145.34	27
+keep	riechen	unangenehm	unangenehm riechen	145.26	12
+keep	bezahlen	teuer	teuer bezahlen	145.25	27
+keep	einschränken	massiv	massiv einschränken	144.89	26
+keep	streiten	heftig	heftig streiten	144.85	16
+keep	abklären	ärztlich	ärztlich abklären	144.84	11
+drop	kringen	frontal	frontal kringen	144.83	12
+keep	sich bedanken	ausdrücklich	sich ausdrücklich bedanken	144.76	22
+keep	löschen	rasch	rasch löschen	144.74	28
+keep	durchatmen	tief	tief durchatmen	144.74	16
+keep	sich ändern	kurzfristig	sich kurzfristig ändern	144.59	30
+keep	schätzen	hoch	hoch schätzen	144.54	31
+keep	festlegen	gesetzlich	gesetzlich festgelegt	144.47	24
+keep	besetzen	dicht	dicht besetzt	144.32	22
+keep	auflösen	vorzeitig	vorzeitig auflösen	144.31	21
+keep	steuern	zentral	zentral steuern	144.27	19
+keep	lüften	regelmäßig	regelmäßig lüften	144.18	23
+keep	stehen	exemplarisch	exemplarisch stehen	144.13	41
+keep	erstellen	gerne	gerne erstellen	144.06	50
+keep	anpassen	dynamisch	dynamisch anpassen	143.72	18
+keep	abnehmen	stark	stark abnehmen	143.70	51
+keep	übergehen	fließend	fließend übergehen	143.62	16
+keep	erwischen	kalt	kalt erwischen	143.58	14
+keep	einschlafen	friedlich	friedlich eingeschlafen	143.55	13
+keep	überbieten	kaum	kaum überbieten	143.16	19
+keep	sich verschlechtern	dramatisch	sich dramatisch verschlechtern	143.14	15
+keep	schneiden	klein	klein schneiden	143.06	17
+keep	verheiraten	glücklich	glücklich verheiratet	142.86	17
+keep	beziehen	aufeinander	aufeinander beziehen	142.80	20
+keep	verbieten	gesetzlich	gesetzlich verbieten	142.72	22
+keep	verwalten	treuhänderisch	treuhänderisch verwalten	142.65	10
+drop	gehen	bergauf	bergauf gehen	142.61	24
+drop	verscheiden	sehr	sehr verschieden	142.61	20
+keep	sich bewerben	initiativ	sich initiativ bewerben	142.38	12
+keep	regeln	unterschiedlich	unterschiedlich geregelt	142.34	25
+keep	verschonen	weitgehend	weitgehend verschont	142.31	16
+keep	sich äußern	positiv	sich positiv äußern	142.00	36
+keep	vereinbaren	individuell	individuell vereinbaren	141.75	27
+keep	abstimmen	perfekt	perfekt abstimmen	141.65	24
+keep	kündigen	außerordentlich	außerordentlich kündigen	141.56	13
+keep	ausstatten	gut	gut ausstatten	141.55	70
+keep	instrumentalisieren	politisch	politisch instrumentalisieren	141.50	13
+keep	sich zuspitzen	dramatisch	sich dramatisch zuspitzen	141.42	13
+keep	bergabgehen	steil	steil bergabgehen	141.40	11
+keep	beraten	ausführlich	ausführlich beraten	141.37	25
+keep	erodieren	stark	stark erodiert	141.35	19
+keep	sich richten	gezielt	sich gezielt richten	141.06	30
+keep	davonkommen	ungeschoren	ungeschoren davonkommen	141.01	8
+keep	fördern	nachhaltig	nachhaltig fördern	140.98	37
+keep	sanieren	denkmalgerecht	denkmalgerecht saniert	140.57	11
+keep	zurückgehen	leicht	leicht zurückgehen	140.50	47
+keep	aufnehmen	begeistert	begeistert aufnehmen	140.43	26
+keep	erkennen	leicht	leicht erkennen	140.43	69
+keep	absichern	rechtlich	rechtlich absichern	140.34	17
+drop	sich wünschen	sehnlicher	sich sehnlicher wünschen	140.20	10
+keep	entsprechen	genau	genau entsprechen	140.19	49
+keep	abnehmen	kontinuierlich	kontinuierlich abnehmen	140.16	26
+drop	stehen	zueinander	zueinander stehen	139.89	46
+keep	betreuen	intensivmedizinisch	intensivmedizinisch betreut	139.82	12
+keep	beurteilen	kritisch	kritisch beurteilen	139.79	24
+keep	finden	schade	schade finden	139.65	23
+keep	behandeln	stiefmütterlich	stiefmütterlich behandeln	139.62	11
+keep	ansteigen	rapide	rapide ansteigen	139.61	17
+keep	sich einsetzen	gemeinsam	sich gemeinsam einsetzen	139.60	66
+keep	sich beschäftigen	eingehend	sich eingehend beschäftigen	139.40	16
+keep	betrachten	historisch	historisch betrachtet	139.38	20
+keep	einstufen	rechtsextremistisch	rechtsextremistisch einstufen	139.19	10
+drop	treten	politisch	politisch treten	138.87	28
+keep	aussehen	rosig	rosig aussehen	138.69	15
+keep	sich zurückmelden	eindrucksvoll	sich eindrucksvoll zurückmelden	138.69	12
+keep	handeln	fahrlässig	fahrlässig handeln	138.55	14
+keep	wirken	abschreckend	abschreckend wirken	138.52	13
+keep	attackieren	brutal	brutal attackieren	138.46	14
+drop	sich laden	kostenlos	sich kostenlos laden	138.44	15
+keep	beäugen	kritisch	kritisch beäugen	138.44	13
+keep	durchstarten	richtig	richtig durchstarten	138.25	22
+keep	lieben	aufrichtig	aufrichtig lieben	138.09	12
+keep	erlauben	grundsätzlich	grundsätzlich erlauben	137.72	38
+keep	sitzen	nebeneinander	nebeneinander sitzen	137.64	22
+keep	verbieten	grundsätzlich	grundsätzlich verbieten	137.64	35
+keep	ansprechen	gerne	gerne ansprechen	137.62	49
+keep	zusammenarbeiten	partnerschaftlich	partnerschaftlich zusammenarbeiten	137.49	13
+keep	werten	positiv	positiv werten	137.44	22
+keep	klingen	vielversprechend	vielversprechend klingen	137.36	14
+keep	beeindrucken	tief	tief beeindrucken	137.27	22
+drop	kreuzen	schräg	schräg kreuzen	137.22	11
+keep	durchdenken	gut	gut durchdenken	137.21	25
+keep	zusammenfassen	kurz	kurz zusammenfassen	137.00	38
+keep	stattfinden	traditionell	traditionell stattfinden	136.99	42
+keep	ausscheiden	altersbedingt	altersbedingt ausscheiden	136.82	12
+keep	ausschreiben	europaweit	europaweit ausschreiben	136.79	14
+drop	tut	leid	leid tut	136.75	9
+keep	gegenüberstehen	aufgeschlossen	aufgeschlossen gegenüberstehen	136.69	10
+keep	genießen	sichtlich	sichtlich genießen	136.67	19
+keep	angehen	gemeinsam	gemeinsam angehen	136.41	48
+keep	heißen	offiziell	offiziell heißen	136.39	57
+keep	sich informieren	unverbindlich	sich unverbindlich informieren	136.36	15
+keep	erproben	praktisch	praktisch erproben	136.23	17
+keep	verlieben	frisch	frisch verliebt	136.23	13
+keep	behaaren	zottig	zottig behaart	136.18	8
+keep	auffinden	wohlbehalten	wohlbehalten aufgefunden	136.14	12
+keep	feiern	groß	groß feiern	136.08	36
+keep	sich ernähren	räuberisch	sich räuberisch ernähren	136.07	9
+keep	belegen	eindeutig	eindeutig belegen	136.04	28
+keep	bekämpfen	wirksam	wirksam bekämpfen	136.01	16
+keep	verfolgen	aufmerksam	aufmerksam verfolgen	135.83	24
+keep	vernetzen	eng	eng vernetzen	135.82	25
+keep	konkurrieren	miteinander	miteinander konkurrieren	135.76	18
+drop	entwickeln	aufbauend	aufbauend entwickeln	135.66	21
+keep	verputzen	weiß	weiß verputzt	135.62	11
+keep	abstimmen	optimal	optimal abstimmen	135.54	24
+keep	verlaufen	unterirdisch	unterirdisch verlaufen	135.53	18
+drop	schlagen	mehrfach	mehrfach schlagen	135.51	35
+keep	reparieren	notdürftig	notdürftig reparieren	135.50	11
+keep	gedeihen	gut	gut gedeihen	135.22	31
+keep	begleiten	fachlich	fachlich begleiten	135.18	19
+drop	unterscheiden	grundsätzlich	grundsätzlich unterscheiden	135.16	35
+keep	untersuchen	eingehend	eingehend untersuchen	134.86	16
+drop	festnehmen	kurz	kurz festnehmen	134.84	41
+keep	auseinanderklaffen	weit	weit auseinanderklaffen	134.77	15
+keep	darstellen	grafisch	grafisch darstellen	134.77	17
+keep	unterbrechen	kurzzeitig	kurzzeitig unterbrechen	134.76	18
+keep	verlassen	endgültig	endgültig verlassen	134.69	36
+keep	testen	negativ	negativ getestet	134.65	23
+keep	spalten	tief	tief spalten	134.64	18
+keep	sich wehren	juristisch	sich juristisch wehren	134.58	14
+keep	sich verhalten	unauffällig	sich unauffällig verhalten	134.54	15
+keep	informieren	gerne	gerne informieren	134.51	69
+keep	pflegen	gesund	gesund pflegen	134.27	18
+drop	bezeichnen	allgemein	allgemein bezeichnen	134.25	32
+keep	gebrauchen	gut	gut gebrauchen	134.24	65
+keep	einspringen	kurzfristig	kurzfristig einspringen	134.05	15
+keep	versorgen	notfallmedizinisch	notfallmedizinisch versorgt	133.98	10
+keep	ausbauen	vierspurig	vierspurig ausgebaut	133.86	11
+keep	beraten	telefonisch	telefonisch beraten	133.84	25
+keep	weitergehen	unvermindert	unvermindert weitergehen	133.82	13
+keep	bauen	kompakt	kompakt gebaut	133.62	19
+keep	verändern	radikal	radikal verändern	133.58	17
+drop	wiederkennennen	kaum	kaum wiederkennennen	133.42	14
+keep	lesen	sinnerfassend	sinnerfassend lesen	133.37	10
+keep	sich verändern	rasant	sich rasant verändern	133.30	19
+keep	beteiligen	wesentlich	wesentlich beteiligt	133.19	24
+keep	sich verhalten	auffällig	sich auffällig verhalten	133.17	17
+keep	einstellen	endgültig	endgültig einstellen	133.15	33
+keep	markieren	rot	rot markieren	132.96	14
+keep	leben	zurückgezogen	zurückgezogen leben	132.85	14
+keep	gegenüberstehen	offen	offen gegenüberstehen	132.82	22
+keep	zulegen	kräftig	kräftig zulegen	132.73	17
+drop	laufen	sportlich	sportlich laufen	132.67	29
+keep	löschen	vollständig	vollständig löschen	132.51	35
+drop	beteiligen	massgeblich	massgeblich beteiligt	132.27	13
+keep	hinweisen	explizit	explizit hinweisen	132.10	23
+keep	zusammengehören	untrennbar	untrennbar zusammengehören	131.83	9
+keep	auswerten	statistisch	statistisch auswerten	131.82	15
+keep	richten	direkt	direkt richten	131.79	44
+keep	verordnen	ärztlich	ärztlich verordnet	131.77	10
+keep	ausklingen	gemütlich	gemütlich ausklingen	131.76	10
+drop	verbringen	lieb	lieb verbringen	131.75	32
+keep	einführen	offiziell	offiziell eingeführt	131.70	33
+keep	ausliefern	hilflos	hilflos ausgeliefert	131.65	12
+keep	vorbereiten	gezielt	gezielt vorbereiten	131.60	35
+keep	bestellen	bequem	bequem bestellen	131.54	22
+keep	springen	hoch	hoch springen	131.50	25
+keep	einreichen	online	online einreichen	131.46	30
+keep	passen	hervorragend	hervorragend passen	131.39	22
+keep	einbeziehen	aktiv	aktiv einbeziehen	131.17	31
+keep	begegnen	zufällig	zufällig begegnen	131.11	19
+keep	lagern	kühl	kühl gelagert	130.89	13
+keep	sortieren	absteigend	absteigend sortieren	130.85	8
+keep	übernehmen	interimistisch	interimistisch übernehmen	130.76	15
+keep	zusammenstellen	individuell	individuell zusammenstellen	130.75	21
+keep	ablegen	einzeln	einzeln ablegen	130.68	19
+keep	sich ergänzen	perfekt	sich perfekt ergänzen	130.64	14
+keep	essen	roh	roh essen	130.50	12
+keep	überstehen	unbeschädigt	unbeschädigt überstehen	130.32	10
+keep	abnehmen	rapide	rapide abnehmen	130.27	15
+keep	angreifen	unvermittelt	unvermittelt angreifen	130.05	16
+keep	verbessern	wesentlich	wesentlich verbessern	130.03	25
+keep	aussehen	schick	schick aussehen	130.00	16
+keep	vereinbaren	miteinander	miteinander vereinbaren	129.88	32
+keep	sich ausbreiten	rasch	sich rasch ausbreiten	129.83	21
+keep	funktionieren	problemlos	problemlos funktionieren	129.66	29
+keep	bestellen	direkt	direkt bestellen	129.59	52
+keep	organisieren	gemeinsam	gemeinsam organisieren	129.58	62
+keep	sich stellen	schützend	sich schützend stellen	129.48	13
+keep	misshandeln	körperlich	körperlich misshandeln	129.46	11
+keep	nutzen	kommerziell	kommerziell nutzen	129.43	22
+keep	sich darstellen	anders	sich anders darstellen	129.37	23
+keep	sich wehren	vehement	sich vehement wehren	129.35	14
+keep	funktionieren	ähnlich	ähnlich funktionieren	129.31	39
+keep	entsprechen	weitestgehend	weitestgehend entsprechen	129.25	20
+keep	gewinnen	überraschend	überraschend gewinnen	129.23	39
+drop	wägen	schwer	schwer wägen	129.17	17
+keep	anweisen	dringend	dringend angewiesen	129.17	22
 ?	entsorgen	illegal	illegal entsorgen	129.10	13
-?	sich befreien	selbstständig	sich selbstständig befreien	128.99	15
-?	sich niederlassen	dauerhaft	sich dauerhaft niederlassen	128.74	18
-?	veröffentlichen	regelmäßig	regelmäßig veröffentlichen	128.70	62
-?	verzichten	weitgehend	weitgehend verzichten	128.68	34
-?	sich besuchen	gegenseitig	sich gegenseitig besuchen	128.47	11
-?	einreisen	illegal	illegal einreisen	128.44	10
-?	entsprechen	exakt	exakt entsprechen	128.41	19
-?	benötigen	zwingend	zwingend benötigen	128.22	23
-?	aufheben	bestens	bestens aufgehoben	128.20	20
-?	zugehen	ruhig	ruhig zugehen	128.03	19
-?	sich amüsieren	köstlich	sich köstlich amüsieren	127.99	7
-?	arbeiten	selbständig	selbständig arbeiten	127.86	35
-?	ausbrannen	komplett	komplett ausbrannen	127.78	16
-?	hinhören	genau	genau hinhören	127.68	16
-?	aufbereiten	grafisch	grafisch aufbereiten	127.66	11
-?	begleiten	pädagogisch	pädagogisch begleiten	127.53	14
-?	verzehren	roh	roh verzehren	127.52	9
-?	annehmen	dankend	dankend annehmen	127.45	13
-?	tun	genug	genug tun	127.37	34
-?	gebieten	dringend	dringend geboten	127.36	20
-?	erfolgen	online	online erfolgen	127.27	62
-?	betreuen	seelsorgerisch	seelsorgerisch betreuen	127.19	10
-?	sich engagieren	gesellschaftlich	sich gesellschaftlich engagieren	127.10	15
-?	vereinbaren	gerne	gerne vereinbaren	127.03	42
-?	einsetzen	effizient	effizient einsetzen	126.92	30
-?	sich inspirieren	gegenseitig	sich gegenseitig inspirieren	126.91	9
-?	stilllegen	endgültig	endgültig stillgelegt	126.87	17
-?	sanieren	aufwändig	aufwändig sanieren	126.81	13
-?	entkommen	unerkannt	unerkannt entkommen	126.79	11
-?	zusammenfassen	übersichtlich	übersichtlich zusammenfassen	126.70	14
-?	aufpassen	gut	gut aufpassen	126.63	36
-?	hängen	schief	schief hängen	126.54	15
-?	erscheinen	sinnvoll	sinnvoll erscheinen	126.52	30
-?	schlafen	ruhig	ruhig schlafen	126.52	18
-?	sinnen	feindlich	feindlich gesinnt	126.50	7
-?	sich wehren	heftig	sich heftig wehren	126.45	16
-?	umkrempeln	komplett	komplett umkrempeln	126.41	14
-?	herholen	weit	weit hergeholt	126.33	13
-?	sich verschlechtern	rapide	sich rapide verschlechtern	126.14	12
-?	versterben	jung	jung versterben	126.07	15
-?	enden	torlos	torlos enden	125.93	12
-?	meistern	gemeinsam	gemeinsam meistern	125.88	37
-?	verarbeiten	literarisch	literarisch verarbeiten	125.71	12
-?	agieren	unabhängig	unabhängig agieren	125.71	26
-?	verbessern	stetig	stetig verbessern	125.70	25
-?	wachsen	stammbildend	stammbildend wachsen	125.66	10
-?	sich aufstellen	breiter	sich breiter aufstellen	125.60	14
-?	konzipieren	neu	neu konzipieren	125.58	31
-?	gewinnen	verdient	verdient gewinnen	125.52	18
-?	gelaunt	bestens	bestens gelaunt	125.42	12
-?	bedeuten	zwangsläufig	zwangsläufig bedeuten	125.38	21
-?	verändern	gentechnisch	gentechnisch verändern	125.37	9
-?	sanieren	komplett	komplett sanieren	125.18	26
-?	teilen	gerne	gerne teilen	125.17	42
-?	wahrnehmen	bewusst	bewusst wahrnehmen	125.17	29
-?	steigen	spürbar	spürbar steigen	125.02	25
-?	aussehen	konkret	konkret aussehen	124.87	46
-?	prägen	katholisch	katholisch geprägt	124.78	14
-?	vermitteln	anschaulich	anschaulich vermitteln	124.75	17
-?	einsteigen	tiefer	tiefer einsteigen	124.67	23
-?	vernetzen	international	international vernetzen	124.65	19
-?	sich fühlen	krank	sich krank fühlen	124.64	21
-?	investieren	gezielt	gezielt investieren	124.50	31
-?	sich äußern	skeptisch	sich skeptisch äußern	124.46	18
-?	unterschreiben	eigenhändig	eigenhändig unterschreiben	124.45	11
-?	empfangen	freundlich	freundlich empfangen	124.40	14
-?	erzählen	lachend	lachend erzählen	124.36	15
-?	ergänzen	fortlaufend	fortlaufend ergänzen	124.34	16
-?	warnen	ausdrücklich	ausdrücklich warnen	124.22	27
-?	notieren	leichter	leichter notieren	124.21	27
-?	fahnden	öffentlich	öffentlich fahnden	124.20	15
-?	erwischen	eiskalt	eiskalt erwischen	124.18	11
-?	reisen	viel	viel reisen	124.15	22
-?	reformieren	grundlegend	grundlegend reformieren	123.86	12
-?	rücken	verstärkt	verstärkt rücken	123.79	23
-?	vorgehen	rechtlich	rechtlich vorgehen	123.75	20
-?	heißen	wörtlich	wörtlich heißen	123.67	23
-?	versterben	unerwartet	unerwartet versterben	123.62	16
-?	übermitteln	verschlüsselt	verschlüsselt übermitteln	123.56	12
+keep	sich befreien	selbstständig	sich selbstständig befreien	128.99	15
+keep	sich niederlassen	dauerhaft	sich dauerhaft niederlassen	128.74	18
+keep	veröffentlichen	regelmäßig	regelmäßig veröffentlichen	128.70	62
+keep	verzichten	weitgehend	weitgehend verzichten	128.68	34
+keep	sich besuchen	gegenseitig	sich gegenseitig besuchen	128.47	11
+keep	einreisen	illegal	illegal einreisen	128.44	10
+keep	entsprechen	exakt	exakt entsprechen	128.41	19
+keep	benötigen	zwingend	zwingend benötigen	128.22	23
+keep	aufheben	bestens	bestens aufgehoben	128.20	20
+keep	zugehen	ruhig	ruhig zugehen	128.03	19
+keep	sich amüsieren	köstlich	sich köstlich amüsieren	127.99	7
+keep	arbeiten	selbständig	selbständig arbeiten	127.86	35
+keep	ausbrannen	komplett	komplett ausbrannen	127.78	16
+keep	hinhören	genau	genau hinhören	127.68	16
+keep	aufbereiten	grafisch	grafisch aufbereiten	127.66	11
+keep	begleiten	pädagogisch	pädagogisch begleiten	127.53	14
+keep	verzehren	roh	roh verzehren	127.52	9
+keep	annehmen	dankend	dankend annehmen	127.45	13
+drop	tun	genug	genug tun	127.37	34
+keep	gebieten	dringend	dringend geboten	127.36	20
+keep	erfolgen	online	online erfolgen	127.27	62
+keep	betreuen	seelsorgerisch	seelsorgerisch betreuen	127.19	10
+keep	sich engagieren	gesellschaftlich	sich gesellschaftlich engagieren	127.10	15
+keep	vereinbaren	gerne	gerne vereinbaren	127.03	42
+keep	einsetzen	effizient	effizient einsetzen	126.92	30
+keep	sich inspirieren	gegenseitig	sich gegenseitig inspirieren	126.91	9
+keep	stilllegen	endgültig	endgültig stillgelegt	126.87	17
+keep	sanieren	aufwändig	aufwändig sanieren	126.81	13
+keep	entkommen	unerkannt	unerkannt entkommen	126.79	11
+keep	zusammenfassen	übersichtlich	übersichtlich zusammenfassen	126.70	14
+keep	aufpassen	gut	gut aufpassen	126.63	36
+keep	hängen	schief	schief hängen	126.54	15
+keep	erscheinen	sinnvoll	sinnvoll erscheinen	126.52	30
+keep	schlafen	ruhig	ruhig schlafen	126.52	18
+keep	sinnen	feindlich	feindlich gesinnt	126.50	7
+keep	sich wehren	heftig	sich heftig wehren	126.45	16
+keep	umkrempeln	komplett	komplett umkrempeln	126.41	14
+keep	herholen	weit	weit hergeholt	126.33	13
+keep	sich verschlechtern	rapide	sich rapide verschlechtern	126.14	12
+keep	versterben	jung	jung versterben	126.07	15
+keep	enden	torlos	torlos enden	125.93	12
+keep	meistern	gemeinsam	gemeinsam meistern	125.88	37
+keep	verarbeiten	literarisch	literarisch verarbeiten	125.71	12
+keep	agieren	unabhängig	unabhängig agieren	125.71	26
+keep	verbessern	stetig	stetig verbessern	125.70	25
+keep	wachsen	stammbildend	stammbildend wachsen	125.66	10
+keep	sich aufstellen	breiter	sich breiter aufstellen	125.60	14
+keep	konzipieren	neu	neu konzipieren	125.58	31
+keep	gewinnen	verdient	verdient gewinnen	125.52	18
+drop	gelaunt	bestens	bestens gelaunt	125.42	12
+keep	bedeuten	zwangsläufig	zwangsläufig bedeuten	125.38	21
+keep	verändern	gentechnisch	gentechnisch verändern	125.37	9
+keep	sanieren	komplett	komplett sanieren	125.18	26
+keep	teilen	gerne	gerne teilen	125.17	42
+keep	wahrnehmen	bewusst	bewusst wahrnehmen	125.17	29
+keep	steigen	spürbar	spürbar steigen	125.02	25
+keep	aussehen	konkret	konkret aussehen	124.87	46
+keep	prägen	katholisch	katholisch geprägt	124.78	14
+keep	vermitteln	anschaulich	anschaulich vermitteln	124.75	17
+keep	einsteigen	tiefer	tiefer einsteigen	124.67	23
+keep	vernetzen	international	international vernetzen	124.65	19
+keep	sich fühlen	krank	sich krank fühlen	124.64	21
+keep	investieren	gezielt	gezielt investieren	124.50	31
+keep	sich äußern	skeptisch	sich skeptisch äußern	124.46	18
+keep	unterschreiben	eigenhändig	eigenhändig unterschreiben	124.45	11
+keep	empfangen	freundlich	freundlich empfangen	124.40	14
+drop	erzählen	lachend	lachend erzählen	124.36	15
+keep	ergänzen	fortlaufend	fortlaufend ergänzen	124.34	16
+keep	warnen	ausdrücklich	ausdrücklich warnen	124.22	27
+keep	notieren	leichter	leichter notieren	124.21	27
+keep	fahnden	öffentlich	öffentlich fahnden	124.20	15
+keep	erwischen	eiskalt	eiskalt erwischen	124.18	11
+keep	reisen	viel	viel reisen	124.15	22
+keep	reformieren	grundlegend	grundlegend reformieren	123.86	12
+drop	rücken	verstärkt	verstärkt rücken	123.79	23
+keep	vorgehen	rechtlich	rechtlich vorgehen	123.75	20
+keep	heißen	wörtlich	wörtlich heißen	123.67	23
+keep	versterben	unerwartet	unerwartet versterben	123.62	16
+keep	übermitteln	verschlüsselt	verschlüsselt übermitteln	123.56	12
 ?	veranstalten	gemeinsam	gemeinsam veranstalten	123.53	40
-?	besetzen	voll	voll besetzt	123.52	27
-?	schauen	genau	genau schauen	123.48	48
-?	sich anpassen	optimal	sich optimal anpassen	123.31	17
-?	arbeiten	freischaffend	freischaffend arbeiten	123.24	13
-?	entlasten	spürbar	spürbar entlasten	123.22	15
-?	prägen	wesentlich	wesentlich prägen	123.01	25
-?	sich verkaufen	millionenfach	sich millionenfach verkaufen	123.01	10
-?	anzeigen	direkt	direkt anzeigen	122.96	49
-?	säen	rar	rar gesät	122.80	7
-?	machen	rückgängig	rückgängig machen	122.70	15
-?	einsetzen	vielseitig	vielseitig einsetzen	122.65	17
-?	abbrennen	kontrolliert	kontrolliert abbrennen	122.64	8
-?	anlegen	neu	neu anlegen	122.61	45
-?	laufen	stabil	stabil laufen	122.61	26
-?	hinsiehen	genau	genau hinsiehen	122.50	12
-?	laden	hoch	hoch laden	122.45	26
-?	löschen	schnell	schnell löschen	122.44	51
-?	ablehnen	vehement	vehement ablehnen	122.38	17
-?	erweitern	laufend	laufend erweitert	122.32	20
-?	sich beteiligen	finanziell	sich finanziell beteiligen	122.21	22
-?	berühren	tief	tief berühren	122.16	21
-?	klären	endgültig	endgültig geklärt	122.05	28
-?	einsetzen	gewinnbringend	gewinnbringend einsetzen	122.05	18
-?	sich unterscheiden	äußerlich	sich äußerlich unterscheiden	122.01	16
-?	erkunden	gemeinsam	gemeinsam erkunden	122.00	32
-?	bestätigen	amtlich	amtlich bestätigen	121.95	15
-?	starten	erfolgreich	erfolgreich starten	121.92	51
-?	klären	vollständig	vollständig geklärt	121.91	37
-?	zulassen	neu	neu zugelassen	121.75	39
-?	erkennen	unschwer	unschwer erkennen	121.73	12
-?	speichern	verschlüsselt	verschlüsselt speichern	121.66	13
-?	abfälschen	unhaltbar	unhaltbar abfälschen	121.60	7
-?	einstellen	komplett	komplett einstellen	121.55	39
-?	verlieben	unsterblich	unsterblich verliebt	121.48	8
-?	zuhören	einander	einander zuhören	121.41	14
-?	überzeugen	felsenfest	felsenfest überzeugt	121.33	10
-?	bekanntgeben	rechtzeitig	rechtzeitig bekanntgeben	121.27	25
-?	zurückweisen	scharf	scharf zurückweisen	121.22	16
-?	zusammenleben	friedlich	friedlich zusammenleben	121.10	11
-?	bitten	eindringlich	eindringlich bitten	121.04	17
-?	unterstehen	direkt	direkt unterstehen	121.02	24
-?	verändern	baulich	baulich verändert	120.97	15
-?	sich abstimmen	eng	sich eng abstimmen	120.89	15
-?	sich entwickeln	rückläufig	sich rückläufig entwickeln	120.84	11
-?	sich herausstellen	schnell	sich schnell herausstellen	120.79	42
-?	analysieren	genau	genau analysieren	120.77	32
-?	vermerken	anders	anders vermerken	120.77	21
-?	darstellen	ausführlich	ausführlich darstellen	120.73	28
-?	anheben	deutlich	deutlich anheben	120.73	29
-?	verderben	schnell	schnell verderben	120.68	19
-?	ausschließen	gänzlich	gänzlich ausschließen	120.55	20
-?	zuschauen	tatenlos	tatenlos zuschauen	120.50	9
-?	aufstellen	bestens	bestens aufgestellt	120.48	23
-?	abnehmen	stetig	stetig abnehmen	120.44	21
-?	planen	langfristig	langfristig planen	120.32	35
-?	vereinfachen	deutlich	deutlich vereinfachen	120.24	25
-?	ausfallen	schwach	schwach ausfallen	120.17	24
-?	sich melden	gerne	sich gerne melden	120.13	42
-?	betreffen	unmittelbar	unmittelbar betreffen	120.10	38
-?	gründen	offiziell	offiziell gegründet	120.07	33
-?	haften	unbeschränkt	unbeschränkt haften	119.94	8
-?	erinnern	stark	stark erinnern	119.90	56
-?	ansteigen	enorm	enorm ansteigen	119.84	19
-?	legen	wert	wert legen	119.76	12
-?	telefonieren	miteinander	miteinander telefonieren	119.74	19
-?	betrachten	isoliert	isoliert betrachten	119.69	14
-?	spielen	verrückt	verrückt spielen	119.63	18
-?	steigern	nachhaltig	nachhaltig steigern	119.61	23
-?	alarmieren	umgehend	umgehend alarmieren	119.55	16
-?	einführen	flächendeckend	flächendeckend einführen	119.47	17
-?	bewerten	hoch	hoch bewerten	119.28	33
-?	trauen	kaum	kaum trauen	119.27	18
-?	erweitern	sukzessive	sukzessive erweitern	119.19	18
-?	flecken	dunkel	dunkel gefleckt	119.14	10
-?	überliefern	mündlich	mündlich überliefert	119.08	11
-?	aufspielen	groß	groß aufspielen	118.98	14
+keep	besetzen	voll	voll besetzt	123.52	27
+keep	schauen	genau	genau schauen	123.48	48
+keep	sich anpassen	optimal	sich optimal anpassen	123.31	17
+keep	arbeiten	freischaffend	freischaffend arbeiten	123.24	13
+keep	entlasten	spürbar	spürbar entlasten	123.22	15
+keep	prägen	wesentlich	wesentlich prägen	123.01	25
+keep	sich verkaufen	millionenfach	sich millionenfach verkaufen	123.01	10
+keep	anzeigen	direkt	direkt anzeigen	122.96	49
+keep	säen	rar	rar gesät	122.80	7
+keep	machen	rückgängig	rückgängig machen	122.70	15
+keep	einsetzen	vielseitig	vielseitig einsetzen	122.65	17
+keep	abbrennen	kontrolliert	kontrolliert abbrennen	122.64	8
+keep	anlegen	neu	neu anlegen	122.61	45
+keep	laufen	stabil	stabil laufen	122.61	26
+drop	hinsiehen	genau	genau hinsiehen	122.50	12
+drop	laden	hoch	hoch laden	122.45	26
+keep	löschen	schnell	schnell löschen	122.44	51
+keep	ablehnen	vehement	vehement ablehnen	122.38	17
+keep	erweitern	laufend	laufend erweitert	122.32	20
+keep	sich beteiligen	finanziell	sich finanziell beteiligen	122.21	22
+keep	berühren	tief	tief berühren	122.16	21
+keep	klären	endgültig	endgültig geklärt	122.05	28
+keep	einsetzen	gewinnbringend	gewinnbringend einsetzen	122.05	18
+keep	sich unterscheiden	äußerlich	sich äußerlich unterscheiden	122.01	16
+keep	erkunden	gemeinsam	gemeinsam erkunden	122.00	32
+keep	bestätigen	amtlich	amtlich bestätigen	121.95	15
+keep	starten	erfolgreich	erfolgreich starten	121.92	51
+keep	klären	vollständig	vollständig geklärt	121.91	37
+keep	zulassen	neu	neu zugelassen	121.75	39
+keep	erkennen	unschwer	unschwer erkennen	121.73	12
+keep	speichern	verschlüsselt	verschlüsselt speichern	121.66	13
+keep	abfälschen	unhaltbar	unhaltbar abfälschen	121.60	7
+keep	einstellen	komplett	komplett einstellen	121.55	39
+keep	verlieben	unsterblich	unsterblich verliebt	121.48	8
+keep	zuhören	einander	einander zuhören	121.41	14
+keep	überzeugen	felsenfest	felsenfest überzeugt	121.33	10
+keep	bekanntgeben	rechtzeitig	rechtzeitig bekanntgeben	121.27	25
+keep	zurückweisen	scharf	scharf zurückweisen	121.22	16
+keep	zusammenleben	friedlich	friedlich zusammenleben	121.10	11
+keep	bitten	eindringlich	eindringlich bitten	121.04	17
+keep	unterstehen	direkt	direkt unterstehen	121.02	24
+keep	verändern	baulich	baulich verändert	120.97	15
+keep	sich abstimmen	eng	sich eng abstimmen	120.89	15
+keep	sich entwickeln	rückläufig	sich rückläufig entwickeln	120.84	11
+keep	sich herausstellen	schnell	sich schnell herausstellen	120.79	42
+keep	analysieren	genau	genau analysieren	120.77	32
+keep	vermerken	anders	anders vermerken	120.77	21
+keep	darstellen	ausführlich	ausführlich darstellen	120.73	28
+keep	anheben	deutlich	deutlich anheben	120.73	29
+keep	verderben	schnell	schnell verderben	120.68	19
+keep	ausschließen	gänzlich	gänzlich ausschließen	120.55	20
+keep	zuschauen	tatenlos	tatenlos zuschauen	120.50	9
+keep	aufstellen	bestens	bestens aufgestellt	120.48	23
+keep	abnehmen	stetig	stetig abnehmen	120.44	21
+keep	planen	langfristig	langfristig planen	120.32	35
+keep	vereinfachen	deutlich	deutlich vereinfachen	120.24	25
+keep	ausfallen	schwach	schwach ausfallen	120.17	24
+keep	sich melden	gerne	sich gerne melden	120.13	42
+keep	betreffen	unmittelbar	unmittelbar betreffen	120.10	38
+keep	gründen	offiziell	offiziell gegründet	120.07	33
+keep	haften	unbeschränkt	unbeschränkt haften	119.94	8
+keep	erinnern	stark	stark erinnern	119.90	56
+keep	ansteigen	enorm	enorm ansteigen	119.84	19
+drop	legen	wert	wert legen	119.76	12
+keep	telefonieren	miteinander	miteinander telefonieren	119.74	19
+keep	betrachten	isoliert	isoliert betrachten	119.69	14
+keep	spielen	verrückt	verrückt spielen	119.63	18
+keep	steigern	nachhaltig	nachhaltig steigern	119.61	23
+keep	alarmieren	umgehend	umgehend alarmieren	119.55	16
+keep	einführen	flächendeckend	flächendeckend einführen	119.47	17
+keep	bewerten	hoch	hoch bewerten	119.28	33
+keep	trauen	kaum	kaum trauen	119.27	18
+keep	erweitern	sukzessive	sukzessive erweitern	119.19	18
+keep	flecken	dunkel	dunkel gefleckt	119.14	10
+keep	überliefern	mündlich	mündlich überliefert	119.08	11
+keep	aufspielen	groß	groß aufspielen	118.98	14
 ?	begehen	feierlich	feierlich begehen	118.88	14
-?	eintreffen	kurz	kurz eintreffen	118.85	32
-?	anrufen	gerne	gerne anrufen	118.82	31
-?	ablehnen	dankend	dankend ablehnen	118.77	12
-?	aneinandergeraten	verbal	verbal aneinandergeraten	118.72	9
-?	sich essen	satt	sich satt essen	118.68	7
-?	verpflichten	fest	fest verpflichten	118.67	25
-?	sich entfernen	unerkannt	sich unerkannt entfernen	118.56	11
-?	schwanken	unwesentlich	unwesentlich schwanken	118.45	9
-?	verwandeln	souverän	souverän verwandeln	118.32	13
-?	sich äußern	abfällig	sich abfällig äußern	118.22	11
-?	diskutieren	öffentlich	öffentlich diskutieren	118.18	30
-?	ausstatten	serienmäßig	serienmäßig ausgestattet	117.98	12
-?	ausbrennen	völlig	völlig ausbrennen	117.61	12
-?	ausfallen	coronabedingt	coronabedingt ausfallen	117.49	15
-?	beitragen	massgeblich	massgeblich beitragen	117.45	13
-?	verteilen	kostenlos	kostenlos verteilen	117.44	25
-?	fahren	elektrisch	elektrisch fahren	117.31	19
-?	auskommen	miteinander	miteinander auskommen	117.27	21
-?	harmonieren	miteinander	miteinander harmonieren	117.23	16
-?	einreichen	fristgerecht	fristgerecht einreichen	117.11	13
-?	sich aufhalten	illegal	sich illegal aufhalten	117.03	15
-?	suchen	seinesgleichen	seinesgleichen suchen	117.02	10
-?	suchen	steckbrieflich	steckbrieflich gesucht	117.02	10
-?	umgehen	achtsam	achtsam umgehen	116.97	12
-?	bedeuten	genau	genau bedeuten	116.93	56
-?	sich entschuldigen	öffentlich	sich öffentlich entschuldigen	116.92	17
-?	definieren	genau	genau definieren	116.80	39
-?	wirken	unterstützend	unterstützend wirken	116.70	18
-?	aufbauen	ähnlich	ähnlich aufgebaut	116.65	33
-?	ergeben	zusammen	zusammen ergeben	116.65	22
-?	teilen	miteinander	miteinander teilen	116.65	30
-?	erfassen	statistisch	statistisch erfassen	116.59	17
-?	binden	eng	eng binden	116.40	24
-?	aufbrechen	gewaltsam	gewaltsam aufbrechen	116.33	13
-?	sich bemühen	intensiv	sich intensiv bemühen	116.17	21
-?	zusammenbrechen	tot	tot zusammenbrechen	116.15	13
-?	betrachten	näher	näher betrachten	116.13	28
-?	einsetzen	erfolgreich	erfolgreich einsetzen	116.11	57
-?	zunehmen	kontinuierlich	kontinuierlich zunehmen	116.01	25
-?	übergeben	kampflos	kampflos übergeben	115.90	12
-?	behindern	geistig	geistig behindert	115.89	9
-?	klingen	anders	anders klingen	115.89	39
-?	sich fühlen	gestresst	sich gestresst fühlen	115.87	10
-?	schalten	stumm	stumm schalten	115.64	9
-?	sich ändern	schlagartig	sich schlagartig ändern	115.57	15
-?	sich sortieren	neu	sich neu sortieren	115.53	13
-?	interagieren	miteinander	miteinander interagieren	115.43	16
-?	sinken	stetig	stetig sinken	115.43	23
-?	forschen	intensiv	intensiv forschen	115.42	18
-?	sich ändern	schnell	sich schnell ändern	115.39	61
-?	verschwinden	komplett	komplett verschwinden	115.39	34
-?	ähneln	äußerlich	äußerlich ähneln	115.37	11
-?	sagen	pauschal	pauschal sagen	115.37	25
-?	sich bewerben	direkt	sich direkt bewerben	115.32	43
-?	dazuverdienen	steuerfrei	steuerfrei dazuverdienen	115.31	7
-?	erläutern	ausführlich	ausführlich erläutern	115.26	16
-?	suchen	fieberhaft	fieberhaft suchen	115.25	12
-?	sich ernähren	vegan	sich vegan ernähren	115.22	9
-?	sich überlegen	anders	sich anders überlegen	115.13	22
-?	sich einrichten	häuslich	sich häuslich einrichten	115.12	6
-?	kontaktieren	direkt	direkt kontaktieren	115.09	35
-?	verwandeln	eiskalt	eiskalt verwandeln	114.97	10
-?	ablegen	erfolgreich	erfolgreich ablegen	114.83	27
-?	untersuchen	gründlich	gründlich untersuchen	114.81	19
-?	laufen	falsch	falsch laufen	114.71	31
-?	sich entwickeln	langsam	sich langsam entwickeln	114.64	35
-?	variieren	erheblich	erheblich variieren	114.49	21
-?	festschreiben	gesetzlich	gesetzlich festschreiben	114.42	12
-?	klingen	schön	schön klingen	114.41	23
-?	bestimmen	eindeutig	eindeutig bestimmen	114.39	24
-?	fassen	weit	weit fassen	114.35	32
-?	prüfen	rechtlich	rechtlich prüfen	114.34	21
-?	verlieren	zunehmend	zunehmend verlieren	114.29	49
-?	klingen	ähnlich	ähnlich klingen	114.27	28
-?	ansteigen	rasant	rasant ansteigen	114.23	17
-?	erreichen	bequem	bequem erreichen	113.95	34
+drop	eintreffen	kurz	kurz eintreffen	118.85	32
+keep	anrufen	gerne	gerne anrufen	118.82	31
+keep	ablehnen	dankend	dankend ablehnen	118.77	12
+keep	aneinandergeraten	verbal	verbal aneinandergeraten	118.72	9
+keep	sich essen	satt	sich satt essen	118.68	7
+keep	verpflichten	fest	fest verpflichten	118.67	25
+keep	sich entfernen	unerkannt	sich unerkannt entfernen	118.56	11
+keep	schwanken	unwesentlich	unwesentlich schwanken	118.45	9
+keep	verwandeln	souverän	souverän verwandeln	118.32	13
+keep	sich äußern	abfällig	sich abfällig äußern	118.22	11
+keep	diskutieren	öffentlich	öffentlich diskutieren	118.18	30
+keep	ausstatten	serienmäßig	serienmäßig ausgestattet	117.98	12
+keep	ausbrennen	völlig	völlig ausbrennen	117.61	12
+keep	ausfallen	coronabedingt	coronabedingt ausfallen	117.49	15
+drop	beitragen	massgeblich	massgeblich beitragen	117.45	13
+keep	verteilen	kostenlos	kostenlos verteilen	117.44	25
+keep	fahren	elektrisch	elektrisch fahren	117.31	19
+keep	auskommen	miteinander	miteinander auskommen	117.27	21
+keep	harmonieren	miteinander	miteinander harmonieren	117.23	16
+keep	einreichen	fristgerecht	fristgerecht einreichen	117.11	13
+keep	sich aufhalten	illegal	sich illegal aufhalten	117.03	15
+keep	suchen	seinesgleichen	seinesgleichen suchen	117.02	10
+keep	suchen	steckbrieflich	steckbrieflich gesucht	117.02	10
+keep	umgehen	achtsam	achtsam umgehen	116.97	12
+keep	bedeuten	genau	genau bedeuten	116.93	56
+keep	sich entschuldigen	öffentlich	sich öffentlich entschuldigen	116.92	17
+keep	definieren	genau	genau definieren	116.80	39
+keep	wirken	unterstützend	unterstützend wirken	116.70	18
+keep	aufbauen	ähnlich	ähnlich aufgebaut	116.65	33
+keep	ergeben	zusammen	zusammen ergeben	116.65	22
+keep	teilen	miteinander	miteinander teilen	116.65	30
+keep	erfassen	statistisch	statistisch erfassen	116.59	17
+keep	binden	eng	eng binden	116.40	24
+keep	aufbrechen	gewaltsam	gewaltsam aufbrechen	116.33	13
+keep	sich bemühen	intensiv	sich intensiv bemühen	116.17	21
+keep	zusammenbrechen	tot	tot zusammenbrechen	116.15	13
+keep	betrachten	näher	näher betrachten	116.13	28
+keep	einsetzen	erfolgreich	erfolgreich einsetzen	116.11	57
+keep	zunehmen	kontinuierlich	kontinuierlich zunehmen	116.01	25
+keep	übergeben	kampflos	kampflos übergeben	115.90	12
+keep	behindern	geistig	geistig behindert	115.89	9
+keep	klingen	anders	anders klingen	115.89	39
+keep	sich fühlen	gestresst	sich gestresst fühlen	115.87	10
+keep	schalten	stumm	stumm schalten	115.64	9
+keep	sich ändern	schlagartig	sich schlagartig ändern	115.57	15
+keep	sich sortieren	neu	sich neu sortieren	115.53	13
+keep	interagieren	miteinander	miteinander interagieren	115.43	16
+keep	sinken	stetig	stetig sinken	115.43	23
+keep	forschen	intensiv	intensiv forschen	115.42	18
+keep	sich ändern	schnell	sich schnell ändern	115.39	61
+keep	verschwinden	komplett	komplett verschwinden	115.39	34
+keep	ähneln	äußerlich	äußerlich ähneln	115.37	11
+keep	sagen	pauschal	pauschal sagen	115.37	25
+keep	sich bewerben	direkt	sich direkt bewerben	115.32	43
+keep	dazuverdienen	steuerfrei	steuerfrei dazuverdienen	115.31	7
+keep	erläutern	ausführlich	ausführlich erläutern	115.26	16
+keep	suchen	fieberhaft	fieberhaft suchen	115.25	12
+keep	sich ernähren	vegan	sich vegan ernähren	115.22	9
+keep	sich überlegen	anders	sich anders überlegen	115.13	22
+keep	sich einrichten	häuslich	sich häuslich einrichten	115.12	6
+keep	kontaktieren	direkt	direkt kontaktieren	115.09	35
+keep	verwandeln	eiskalt	eiskalt verwandeln	114.97	10
+keep	ablegen	erfolgreich	erfolgreich ablegen	114.83	27
+keep	untersuchen	gründlich	gründlich untersuchen	114.81	19
+keep	laufen	falsch	falsch laufen	114.71	31
+keep	sich entwickeln	langsam	sich langsam entwickeln	114.64	35
+keep	variieren	erheblich	erheblich variieren	114.49	21
+keep	festschreiben	gesetzlich	gesetzlich festschreiben	114.42	12
+keep	klingen	schön	schön klingen	114.41	23
+keep	bestimmen	eindeutig	eindeutig bestimmen	114.39	24
+keep	fassen	weit	weit fassen	114.35	32
+keep	prüfen	rechtlich	rechtlich prüfen	114.34	21
+keep	verlieren	zunehmend	zunehmend verlieren	114.29	49
+keep	klingen	ähnlich	ähnlich klingen	114.27	28
+keep	ansteigen	rasant	rasant ansteigen	114.23	17
+keep	erreichen	bequem	bequem erreichen	113.95	34
 ?	weitergehen	munter	munter weitergehen	113.86	13
-?	eingreifen	korrigierend	korrigierend eingreifen	113.82	8
-?	beschreiben	näher	näher beschreiben	113.71	30
-?	wissen	recht	recht wissen	113.70	34
-?	beanspruchen	stark	stark beanspruchen	113.65	27
-?	überreichen	persönlich	persönlich überreichen	113.64	16
-?	präsentieren	live	live präsentieren	113.53	25
-?	bedecken	vollständig	vollständig bedecken	113.45	21
-?	abverlangen	viel	viel abverlangen	113.44	11
-?	anpassen	automatisch	automatisch anpassen	113.42	33
-?	erneuern	grundlegend	grundlegend erneuern	113.41	15
-?	enttäuschen	sehr	sehr enttäuschen	113.39	24
-?	überstehen	unverletzt	unverletzt überstehen	113.38	12
-?	sich aufhalten	bevorzugt	sich bevorzugt aufhalten	113.29	16
-?	ausschließen	grundsätzlich	grundsätzlich ausschließen	113.18	37
-?	evakuieren	vorsorglich	vorsorglich evakuiert	113.18	10
-?	anlaufen	schleppend	schleppend anlaufen	113.15	10
-?	übermitteln	direkt	direkt übermitteln	113.09	35
-?	beantragen	rechtzeitig	rechtzeitig beantragen	112.89	23
-?	sich lohnen	finanziell	sich finanziell lohnen	112.83	21
-?	festlegen	genau	genau festlegen	112.82	42
-?	sich bemühen	vergeblich	sich vergeblich bemühen	112.64	15
-?	buchen	direkt	direkt buchen	112.52	39
-?	erörtern	gemeinsam	gemeinsam erörtern	112.50	23
-?	schützen	effektiv	effektiv schützen	112.43	21
-?	beglaubigen	notariell	notariell beglaubigen	112.43	6
-?	genießen	entspannt	entspannt genießen	112.31	16
-?	binden	fest	fest binden	112.25	20
-?	legen	still	still legen	112.07	19
-?	formen	lanzettlich	lanzettlich geformt	111.91	7
-?	betrachten	differenziert	differenziert betrachten	111.70	13
-?	sich befinden	unmittelbar	sich unmittelbar befinden	111.67	52
-?	leuchten	rot	rot leuchten	111.66	11
-?	entkommen	knapp	knapp entkommen	111.64	16
-?	vorsehen	gesetzlich	gesetzlich vorgesehen	111.64	21
-?	markieren	farblich	farblich markieren	111.63	11
-?	bedeuten	automatisch	automatisch bedeuten	111.55	37
-?	wurzeln	tief	tief wurzeln	111.55	10
-?	abtrennen	voneinander	voneinander abtrennen	111.54	13
-?	weiterentwickeln	gemeinsam	gemeinsam weiterentwickeln	111.52	38
-?	behaaren	unterseits	unterseits behaart	111.45	8
-?	festhalten	fotografisch	fotografisch festhalten	111.38	10
-?	sich verantworten	strafrechtlich	sich strafrechtlich verantworten	111.35	10
-?	einreichen	elektronisch	elektronisch einreichen	111.31	15
-?	ergänzen	laufend	laufend ergänzt	111.21	16
-?	beschreiben	treffend	treffend beschreiben	111.19	12
-?	ausnutzen	schamlos	schamlos ausnutzen	111.17	8
-?	ziehen	groß	groß ziehen	111.05	37
-?	belassen	unverändert	unverändert belassen	111.01	12
-?	pausieren	verletzungsbedingt	verletzungsbedingt pausieren	110.88	9
-?	handeln	verantwortungsvoll	verantwortungsvoll handeln	110.85	14
-?	hängen	hoch	hoch hängen	110.84	25
-?	verheiraten	miteinander	miteinander verheiraten	110.79	23
-?	sich stärken	gegenseitig	sich gegenseitig stärken	110.76	10
-?	beilegen	außergerichtlich	außergerichtlich beilegen	110.49	8
-?	betreuen	individuell	individuell betreuen	110.30	23
-?	aufwachsen	zweisprachig	zweisprachig aufwachsen	110.25	9
-?	schwächen	erheblich	erheblich schwächen	110.16	16
-?	überlegen	zahlenmäßig	zahlenmäßig überlegen	110.02	10
-?	fahren	stündlich	stündlich fahren	110.01	17
-?	eindecken	neu	neu eingedeckt	109.98	14
-?	aufteilen	untereinander	untereinander aufteilen	109.90	15
-?	sich aussprechen	einstimmig	sich einstimmig aussprechen	109.81	16
-?	kritisieren	öffentlich	öffentlich kritisieren	109.79	27
-?	überschreiten	deutlich	deutlich überschreiten	109.77	32
-?	besprechen	gemeinsam	gemeinsam besprechen	109.74	36
-?	kommen	schlimmer	schlimmer kommen	109.73	42
-?	schlagen	steif	steif schlagen	109.70	10
-?	bezahlen	schlecht	schlecht bezahlt	109.67	27
-?	angreifen	verbal	verbal angreifen	109.66	13
-?	entgegenkommen	sehr	sehr entgegenkommen	109.65	19
-?	warten	geduldig	geduldig warten	109.59	14
-?	wachsen	einzeln	einzeln wachsen	109.54	23
-?	überarbeiten	umfassend	umfassend überarbeiten	109.53	16
-?	betreuen	medizinisch	medizinisch betreut	109.51	15
-?	sanieren	aufwendig	aufwendig sanieren	109.47	12
-?	ausweisen	separat	separat ausweisen	109.34	13
-?	darstellen	transparent	transparent darstellen	109.31	18
-?	überlegen	gemeinsam	gemeinsam überlegen	109.29	39
-?	vorstellen	ausführlich	ausführlich vorstellen	109.15	21
-?	sich setzen	umgehend	sich umgehend setzen	109.08	20
-?	behandeln	intensivmedizinisch	intensivmedizinisch behandelt	109.02	11
-?	absuchen	gründlich	gründlich absuchen	108.94	10
-?	enttäuschen	maßlos	maßlos enttäuschen	108.85	8
-?	fassen	neu	neu fassen	108.85	36
-?	sich anfühlen	angenehm	sich angenehm anfühlen	108.83	13
-?	sich angreifen	gegenseitig	sich gegenseitig angreifen	108.67	9
-?	sich äußern	ablehnend	sich ablehnend äußern	108.65	13
-?	auffallen	polizeilich	polizeilich aufgefallen	108.60	11
-?	beenden	offiziell	offiziell beenden	108.43	34
-?	sich zubewegen	aufeinander	sich aufeinander zubewegen	108.34	9
-?	begünstigen	steuerlich	steuerlich begünstigen	108.33	9
-?	justieren	neu	neu justieren	108.32	14
-?	verbringen	zusammen	zusammen verbringen	108.18	28
-?	zurücklassen	ratlos	ratlos zurücklassen	108.02	8
-?	anordnen	nebeneinander	nebeneinander angeordnet	107.94	14
-?	geraten	aneinander	aneinander geraten	107.89	15
-?	sich ausleben	kreativ	sich kreativ ausleben	107.75	7
-?	binden	konfessionell	konfessionell binden	107.75	8
-?	ablehnen	mehrheitlich	mehrheitlich ablehnen	107.73	18
-?	vertreten	gerichtlich	gerichtlich vertreten	107.58	15
-?	sich erinnern	genau	sich genau erinnern	107.57	35
-?	überleben	knapp	knapp überleben	107.56	18
-?	tünchen	weiß	weiß getüncht	107.53	7
-?	taufen	katholisch	katholisch taufen	107.50	8
-?	durchführen	ambulant	ambulant durchgeführt	107.42	17
-?	bekommen	günstig	günstig bekommen	107.42	31
-?	übersteigen	deutlich	deutlich übersteigen	107.38	21
-?	sich treffen	persönlich	sich persönlich treffen	107.29	27
-?	beschreiben	folgendermaßen	folgendermaßen beschreiben	107.21	13
-?	fortsetzen	konsequent	konsequent fortsetzen	107.17	19
-?	empfehlen	grundsätzlich	grundsätzlich empfehlen	107.11	37
-?	beschreiben	wissenschaftlich	wissenschaftlich beschrieben	107.06	20
-?	sich lassen	zusammenfassend	sich zusammenfassend lassen	107.04	16
-?	verkünden	stolz	stolz verkünden	107.01	13
-?	gewichten	stark	stark gewichten	106.97	20
-?	existieren	nebeneinander	nebeneinander existieren	106.94	17
-?	beglaubigen	amtlich	amtlich beglaubigen	106.92	7
-?	aussehen	alt	alt aussehen	106.87	34
-?	anfangen	klein	klein anfangen	106.84	19
-?	zulegen	stark	stark zulegen	106.82	33
-?	ausreichen	völlig	völlig ausreichen	106.79	21
-?	ähneln	sehr	sehr ähneln	106.78	21
-?	belasten	enorm	enorm belasten	106.75	16
-?	beeinträchtigen	massiv	massiv beeinträchtigen	106.69	17
-?	leiten	kommissarisch	kommissarisch leiten	106.67	12
-?	räumen	leer	leer räumen	106.66	13
-?	verbessern	signifikant	signifikant verbessern	106.66	15
-?	aufgehen	voll	voll aufgehen	106.61	18
-?	sich verbreiten	rasch	sich rasch verbreiten	106.54	16
-?	kommen	verletzt	verletzt kommen	106.51	29
-?	nennen	explizit	explizit nennen	106.45	26
-?	untersuchen	systematisch	systematisch untersuchen	106.41	20
-?	voranschreiten	langsam	langsam voranschreiten	106.39	16
-?	sich verlauben	ineinander	sich ineinander verlauben	106.37	8
-?	erziehen	katholisch	katholisch erzogen	106.32	8
-?	begeistern	total	total begeistert	106.31	14
-?	auswechseln	verletzt	verletzt ausgewechselt	106.25	9
-?	blicken	tief	tief blicken	106.10	23
-?	entschließen	wild	wild entschlossen	106.04	9
-?	weihen	feierlich	feierlich geweiht	106.04	10
-?	essen	gerne	gerne essen	106.03	37
-?	sich konzentrieren	verstärkt	sich verstärkt konzentrieren	106.01	22
-?	abbrennen	komplett	komplett abbrennen	105.99	14
-?	verfehlen	deutlich	deutlich verfehlen	105.93	25
-?	bedingen	erblich	erblich bedingt	105.86	7
-?	aufsuchen	umgehend	umgehend aufsuchen	105.82	17
-?	verstauen	platzsparend	platzsparend verstauen	105.81	7
-?	vorfinden	tot	tot vorfinden	105.75	13
-?	klären	zweifelsfrei	zweifelsfrei klären	105.73	14
-?	bescheiden	positiv	positiv bescheiden	105.69	13
-?	überwachen	streng	streng überwachen	105.59	14
-?	fliegen	weit	weit fliegen	105.59	32
-?	anpassen	perfekt	perfekt anpassen	105.57	22
-?	übergehen	nahtlos	nahtlos übergehen	105.56	13
-?	aufzeigen	exemplarisch	exemplarisch aufzeigen	105.48	12
-?	vermachen	testamentarisch	testamentarisch vermachen	105.47	6
-?	auftreten	vermehrt	vermehrt auftreten	105.45	28
-?	anlegen	breit	breit anlegen	105.39	18
-?	gefährden	akut	akut gefährden	105.28	11
-?	wölben	konvex	konvex gewölbt	105.12	6
-?	klingen	kompliziert	kompliziert klingen	105.08	13
-?	aufbereiten	ideal	ideal aufbereitet	105.03	12
-?	beitragen	aktiv	aktiv beitragen	104.95	38
-?	appellieren	eindringlich	eindringlich appellieren	104.93	10
-?	interpretieren	unterschiedlich	unterschiedlich interpretieren	104.77	16
-?	weitergeben	gerne	gerne weitergeben	104.73	30
-?	gebrauchen	synonym	synonym gebraucht	104.72	11
-?	belasten	schwer	schwer belasten	104.68	32
-?	fixieren	schriftlich	schriftlich fixieren	104.67	14
-?	teilen	schräglinks	schräglinks geteilt	104.48	7
-?	betonen	ausdrücklich	ausdrücklich betonen	104.43	27
-?	übernehmen	unverändert	unverändert übernehmen	104.37	25
-?	sterben	verarmt	verarmt sterben	104.21	10
-?	schmücken	reich	reich geschmückt	104.21	10
-?	integrieren	direkt	direkt integrieren	104.19	46
-?	erkranken	psychisch	psychisch erkranken	104.18	10
-?	sich einsetzen	vehement	sich vehement einsetzen	104.17	15
-?	abbremsen	stark	stark abbremsen	104.15	20
-?	behandeln	medikamentös	medikamentös behandelt	104.14	10
-?	rühren	sichtlich	sichtlich gerührt	104.01	11
-?	beobachten	aufmerksam	aufmerksam beobachten	103.95	20
-?	rutschen	tief	tief rutschen	103.86	16
-?	beschäftigen	sehr	sehr beschäftigen	103.86	37
-?	organisieren	regelmäßig	regelmäßig organisieren	103.79	41
-?	abfallen	flach	flach abfallen	103.79	11
-?	reisen	quer	quer reisen	103.78	16
-?	sich entwickeln	unterschiedlich	sich unterschiedlich entwickeln	103.75	25
-?	erhöhen	leicht	leicht erhöhen	103.74	44
-?	gelangen	schnell	schnell gelangen	103.68	55
-?	unterstützen	optimal	optimal unterstützen	103.65	35
-?	sich kümmern	intensiv	sich intensiv kümmern	103.65	24
-?	sich verzögern	erheblich	sich erheblich verzögern	103.57	14
-?	explodieren	förmlich	förmlich explodieren	103.48	9
-?	hinzuverdienen	steuerfrei	steuerfrei hinzuverdienen	103.40	6
-?	beraten	fachlich	fachlich beraten	103.26	15
-?	sich einigen	gütlich	sich gütlich einigen	103.23	8
-?	loslegen	direkt	direkt loslegen	103.21	24
-?	vergeben	neu	neu vergeben	103.18	39
-?	zusammenpassen	gut	gut zusammenpassen	103.14	28
-?	ignorieren	weitgehend	weitgehend ignorieren	103.08	18
-?	gefährden	ernsthaft	ernsthaft gefährden	103.07	14
-?	ausstrahlen	live	live ausstrahlen	103.01	17
-?	vereinfachen	erheblich	erheblich vereinfachen	103.00	15
-?	krankenversichern	privat	privat krankenversichern	102.99	9
-?	nachbauen	originalgetreu	originalgetreu nachgebaut	102.85	7
-?	sprechen	französisch	französisch sprechen	102.80	13
-?	ausreisen	freiwillig	freiwillig ausreisen	102.78	10
-?	belasten	erheblich	erheblich belasten	102.71	22
-?	dokumentieren	fotografisch	fotografisch dokumentieren	102.70	9
-?	steigen	erheblich	erheblich steigen	102.51	34
-?	einrichten	neu	neu einrichten	102.51	38
-?	angeben	abweichend	abweichend angeben	102.43	15
-?	beäugen	misstrauisch	misstrauisch beäugen	102.38	7
-?	überlasten	völlig	völlig überlastet	102.30	12
-?	anfangen	wenig	wenig anfangen	102.29	29
-?	bewegen	sichtlich	sichtlich bewegt	102.25	14
-?	zurückliegen	weit	weit zurückliegen	102.16	19
-?	behaaren	spinnwebig	spinnwebig behaart	102.11	6
-?	mitverfolgen	live	live mitverfolgen	102.10	10
-?	leiten	gemeinsam	gemeinsam leiten	102.10	49
-?	versorgen	bestens	bestens versorgen	102.09	19
-?	umranden	schwarz	schwarz umrandet	102.06	8
-?	betreuen	intensiv	intensiv betreuen	101.97	23
-?	sich ändern	kaum	sich kaum ändern	101.89	43
-?	flecken	schwarz	schwarz flecken	101.88	9
-?	auslegen	speziell	speziell auslegen	101.86	17
-?	ablehnen	grundsätzlich	grundsätzlich ablehnen	101.83	35
-?	enden	stumpf	stumpf enden	101.78	11
-?	wirken	ausgleichend	ausgleichend wirken	101.69	10
-?	verdrängen	weitgehend	weitgehend verdrängen	101.66	17
-?	finanzieren	privat	privat finanzieren	101.53	16
-?	verärgern	sehr	sehr verärgern	101.44	15
-?	einsehen	online	online einsehen	101.40	19
-?	vorfinden	leblos	leblos vorfinden	101.36	9
-?	notieren	fester	fester notieren	101.24	16
-?	musizieren	gemeinsam	gemeinsam musizieren	101.21	19
-?	bedauern	zutiefst	zutiefst bedauern	101.19	9
-?	bebauen	dicht	dicht bebaut	101.15	11
-?	vorsprechen	persönlich	persönlich vorsprechen	100.99	10
-?	bekommen	genug	genug bekommen	100.94	30
-?	beteiligen	direkt	direkt beteiligt	100.85	48
-?	untersagen	strengstens	strengstens untersagen	100.84	8
-?	zurichten	übel	übel zurichten	100.81	6
-?	sich erwärmen	schnell	sich schnell erwärmen	100.76	18
-?	verkeilen	ineinander	ineinander verkeilen	100.45	6
-?	abweiche	voneinander	voneinander abweiche	100.42	7
-?	ausrichten	konsequent	konsequent ausrichten	100.40	19
-?	abnehmen	markant	markant abnehmen	100.28	10
-?	vorbestraft	einschlägig	einschlägig vorbestraft	100.19	5
-?	sich aussprechen	mehrheitlich	sich mehrheitlich aussprechen	100.06	14
-?	durchführen	online	online durchführen	99.98	43
-?	umbauen	grundlegend	grundlegend umbauen	99.90	14
-?	enttäuschen	zutiefst	zutiefst enttäuscht	99.87	10
-?	verbieten	strikt	strikt verbieten	99.71	13
-?	umsetzen	konkret	konkret umsetzen	99.70	32
-?	festlegen	verbindlich	verbindlich festlegen	99.67	14
-?	verwenden	gelegentlich	gelegentlich verwenden	99.65	36
-?	prägen	mittelständisch	mittelständisch geprägt	99.64	8
-?	verletzen	schwerst	schwerst verletzt	99.56	10
-?	zusammenarbeiten	konstruktiv	konstruktiv zusammenarbeiten	99.55	14
-?	stürzen	tief	tief stürzen	99.53	18
-?	aussehen	echt	echt aussehen	99.37	21
-?	ausrichten	strategisch	strategisch ausrichten	99.36	13
-?	vorkommen	gelegentlich	gelegentlich vorkommen	99.35	26
-?	entfernen	vollständig	vollständig entfernen	99.34	37
-?	starten	offiziell	offiziell starten	99.22	40
-?	speichern	anonymisiert	anonymisiert gespeichert	99.16	10
-?	sich betätigen	künstlerisch	sich künstlerisch betätigen	99.09	10
-?	sich lehnen	weit	sich weit lehnen	99.07	12
-?	abnehmen	vorläufig	vorläufig abnehmen	98.99	16
-?	sich engagieren	stark	sich stark engagieren	98.84	47
-?	reflektieren	gemeinsam	gemeinsam reflektieren	98.80	27
-?	entgegensehen	gelassen	gelassen entgegensehen	98.74	7
-?	erklären	schriftlich	schriftlich erklären	98.69	31
-?	besitzen	legal	legal besitzen	98.67	13
-?	anwachsen	stetig	stetig anwachsen	98.66	14
-?	sich verbreiten	rasend	sich rasend verbreiten	98.61	8
-?	zerstören	total	total zerstört	98.53	15
-?	drängen	dicht	dicht gedrängt	98.43	13
-?	aufkündigen	einseitig	einseitig aufkündigen	98.41	7
-?	handhaben	restriktiv	restriktiv handhaben	98.36	7
-?	öffnen	regulär	regulär öffnen	98.31	16
-?	schützen	streng	streng geschützt	98.22	19
-?	bekanntgeben	öffentlich	öffentlich bekanntgeben	98.22	22
-?	erwischen	flagranti	flagranti erwischen	98.20	6
-?	sich anfühlen	richtig	sich richtig anfühlen	98.16	25
-?	verabschieden	gebührend	gebührend verabschieden	98.03	9
-?	spielen	zweitklassig	zweitklassig spielen	98.00	11
-?	sich verändern	viel	sich viel verändern	97.98	20
-?	enden	vorzeitig	vorzeitig enden	97.96	21
-?	verdrängen	zunehmend	zunehmend verdrängen	97.91	18
-?	laufen	schleppend	schleppend laufen	97.89	16
-?	variieren	abhängig	abhängig variieren	97.89	13
-?	mitwirken	maßgeblich	maßgeblich mitwirken	97.83	17
-?	melden	unverzüglich	unverzüglich melden	97.82	19
-?	investieren	kräftig	kräftig investieren	97.79	17
-?	kennen	einander	einander kennen	97.72	21
-?	vorbeireden	aneinander	aneinander vorbeireden	97.68	6
-?	heißen	herzlich	herzlich heißen	97.68	32
-?	erweitern	wesentlich	wesentlich erweitern	97.67	20
-?	ansteigen	steil	steil ansteigen	97.57	14
-?	aufragen	hoch	hoch aufragen	97.56	10
-?	klären	restlos	restlos geklärt	97.55	12
-?	deaktivieren	standardmäßig	standardmäßig deaktivieren	97.55	9
-?	übergeben	feierlich	feierlich übergeben	97.47	13
-?	bauen	robust	robust gebaut	97.45	12
-?	formen	kugelig	kugelig geformt	97.38	6
-?	bedingen	einander	einander bedingen	97.34	11
-?	abbrannen	vollständig	vollständig abbrannen	97.34	12
-?	versteigern	öffentlich	öffentlich versteigert	97.28	12
-?	sich pushen	gegenseitig	sich gegenseitig pushen	97.27	7
-?	offenlegen	schonungslos	schonungslos offenlegen	97.24	7
-?	erfordern	zwingend	zwingend erfordern	97.22	13
-?	sich erholen	schnell	sich schnell erholen	97.21	34
-?	senden	direkt	direkt senden	97.16	37
+keep	eingreifen	korrigierend	korrigierend eingreifen	113.82	8
+keep	beschreiben	näher	näher beschreiben	113.71	30
+drop	wissen	recht	recht wissen	113.70	34
+keep	beanspruchen	stark	stark beanspruchen	113.65	27
+keep	überreichen	persönlich	persönlich überreichen	113.64	16
+keep	präsentieren	live	live präsentieren	113.53	25
+keep	bedecken	vollständig	vollständig bedecken	113.45	21
+keep	abverlangen	viel	viel abverlangen	113.44	11
+keep	anpassen	automatisch	automatisch anpassen	113.42	33
+keep	erneuern	grundlegend	grundlegend erneuern	113.41	15
+keep	enttäuschen	sehr	sehr enttäuschen	113.39	24
+keep	überstehen	unverletzt	unverletzt überstehen	113.38	12
+keep	sich aufhalten	bevorzugt	sich bevorzugt aufhalten	113.29	16
+keep	ausschließen	grundsätzlich	grundsätzlich ausschließen	113.18	37
+keep	evakuieren	vorsorglich	vorsorglich evakuiert	113.18	10
+keep	anlaufen	schleppend	schleppend anlaufen	113.15	10
+keep	übermitteln	direkt	direkt übermitteln	113.09	35
+keep	beantragen	rechtzeitig	rechtzeitig beantragen	112.89	23
+keep	sich lohnen	finanziell	sich finanziell lohnen	112.83	21
+keep	festlegen	genau	genau festlegen	112.82	42
+keep	sich bemühen	vergeblich	sich vergeblich bemühen	112.64	15
+keep	buchen	direkt	direkt buchen	112.52	39
+keep	erörtern	gemeinsam	gemeinsam erörtern	112.50	23
+keep	schützen	effektiv	effektiv schützen	112.43	21
+keep	beglaubigen	notariell	notariell beglaubigen	112.43	6
+keep	genießen	entspannt	entspannt genießen	112.31	16
+keep	binden	fest	fest binden	112.25	20
+drop	legen	still	still legen	112.07	19
+keep	formen	lanzettlich	lanzettlich geformt	111.91	7
+keep	betrachten	differenziert	differenziert betrachten	111.70	13
+drop	sich befinden	unmittelbar	sich unmittelbar befinden	111.67	52
+keep	leuchten	rot	rot leuchten	111.66	11
+keep	entkommen	knapp	knapp entkommen	111.64	16
+keep	vorsehen	gesetzlich	gesetzlich vorgesehen	111.64	21
+keep	markieren	farblich	farblich markieren	111.63	11
+keep	bedeuten	automatisch	automatisch bedeuten	111.55	37
+keep	wurzeln	tief	tief wurzeln	111.55	10
+keep	abtrennen	voneinander	voneinander abtrennen	111.54	13
+keep	weiterentwickeln	gemeinsam	gemeinsam weiterentwickeln	111.52	38
+keep	behaaren	unterseits	unterseits behaart	111.45	8
+keep	festhalten	fotografisch	fotografisch festhalten	111.38	10
+keep	sich verantworten	strafrechtlich	sich strafrechtlich verantworten	111.35	10
+keep	einreichen	elektronisch	elektronisch einreichen	111.31	15
+keep	ergänzen	laufend	laufend ergänzt	111.21	16
+keep	beschreiben	treffend	treffend beschreiben	111.19	12
+keep	ausnutzen	schamlos	schamlos ausnutzen	111.17	8
+drop	ziehen	groß	groß ziehen	111.05	37
+keep	belassen	unverändert	unverändert belassen	111.01	12
+keep	pausieren	verletzungsbedingt	verletzungsbedingt pausieren	110.88	9
+keep	handeln	verantwortungsvoll	verantwortungsvoll handeln	110.85	14
+keep	hängen	hoch	hoch hängen	110.84	25
+drop	verheiraten	miteinander	miteinander verheiraten	110.79	23
+keep	sich stärken	gegenseitig	sich gegenseitig stärken	110.76	10
+keep	beilegen	außergerichtlich	außergerichtlich beilegen	110.49	8
+keep	betreuen	individuell	individuell betreuen	110.30	23
+keep	aufwachsen	zweisprachig	zweisprachig aufwachsen	110.25	9
+keep	schwächen	erheblich	erheblich schwächen	110.16	16
+drop	überlegen	zahlenmäßig	zahlenmäßig überlegen	110.02	10
+keep	fahren	stündlich	stündlich fahren	110.01	17
+keep	eindecken	neu	neu eingedeckt	109.98	14
+keep	aufteilen	untereinander	untereinander aufteilen	109.90	15
+keep	sich aussprechen	einstimmig	sich einstimmig aussprechen	109.81	16
+keep	kritisieren	öffentlich	öffentlich kritisieren	109.79	27
+keep	überschreiten	deutlich	deutlich überschreiten	109.77	32
+keep	besprechen	gemeinsam	gemeinsam besprechen	109.74	36
+keep	kommen	schlimmer	schlimmer kommen	109.73	42
+keep	schlagen	steif	steif schlagen	109.70	10
+keep	bezahlen	schlecht	schlecht bezahlt	109.67	27
+keep	angreifen	verbal	verbal angreifen	109.66	13
+keep	entgegenkommen	sehr	sehr entgegenkommen	109.65	19
+keep	warten	geduldig	geduldig warten	109.59	14
+keep	wachsen	einzeln	einzeln wachsen	109.54	23
+keep	überarbeiten	umfassend	umfassend überarbeiten	109.53	16
+keep	betreuen	medizinisch	medizinisch betreut	109.51	15
+keep	sanieren	aufwendig	aufwendig sanieren	109.47	12
+keep	ausweisen	separat	separat ausweisen	109.34	13
+keep	darstellen	transparent	transparent darstellen	109.31	18
+keep	überlegen	gemeinsam	gemeinsam überlegen	109.29	39
+keep	vorstellen	ausführlich	ausführlich vorstellen	109.15	21
+drop	sich setzen	umgehend	sich umgehend setzen	109.08	20
+keep	behandeln	intensivmedizinisch	intensivmedizinisch behandelt	109.02	11
+keep	absuchen	gründlich	gründlich absuchen	108.94	10
+keep	enttäuschen	maßlos	maßlos enttäuschen	108.85	8
+keep	fassen	neu	neu fassen	108.85	36
+keep	sich anfühlen	angenehm	sich angenehm anfühlen	108.83	13
+keep	sich angreifen	gegenseitig	sich gegenseitig angreifen	108.67	9
+keep	sich äußern	ablehnend	sich ablehnend äußern	108.65	13
+keep	auffallen	polizeilich	polizeilich aufgefallen	108.60	11
+keep	beenden	offiziell	offiziell beenden	108.43	34
+keep	sich zubewegen	aufeinander	sich aufeinander zubewegen	108.34	9
+keep	begünstigen	steuerlich	steuerlich begünstigen	108.33	9
+keep	justieren	neu	neu justieren	108.32	14
+keep	verbringen	zusammen	zusammen verbringen	108.18	28
+keep	zurücklassen	ratlos	ratlos zurücklassen	108.02	8
+keep	anordnen	nebeneinander	nebeneinander angeordnet	107.94	14
+drop	geraten	aneinander	aneinander geraten	107.89	15
+keep	sich ausleben	kreativ	sich kreativ ausleben	107.75	7
+keep	binden	konfessionell	konfessionell binden	107.75	8
+keep	ablehnen	mehrheitlich	mehrheitlich ablehnen	107.73	18
+keep	vertreten	gerichtlich	gerichtlich vertreten	107.58	15
+keep	sich erinnern	genau	sich genau erinnern	107.57	35
+keep	überleben	knapp	knapp überleben	107.56	18
+keep	tünchen	weiß	weiß getüncht	107.53	7
+keep	taufen	katholisch	katholisch taufen	107.50	8
+keep	durchführen	ambulant	ambulant durchgeführt	107.42	17
+keep	bekommen	günstig	günstig bekommen	107.42	31
+keep	übersteigen	deutlich	deutlich übersteigen	107.38	21
+keep	sich treffen	persönlich	sich persönlich treffen	107.29	27
+keep	beschreiben	folgendermaßen	folgendermaßen beschreiben	107.21	13
+keep	fortsetzen	konsequent	konsequent fortsetzen	107.17	19
+drop	empfehlen	grundsätzlich	grundsätzlich empfehlen	107.11	37
+keep	beschreiben	wissenschaftlich	wissenschaftlich beschrieben	107.06	20
+drop	sich lassen	zusammenfassend	sich zusammenfassend lassen	107.04	16
+keep	verkünden	stolz	stolz verkünden	107.01	13
+keep	gewichten	stark	stark gewichten	106.97	20
+keep	existieren	nebeneinander	nebeneinander existieren	106.94	17
+keep	beglaubigen	amtlich	amtlich beglaubigen	106.92	7
+keep	aussehen	alt	alt aussehen	106.87	34
+keep	anfangen	klein	klein anfangen	106.84	19
+keep	zulegen	stark	stark zulegen	106.82	33
+keep	ausreichen	völlig	völlig ausreichen	106.79	21
+keep	ähneln	sehr	sehr ähneln	106.78	21
+keep	belasten	enorm	enorm belasten	106.75	16
+keep	beeinträchtigen	massiv	massiv beeinträchtigen	106.69	17
+keep	leiten	kommissarisch	kommissarisch leiten	106.67	12
+keep	räumen	leer	leer räumen	106.66	13
+keep	verbessern	signifikant	signifikant verbessern	106.66	15
+keep	aufgehen	voll	voll aufgehen	106.61	18
+keep	sich verbreiten	rasch	sich rasch verbreiten	106.54	16
+drop	kommen	verletzt	verletzt kommen	106.51	29
+keep	nennen	explizit	explizit nennen	106.45	26
+keep	untersuchen	systematisch	systematisch untersuchen	106.41	20
+keep	voranschreiten	langsam	langsam voranschreiten	106.39	16
+drop	sich verlauben	ineinander	sich ineinander verlauben	106.37	8
+keep	erziehen	katholisch	katholisch erzogen	106.32	8
+keep	begeistern	total	total begeistert	106.31	14
+keep	auswechseln	verletzt	verletzt ausgewechselt	106.25	9
+keep	blicken	tief	tief blicken	106.10	23
+keep	entschließen	wild	wild entschlossen	106.04	9
+keep	weihen	feierlich	feierlich geweiht	106.04	10
+keep	essen	gerne	gerne essen	106.03	37
+keep	sich konzentrieren	verstärkt	sich verstärkt konzentrieren	106.01	22
+keep	abbrennen	komplett	komplett abbrennen	105.99	14
+keep	verfehlen	deutlich	deutlich verfehlen	105.93	25
+keep	bedingen	erblich	erblich bedingt	105.86	7
+keep	aufsuchen	umgehend	umgehend aufsuchen	105.82	17
+keep	verstauen	platzsparend	platzsparend verstauen	105.81	7
+keep	vorfinden	tot	tot vorfinden	105.75	13
+keep	klären	zweifelsfrei	zweifelsfrei klären	105.73	14
+keep	bescheiden	positiv	positiv bescheiden	105.69	13
+keep	überwachen	streng	streng überwachen	105.59	14
+keep	fliegen	weit	weit fliegen	105.59	32
+keep	anpassen	perfekt	perfekt anpassen	105.57	22
+keep	übergehen	nahtlos	nahtlos übergehen	105.56	13
+keep	aufzeigen	exemplarisch	exemplarisch aufzeigen	105.48	12
+keep	vermachen	testamentarisch	testamentarisch vermachen	105.47	6
+keep	auftreten	vermehrt	vermehrt auftreten	105.45	28
+keep	anlegen	breit	breit anlegen	105.39	18
+keep	gefährden	akut	akut gefährden	105.28	11
+keep	wölben	konvex	konvex gewölbt	105.12	6
+keep	klingen	kompliziert	kompliziert klingen	105.08	13
+drop	aufbereiten	ideal	ideal aufbereitet	105.03	12
+keep	beitragen	aktiv	aktiv beitragen	104.95	38
+keep	appellieren	eindringlich	eindringlich appellieren	104.93	10
+keep	interpretieren	unterschiedlich	unterschiedlich interpretieren	104.77	16
+keep	weitergeben	gerne	gerne weitergeben	104.73	30
+keep	gebrauchen	synonym	synonym gebraucht	104.72	11
+keep	belasten	schwer	schwer belasten	104.68	32
+keep	fixieren	schriftlich	schriftlich fixieren	104.67	14
+drop	teilen	schräglinks	schräglinks geteilt	104.48	7
+keep	betonen	ausdrücklich	ausdrücklich betonen	104.43	27
+keep	übernehmen	unverändert	unverändert übernehmen	104.37	25
+keep	sterben	verarmt	verarmt sterben	104.21	10
+keep	schmücken	reich	reich geschmückt	104.21	10
+keep	integrieren	direkt	direkt integrieren	104.19	46
+keep	erkranken	psychisch	psychisch erkranken	104.18	10
+keep	sich einsetzen	vehement	sich vehement einsetzen	104.17	15
+keep	abbremsen	stark	stark abbremsen	104.15	20
+keep	behandeln	medikamentös	medikamentös behandelt	104.14	10
+keep	rühren	sichtlich	sichtlich gerührt	104.01	11
+keep	beobachten	aufmerksam	aufmerksam beobachten	103.95	20
+drop	rutschen	tief	tief rutschen	103.86	16
+keep	beschäftigen	sehr	sehr beschäftigen	103.86	37
+keep	organisieren	regelmäßig	regelmäßig organisieren	103.79	41
+keep	abfallen	flach	flach abfallen	103.79	11
+drop	reisen	quer	quer reisen	103.78	16
+keep	sich entwickeln	unterschiedlich	sich unterschiedlich entwickeln	103.75	25
+keep	erhöhen	leicht	leicht erhöhen	103.74	44
+keep	gelangen	schnell	schnell gelangen	103.68	55
+keep	unterstützen	optimal	optimal unterstützen	103.65	35
+keep	sich kümmern	intensiv	sich intensiv kümmern	103.65	24
+keep	sich verzögern	erheblich	sich erheblich verzögern	103.57	14
+keep	explodieren	förmlich	förmlich explodieren	103.48	9
+keep	hinzuverdienen	steuerfrei	steuerfrei hinzuverdienen	103.40	6
+keep	beraten	fachlich	fachlich beraten	103.26	15
+keep	sich einigen	gütlich	sich gütlich einigen	103.23	8
+keep	loslegen	direkt	direkt loslegen	103.21	24
+keep	vergeben	neu	neu vergeben	103.18	39
+keep	zusammenpassen	gut	gut zusammenpassen	103.14	28
+keep	ignorieren	weitgehend	weitgehend ignorieren	103.08	18
+keep	gefährden	ernsthaft	ernsthaft gefährden	103.07	14
+keep	ausstrahlen	live	live ausstrahlen	103.01	17
+keep	vereinfachen	erheblich	erheblich vereinfachen	103.00	15
+keep	krankenversichern	privat	privat krankenversichern	102.99	9
+keep	nachbauen	originalgetreu	originalgetreu nachgebaut	102.85	7
+keep	sprechen	französisch	französisch sprechen	102.80	13
+keep	ausreisen	freiwillig	freiwillig ausreisen	102.78	10
+keep	belasten	erheblich	erheblich belasten	102.71	22
+keep	dokumentieren	fotografisch	fotografisch dokumentieren	102.70	9
+keep	steigen	erheblich	erheblich steigen	102.51	34
+keep	einrichten	neu	neu einrichten	102.51	38
+drop	angeben	abweichend	abweichend angeben	102.43	15
+keep	beäugen	misstrauisch	misstrauisch beäugen	102.38	7
+keep	überlasten	völlig	völlig überlastet	102.30	12
+keep	anfangen	wenig	wenig anfangen	102.29	29
+keep	bewegen	sichtlich	sichtlich bewegt	102.25	14
+keep	zurückliegen	weit	weit zurückliegen	102.16	19
+keep	behaaren	spinnwebig	spinnwebig behaart	102.11	6
+keep	mitverfolgen	live	live mitverfolgen	102.10	10
+keep	leiten	gemeinsam	gemeinsam leiten	102.10	49
+keep	versorgen	bestens	bestens versorgen	102.09	19
+keep	umranden	schwarz	schwarz umrandet	102.06	8
+keep	betreuen	intensiv	intensiv betreuen	101.97	23
+keep	sich ändern	kaum	sich kaum ändern	101.89	43
+drop	flecken	schwarz	schwarz flecken	101.88	9
+keep	auslegen	speziell	speziell auslegen	101.86	17
+keep	ablehnen	grundsätzlich	grundsätzlich ablehnen	101.83	35
+keep	enden	stumpf	stumpf enden	101.78	11
+keep	wirken	ausgleichend	ausgleichend wirken	101.69	10
+keep	verdrängen	weitgehend	weitgehend verdrängen	101.66	17
+keep	finanzieren	privat	privat finanzieren	101.53	16
+keep	verärgern	sehr	sehr verärgern	101.44	15
+keep	einsehen	online	online einsehen	101.40	19
+keep	vorfinden	leblos	leblos vorfinden	101.36	9
+keep	notieren	fester	fester notieren	101.24	16
+keep	musizieren	gemeinsam	gemeinsam musizieren	101.21	19
+keep	bedauern	zutiefst	zutiefst bedauern	101.19	9
+keep	bebauen	dicht	dicht bebaut	101.15	11
+keep	vorsprechen	persönlich	persönlich vorsprechen	100.99	10
+keep	bekommen	genug	genug bekommen	100.94	30
+keep	beteiligen	direkt	direkt beteiligt	100.85	48
+keep	untersagen	strengstens	strengstens untersagen	100.84	8
+keep	zurichten	übel	übel zurichten	100.81	6
+keep	sich erwärmen	schnell	sich schnell erwärmen	100.76	18
+keep	verkeilen	ineinander	ineinander verkeilen	100.45	6
+drop	abweiche	voneinander	voneinander abweiche	100.42	7
+keep	ausrichten	konsequent	konsequent ausrichten	100.40	19
+keep	abnehmen	markant	markant abnehmen	100.28	10
+drop	vorbestraft	einschlägig	einschlägig vorbestraft	100.19	5
+keep	sich aussprechen	mehrheitlich	sich mehrheitlich aussprechen	100.06	14
+keep	durchführen	online	online durchführen	99.98	43
+keep	umbauen	grundlegend	grundlegend umbauen	99.90	14
+keep	enttäuschen	zutiefst	zutiefst enttäuscht	99.87	10
+keep	verbieten	strikt	strikt verbieten	99.71	13
+keep	umsetzen	konkret	konkret umsetzen	99.70	32
+keep	festlegen	verbindlich	verbindlich festlegen	99.67	14
+keep	verwenden	gelegentlich	gelegentlich verwenden	99.65	36
+keep	prägen	mittelständisch	mittelständisch geprägt	99.64	8
+keep	verletzen	schwerst	schwerst verletzt	99.56	10
+keep	zusammenarbeiten	konstruktiv	konstruktiv zusammenarbeiten	99.55	14
+keep	stürzen	tief	tief stürzen	99.53	18
+drop	aussehen	echt	echt aussehen	99.37	21
+keep	ausrichten	strategisch	strategisch ausrichten	99.36	13
+keep	vorkommen	gelegentlich	gelegentlich vorkommen	99.35	26
+keep	entfernen	vollständig	vollständig entfernen	99.34	37
+keep	starten	offiziell	offiziell starten	99.22	40
+keep	speichern	anonymisiert	anonymisiert gespeichert	99.16	10
+keep	sich betätigen	künstlerisch	sich künstlerisch betätigen	99.09	10
+drop	sich lehnen	weit	sich weit lehnen	99.07	12
+keep	abnehmen	vorläufig	vorläufig abnehmen	98.99	16
+keep	sich engagieren	stark	sich stark engagieren	98.84	47
+keep	reflektieren	gemeinsam	gemeinsam reflektieren	98.80	27
+keep	entgegensehen	gelassen	gelassen entgegensehen	98.74	7
+keep	erklären	schriftlich	schriftlich erklären	98.69	31
+keep	besitzen	legal	legal besitzen	98.67	13
+keep	anwachsen	stetig	stetig anwachsen	98.66	14
+drop	sich verbreiten	rasend	sich rasend verbreiten	98.61	8
+keep	zerstören	total	total zerstört	98.53	15
+keep	drängen	dicht	dicht gedrängt	98.43	13
+keep	aufkündigen	einseitig	einseitig aufkündigen	98.41	7
+keep	handhaben	restriktiv	restriktiv handhaben	98.36	7
+keep	öffnen	regulär	regulär öffnen	98.31	16
+keep	schützen	streng	streng geschützt	98.22	19
+keep	bekanntgeben	öffentlich	öffentlich bekanntgeben	98.22	22
+drop	erwischen	flagranti	flagranti erwischen	98.20	6
+keep	sich anfühlen	richtig	sich richtig anfühlen	98.16	25
+keep	verabschieden	gebührend	gebührend verabschieden	98.03	9
+keep	spielen	zweitklassig	zweitklassig spielen	98.00	11
+keep	sich verändern	viel	sich viel verändern	97.98	20
+keep	enden	vorzeitig	vorzeitig enden	97.96	21
+keep	verdrängen	zunehmend	zunehmend verdrängen	97.91	18
+keep	laufen	schleppend	schleppend laufen	97.89	16
+drop	variieren	abhängig	abhängig variieren	97.89	13
+keep	mitwirken	maßgeblich	maßgeblich mitwirken	97.83	17
+keep	melden	unverzüglich	unverzüglich melden	97.82	19
+keep	investieren	kräftig	kräftig investieren	97.79	17
+drop	kennen	einander	einander kennen	97.72	21
+keep	vorbeireden	aneinander	aneinander vorbeireden	97.68	6
+drop	heißen	herzlich	herzlich heißen	97.68	32
+keep	erweitern	wesentlich	wesentlich erweitern	97.67	20
+keep	ansteigen	steil	steil ansteigen	97.57	14
+keep	aufragen	hoch	hoch aufragen	97.56	10
+keep	klären	restlos	restlos geklärt	97.55	12
+keep	deaktivieren	standardmäßig	standardmäßig deaktivieren	97.55	9
+keep	übergeben	feierlich	feierlich übergeben	97.47	13
+keep	bauen	robust	robust gebaut	97.45	12
+keep	formen	kugelig	kugelig geformt	97.38	6
+keep	bedingen	einander	einander bedingen	97.34	11
+drop	abbrannen	vollständig	vollständig abbrannen	97.34	12
+keep	versteigern	öffentlich	öffentlich versteigert	97.28	12
+keep	sich pushen	gegenseitig	sich gegenseitig pushen	97.27	7
+keep	offenlegen	schonungslos	schonungslos offenlegen	97.24	7
+keep	erfordern	zwingend	zwingend erfordern	97.22	13
+keep	sich erholen	schnell	sich schnell erholen	97.21	34
+keep	senden	direkt	direkt senden	97.16	37
 ?	sich begeben	selbstständig	sich selbstständig begeben	97.11	15
 ?	loben	überschwänglich	überschwänglich loben	97.08	8
 ?	vorfinden	liegend	liegend vorfinden	96.97	10
