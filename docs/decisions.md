@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #107), and add it to the index.
+(next: #108), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -83,6 +83,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#104](#104) Wortfamilie: a noun page lists the compounds ending in the headword (`noun_compounds`, migration 023, derived offline from the corpus lemmas, "Zusammensetzungen" section, 12 shown and the rest folded)
 - [#105](#105) Feste Wendungen: a verb page marks article-less preposition + noun units (`fest` flag from a rule and stop-list in `domain/festeWendung.ts`, a labelled "Feste Wendungen" row, no migration)
 - [#106](#106) Prepositions of nouns and adjectives ("Mit Präposition: vor + Dat." on *Angst*, *stolz*): counts from collocation-lab's parses, a rule that proposes and a committed review file that decides, table `word_prepositions` (migration 024); amends #99 and the port of #68
+- [#107](#107) Dative objects (*der Frage nachgehen, Menschen helfen*): relation `dat` in `lab_verb_pairs` (migration 025) from a reviewed list of 95 verbs in collocation-lab, own group on pages, accepted by the check; amends #60, #70 and #102
 
 ---
 
@@ -6211,3 +6212,96 @@ Checks against the public site: `/` 200; rektion for *Angst* = vor+Dativ,
 *warten* = auf+Akkusativ (unchanged); `/api/collocations/zzzqqq` 404;
 `/api/check?q=Sport%20machen` 200. Backend log clean. Smoke requests: 5 lookups
 and 1 miss lookup, 1 check (usage_counts).
+
+<a id="107"></a>
+
+## 107. Dative objects: "der Frage nachgehen" as a fourth relation, from a reviewed verb list (amends #60, #70 and #102)
+
+**Date.** 2026-11-30. Branch `backend-feature-dative-objects` here and in
+collocation-lab (there on top of `backend-feature-export-government`, neither
+merged). Spec `docs/superpowers/specs/2026-11-29-dative-objects-design.md`,
+approved; second of three increments (#106 first, case on phrases next).
+
+**Why.** The lab dropped objects marked dative and counted objects with no
+marked case as accusative, so *Menschen helfen* and *der Frage nachgehen* stood
+among the accusative objects and *der Versuchung widerstehen* was missing.
+
+**Decision.**
+- **A rule proposes verbs, a file decides.** `colloc export-dative-verbs` found
+  129 candidates; `reviews/dative_verbs.tsv` (lab) keeps 95 and drops 34
+  (genitive verbs, datives of a longer phrase, false lemmas). Only for a kept
+  verb does the extractor file a noun without a preposition as `dat`. "Every
+  dative" was rejected: most are recipients (*dem Publikum bieten*).
+- **No own table** (exception to `CLAUDE.md`, user's choice): `lab_verb_pairs`
+  already holds three relations behind one column. Migration 025 widens its
+  CHECK.
+- **Object scores do not move.** What a kept verb no longer contributes as an
+  object is stored as relation `not_dat` in the lab and counts, with the `dat`
+  rows that used to be objects, in the `obj` marginals only. It never becomes a
+  pair. Without it the smaller `obj` total pushed pairs of other verbs across
+  LL 0 (*einen Überblick haben*).
+- **A dative phrase never shows an accusative.** It comes from uses with a
+  dative article. Only when there is none, one bare word is taken (no
+  determiner, case Dat or blank, a plural only in -n or -s: *Verletzungen
+  vorbeugen*). A pair with neither is not exported.
+- **#102's filter exempts `dat`**, like `obl`: PMI depends on the relation's
+  total and the cut would hide pairs by how common the noun is.
+- **Check (#70).** Object pairs are judged as before; only if the result is not
+  `usual` are the dative pairs judged, and used only if `usual`, with
+  `relation: 'dat'` and no suggestions. The two score scales never meet.
+- **Pages.** *Frage im Dativ + Verb*, *Substantiv im Dativ + helfen*, pill *im
+  Dativ*. A verb-page chip is the written dative (*der Frage*) without the
+  nominative article.
+
+**Gates (user).** The 95 verbs: passed. 100 random pairs (seed 107), 98 right by
+Claude's reading, bar 95: passed. Acceptance on the first export then found 31
+checks going from usual to unusual or no data, so work stopped; the user chose
+"fix", which is `not_dat` and the bare phrases, and passed the 16 added pairs.
+
+**Numbers.** 105,625 → 106,476 pairs: 953 `dat` on 68 verbs; `obj` 43,348 →
+43,246. Of the 102 that left `obj`, 86 are datives now; 16 are in neither:
+*angehören + Mitglied, begegnen + Bedenken, entgegenstehen + Grund, entgehen +
+Chance, entsprechen + Dollar / Mensch / US-Dollar, erliegen + Mann, folgen +
+Kilometer / Mensch, helfen + AfD, nachgeben + Prozent, sich anschließen + IS,
+sich unterwerfen + EU-US-Privacy-Shield, verfallen + Gebäude, vorbeugen +
+Verwechslung*. Guard: no pair of a verb outside the list changes its frequency,
+`nsubj` and `obl` are unchanged, and all 104,441 exported pairs of other verbs
+are equal in every column except *auflösen mit Bildpunkte*, now *Bildpunkt*. No
+pair crosses the #102 cut. Gold pairs on kept verbs: *entsprechen + Prozent*,
+*erliegen + Verletzung*; none of the 35 labels.
+
+**Spot-check (20 headwords, dev, through the API).** Unchanged: *Entscheidung,
+treffen, Vorschlag, Versuchung, Beispiel, stellen, geben, Angst* outside the new
+group; *treffen, stellen, geben, Angst* have none. *Frage* loses *nachgehen* to
+the dative and its top 10 gains *offenlassen*; *Mensch* loses *helfen* and gains
+*sterben*; *Zweck, Hinweis, Anforderung* and the kept verbs lose only pairs that
+moved or left.
+
+**Check, before/after on 5,606 phrases.** 5,518 same verdict; 74 usual as object
+are now usual as dative; 3 unusual become usual. 11 usual become unusual:
+*Dollar / US-Dollar / Menschen entsprechen, keinen Bedenken begegnen, Mann
+erliegen, Kilometer folgen, Menschen folgen, die Chance entgehen, der AfD
+helfen, Prozent nachgeben, Verwechslungen vorbeugen*. At least five of them are
+good German (*US-Dollar, Dollar, AfD, Verwechslungen, Bedenken*), with no form
+that shows the case or fewer than 5 dative uses; the user accepted them. 10
+answers change only their suggestions: a dative is no longer offered as an
+object (*Krankheiten auslösen* no longer suggests *Krankheiten vorbeugen*).
+*der Versuchung widerstehen, Menschen helfen, einer Frage nachgehen, dem
+Vorschlag zustimmen* are usual; the #70 tables are unchanged.
+
+**Cost.** `EXPLAIN (ANALYZE, BUFFERS)`: page queries keep their plans (*Mensch*,
+*helfen*); the dative check is a primary-key range, 0.11 ms. `/wort/Frage` and
+`/wort/helfen` looked at at 360 and 1280 px, light and dark.
+
+**Known limits.** *die Frage nachgehen* is still accepted (for case on phrases).
+Free datives are listed (*Menschen helfen*). *Gewalt vorbeugen* has an
+ungrammatical first example and *Transparenzpflichten unterliegen* has none. A
+bare plural shows no case. Verbs with two cases or below the thresholds are
+missing (*glauben, gehören, gefallen*); one can be added by hand. A kept verb's
+accusative uses are dropped.
+
+**Deploy (not done).** In this order, because the old loader rejects `dat` and
+the old CHECK refuses it: migrate (025), rebuild `backend`, `frontend` and
+`load-lab-verb-pairs` (`--profile manual`) and restart, copy the four
+`data/lab_*` files of `export-dative2`, then load. The way back is to load the
+previous files.
