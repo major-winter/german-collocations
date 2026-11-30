@@ -107,7 +107,7 @@ function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) 
                     {check.suggestions.map((s) => (
                         <li key={s.phrase}>
                             <span className="text-muted-foreground">→ </span>
-                            {/* B3: a suggestion runs its own check, like every other partner is tappable. */}
+                            {/* #81: a suggestion runs its own check, like every other partner is tappable. */}
                             <Link
                                 to={{ search: checkSearch(s.phrase) }}
                                 className="inline-block py-2 underline decoration-muted-foreground/40 underline-offset-4 hover:decoration-foreground">

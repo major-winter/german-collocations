@@ -1,4 +1,4 @@
-// Decision #83 (B2 of the 2026-11-27 UI review): every partner group is a
+// Decision #83: every partner group is a
 // chip row with one open entry, as the verb pairs have been since #60.
 
 export type OpenGroups<K extends string> = Record<K, number | null>;

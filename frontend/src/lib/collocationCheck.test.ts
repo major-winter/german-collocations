@@ -192,7 +192,7 @@ test('historyStateWithoutCheck drops the passed check so a reload fetches again 
     assert.deepEqual(historyStateWithoutCheck(null), { usr: null });
 });
 
-test('checkSearch is the URL search that runs a check on the current page (B3)', () => {
+test('checkSearch is the URL search that runs a check on the current page (#81)', () => {
     assert.equal(checkSearch('an den Sitzungen teilnehmen'), '?pruefen=an%20den%20Sitzungen%20teilnehmen');
 });
 

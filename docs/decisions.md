@@ -56,10 +56,10 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#77](#77) One input: the header search box looks words up and checks phrases; the card keeps only the verdict (amends #75)
 - [#78](#78) The check reads learner sentences (pronouns, adjectives, more particles); an unreadable sentence gets the hint, not "Keine Ergebnisse" (amends #70, #76, #77)
 - [#79](#79) Adjacency lists: a pair needs 3 sentences, and adjectives the tagger reads as adverbs go under "Adjektive" (amends #36, #43)
-- [#80](#80) One status message for the word page; thin and empty pages say why they are short (applies #79, B4 of the 2026-11-27 UI review)
-- [#81](#81) The check's verdict is a label, its suggestions are links, chip borders are stronger (B3 of the 2026-11-27 UI review)
-- [#82](#82) Two type roles: serif for German content, sans for interface; headings in the foreground colour, no indent (B5 of the 2026-11-27 UI review)
-- [#83](#83) Every partner group is a chip row with one open entry, like the verb pairs (B2 of the 2026-11-27 UI review)
+- [#80](#80) One status message for the word page; thin and empty pages say why they are short (applies #79)
+- [#81](#81) The check's verdict is a label, its suggestions are links, chip borders are stronger
+- [#82](#82) Two type roles: serif for German content, sans for interface; headings in the foreground colour, no indent
+- [#83](#83) Every partner group is a chip row with one open entry, like the verb pairs
 - [#84](#84) Reading panel: opened example sentences are upright serif ink behind a noun-blue bar (supersedes #63 for example sentences)
 - [#85](#85) `/api/suggest`: lemma suggestions with word class and article, cacheable
 - [#86](#86) Colour fields: each word-class group is a tinted card with a coloured spine; the open chip takes the class colour (supersedes #63's quiet colour)
@@ -3678,8 +3678,7 @@ smoke run made 2 lookups and 5 checks (counted in `usage_counts`).
 ## 77. One input: the header search box looks words up and checks phrases; the card keeps only the verdict (amends #75)
 
 **Date.** 2026-11-27. Branch `frontend-feature-single-search-field`.
-Source: Option 1 of `docs/ui-review-2026-11-27-search-and-cohesion.md`,
-chosen by the user.
+Chosen by the user.
 
 **Problem.** A noun page had two text fields 200 px apart: the sticky
 header search box and the check card's "Verbindung prüfen" field (#75).
@@ -4212,15 +4211,14 @@ rests mostly on one sentence, which the #79 sample found to be about
 half noise. Floor 2 would bring back two-sentence noise (*Dichter* on
 *Nebel*) and still cut rare headwords by 60 %. The cost is thin pages
 for rare words; the fix for those is an honest "few collocations yet"
-message (branch `frontend-feature-message-states`, B4 of
-`docs/ui-review-2026-11-27-search-and-cohesion.md`), not a lower floor.
+message (branch `frontend-feature-message-states`), not a lower floor.
 The query took 57 s on the VM (a full pass over `lemma_collocations`);
 don't repeat it at busy times.
 
 ---
 
 <a id="80"></a>
-## 80. One status message for the word page; thin and empty pages say why they are short (applies #79, B4 of the 2026-11-27 UI review)
+## 80. One status message for the word page; thin and empty pages say why they are short (applies #79)
 
 **Date.** 2026-11-28. Branch `frontend-feature-message-states`.
 
@@ -4250,10 +4248,9 @@ rare word's page can shrink to one or two partners with no explanation.
 ---
 
 <a id="81"></a>
-## 81. The check's verdict is a label, its suggestions are links, chip borders are stronger (B3 of the 2026-11-27 UI review)
+## 81. The check's verdict is a label, its suggestions are links, chip borders are stronger
 
-**Date.** 2026-11-28. Branch `frontend-feature-chip-affordances`. B3 of
-`docs/ui-review-2026-11-27-search-and-cohesion.md`.
+**Date.** 2026-11-28. Branch `frontend-feature-chip-affordances`.
 
 **Decision.**
 - The check's verdict is a label, not a pill: uppercase 12 px text with a
@@ -4272,10 +4269,9 @@ on its suggestion shows "✓ Üblich".
 ---
 
 <a id="82"></a>
-## 82. Two type roles: serif for German content, sans for interface; headings in the foreground colour, no indent (B5 of the 2026-11-27 UI review)
+## 82. Two type roles: serif for German content, sans for interface; headings in the foreground colour, no indent
 
-**Date.** 2026-11-28. Branch `frontend-feature-type-roles`. B5 of
-`docs/ui-review-2026-11-27-search-and-cohesion.md`.
+**Date.** 2026-11-28. Branch `frontend-feature-type-roles`.
 
 **Decision.** Two type roles, written into `index.css` as utilities:
 - **Serif = German language content.** `type-phrase` (serif `xl`, an
@@ -4313,10 +4309,10 @@ in `usage_counts`: 3 lookups (Entscheidung twice, zzzqqq) and 1 check.
 ---
 
 <a id="83"></a>
-## 83. Every partner group is a chip row with one open entry, like the verb pairs (B2 of the 2026-11-27 UI review)
+## 83. Every partner group is a chip row with one open entry, like the verb pairs
 
-**Date.** 2026-11-28. Branch `frontend-feature-partner-shapes`. B2 of
-`docs/ui-review-2026-11-27-search-and-cohesion.md`, chosen by the user.
+**Date.** 2026-11-28. Branch `frontend-feature-partner-shapes`. Chosen
+by the user.
 
 **Problem.** One kind of thing, a partner of the headword, was drawn four
 ways. Verb pairs were chips with one open entry (#60). Adjectives, nouns,
@@ -5872,7 +5868,7 @@ stay), #89 (the word web on the home page and the dashed thread on not-found),
 #84 and #100 (the bar colour and the sizes; trailing speaker, balance, pretty
 and hyphens stay), #92 (the headword's class colour; the forms line stays),
 #69 (the article in a chip is no longer muted; the muted article in the h1
-stays), #80 / B4 (the look of `StatusMessage`; its semantics stay). Kept as
+stays), #80 (the look of `StatusMessage`; its semantics stay). Kept as
 they are: #93, #97, #98, #99, #101, #71, #72 (fonts are same-origin, no
 external request), the Ankunft focus handling and every `aria-live`
 announcement.
