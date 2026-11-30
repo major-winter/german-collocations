@@ -6289,19 +6289,34 @@ object (*Krankheiten auslösen* no longer suggests *Krankheiten vorbeugen*).
 *der Versuchung widerstehen, Menschen helfen, einer Frage nachgehen, dem
 Vorschlag zustimmen* are usual; the #70 tables are unchanged.
 
+**Verb forms (found by the final review).** Those phrases were infinitives. The
+check knows a verb form only from example sentences (#70), and the moved pairs
+have new examples: *hilf, nachgeht, nachkam, vorgebeugt, anzuschliessen* are no
+longer known, 65 other forms are new (*widerstanden, schadet, entging*). Measured
+over 58,153 generated phrases (many of them not German): 49 usual ones are no
+longer read (*der Frage nachgeht, Verletzungen vorgebeugt*), all with those five
+forms; 70 usual become unusual, only forms of the 11 pairs above; 5,366 that were
+not usual become usual. The cure belongs to the verb-form lookup and is not part
+of this change. The review also found *ein Jahren entsprechen* (from "ein wenig
+mehr als 616 Jahren"): the plural article must now end in -en or -er, which
+changed that one row of the export.
+
 **Cost.** `EXPLAIN (ANALYZE, BUFFERS)`: page queries keep their plans (*Mensch*,
 *helfen*); the dative check is a primary-key range, 0.11 ms. `/wort/Frage` and
 `/wort/helfen` looked at at 360 and 1280 px, light and dark.
 
 **Known limits.** *die Frage nachgehen* is still accepted (for case on phrases).
 Free datives are listed (*Menschen helfen*). *Gewalt vorbeugen* has an
-ungrammatical first example and *Transparenzpflichten unterliegen* has none. A
+ungrammatical first example; *Transparenzpflichten unterliegen* and *sich dem
+Vorwurf aussetzen* have none. A
 bare plural shows no case. Verbs with two cases or below the thresholds are
 missing (*glauben, gehören, gefallen*); one can be added by hand. A kept verb's
 accusative uses are dropped.
 
 **Deploy (not done).** In this order, because the old loader rejects `dat` and
-the old CHECK refuses it: migrate (025), rebuild `backend`, `frontend` and
-`load-lab-verb-pairs` (`--profile manual`) and restart, copy the four
-`data/lab_*` files of `export-dative2`, then load. The way back is to load the
-previous files.
+the old CHECK refuses it: pull; build `migrate backend frontend
+load-lab-verb-pairs` with `--profile manual`; run `migrate` (025); `up -d`
+backend and frontend; keep a copy of the VM's four `data/lab_*` files, copy those
+of `export-dative3` over them; load. The way back is to load the kept files,
+before rolling back any code (the old backend would show `dat` rows with
+nominative articles). Migration 025 can stay.
