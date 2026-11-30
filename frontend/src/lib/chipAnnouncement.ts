@@ -11,5 +11,5 @@ export function openChipAnnouncement(chipText: string | null): string {
 export function nextChipAnnouncement(previous: string, chipText: string | null): string {
     const text = openChipAnnouncement(chipText);
     if (text === '') return '';
-    return previous === text ? `${text} ` : text;
+    return previous === text ? `${text}\u00A0` : text;
 }
