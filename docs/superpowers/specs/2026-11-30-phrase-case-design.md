@@ -1,6 +1,6 @@
 # Case on phrases: "auf die Frage antworten: Akk."
 
-Status: proposed 2026-11-30. Nothing built.
+Status: approved 2026-11-30. Not built.
 Increment C of three: A = #106, B = #107 (both live), C = this.
 
 ## Why
