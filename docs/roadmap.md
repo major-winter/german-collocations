@@ -16,7 +16,7 @@ version that fits the VM, with evidence, hand-made resources allowed.
 1. **Adverb + verb** (*strikt ablehnen, schmerzlich vermissen*): an "Adverbien"
    group on verb pages from the 3M parses, every line reviewed. 936 of the top
    1,000 verbs get a line; blind precision 82 % by rule against 42 % today. Size
-   **M-L** (the reading). No gate. Status: `proposed`, spec
+   **M-L** (the reading). Status: `approved`, phase 1 read, waiting for the user gate, spec
    `docs/superpowers/specs/2026-12-01-adverb-verb-design.md`.
 2. **Check for adverb + verb** (*stark ablehnen*): today read as adjective + noun
    ("noData" for a noun *ablehnen*, or *Empfehle* for *dringend empfehlen*). Says

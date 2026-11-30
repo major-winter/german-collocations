@@ -54,7 +54,7 @@ A pair without a clean sentence is not a candidate.
 
 ### Task 4: gate file
 
-- [ ] Only when no line is `?`: 200 kept lines, seed 110, `docs/superpowers/specs/2026-12-01-adverb-verb-gate.tsv` with an empty mark column for the user.
+- [x] Only when no line is `?`: 200 kept lines, seed 110, `docs/superpowers/specs/2026-12-01-adverb-verb-gate.tsv` with an empty mark column for the user.
 
 ## Phase 2 (after the gate; planned in detail then)
 
