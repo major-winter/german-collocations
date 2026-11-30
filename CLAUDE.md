@@ -28,9 +28,9 @@ on the 1 GB VM.
 - **word** = surface form (Leipzig `words`); **lemma** = dictionary
   form. Chips show lemmas, examples highlight the surface words (#45).
   Mixing the two causes numerator/denominator bugs (`database/CLAUDE.md` #4).
-- **relation** = grammatical link between headword and partner
-  (verb–object, verb–subject, verb–prep, adj–noun). A new relation gets
-  its own table.
+- **relation** = one of the four verb–noun links: object, dative object,
+  with preposition, subject (`GLOSSARY.md`). A new **kind of partner**
+  (adj–noun, adverb–verb) gets its own table.
 - **logDice** scores window co-occurrence; **LL** (log-likelihood) scores
   lab pairs. The scales aren't comparable — never merge their rankings.
 - **Proper-noun partners are dropped per lemma**, not per token (#56, #57).
