@@ -2,6 +2,7 @@ import { createReadStream } from 'node:fs';
 import { createInterface } from 'node:readline';
 import path from 'node:path';
 import { Client } from 'pg';
+import { assertSameCorpus } from '../src/corpus.ts';
 
 const BATCH_SIZE = 1000;
 
@@ -275,8 +276,11 @@ async function run(): Promise<void> {
     const rows = await readWordLemmaRows(filePath);
     console.log(`read ${rows.length.toLocaleString()} rows`);
 
-    const lemmaIdByText = await upsertLemmasAndBuildMap(client, rows);
     const wordIdByText = await loadWordIdMap(client);
+    const matchedRows = rows.filter((row) => wordIdByText.has(row.word)).length;
+    assertSameCorpus({ matched: matchedRows, total: rows.length }, 'word_lemma.tsv');
+
+    const lemmaIdByText = await upsertLemmasAndBuildMap(client, rows);
 
     const { matched, skipped } = await processRows(client, wordIdByText, lemmaIdByText, rows);
 

@@ -10,6 +10,8 @@ it only costs context when relevant.
    numeric ID means a different word in the `100K` vs `1M` packages.
    A corpus package upgrade is always `TRUNCATE ... CASCADE` + full
    reload, never incremental — see decision #37.
+   `CORPUS_PREFIX` has no default and the loaders refuse a mix (#111,
+   production once ran the 100K words with 1M pair counts).
 3. **A view that re-aggregates another `DISTINCT ON` view by a
    *different* key isn't push-down-able**, even with an index on that
    key present — Postgres has to materialize the whole underlying view

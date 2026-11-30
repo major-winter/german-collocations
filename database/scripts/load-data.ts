@@ -2,10 +2,10 @@ import { Client } from "pg";
 import { createReadStream } from "node:fs";
 import { createInterface } from "node:readline";
 import path from "node:path";
+import { requireCorpusPrefix } from "../src/corpus.ts";
 import { isNonAlphabetic, isStopword } from "../src/filters.ts";
 
 const DATA_DIR = process.env.DATA_DIR ?? "/data";
-const CORPUS_PREFIX = process.env.CORPUS_PREFIX ?? "deu_news_2025_100K";
 const BATCH_SIZE = 1000;
 
 type WordRow = [id: number, word: string, frequency: number];
@@ -134,13 +134,18 @@ async function main(): Promise<void> {
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set");
 
-  const wordsFile = path.join(DATA_DIR, `${CORPUS_PREFIX}-words.txt`);
-  const coFile = path.join(DATA_DIR, `${CORPUS_PREFIX}-co_n.txt`);
+  const corpusPrefix = requireCorpusPrefix(process.env);
+  const wordsFile = path.join(DATA_DIR, `${corpusPrefix}-words.txt`);
+  const coFile = path.join(DATA_DIR, `${corpusPrefix}-co_n.txt`);
 
   const client = new Client({ connectionString: url });
   await client.connect();
 
   try {
+    // Never on top of another load: ids differ between packages (#37, #111).
+    const { rows } = await client.query<{ loaded: boolean }>("SELECT EXISTS (SELECT 1 FROM words) AS loaded");
+    if (rows[0].loaded) throw new Error("words is not empty; a corpus load starts from an empty database (#37)");
+
     console.log("Loading words...");
     const { count: wordCount, validIds } = await loadWords(client, wordsFile);
     console.log(`Loaded ${wordCount} words.`);

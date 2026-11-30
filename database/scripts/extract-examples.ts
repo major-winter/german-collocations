@@ -2,6 +2,7 @@ import { createReadStream } from "fs";
 import path from "path";
 import { Client } from "pg";
 import { createInterface } from "readline";
+import { assertWordsFromCorpus, requireCorpusPrefix } from "../src/corpus.ts";
 
 interface CollocationPair {
   leftWordId: number;
@@ -291,17 +292,26 @@ async function main(): Promise<void> {
   if (!url) throw new Error('DATABASE_URL is not set');
 
   const dataDir = process.env.DATA_DIR ?? '/data';
-  // Decision #37: the live DB has been on the 1M package since the corpus
-  // upgrade, and Leipzig sentence/word IDs aren't stable across package
-  // sizes - defaulting to 100K here would silently produce IDs that don't
-  // match what's already loaded.
-  const corpusPrefix = process.env.CORPUS_PREFIX ?? 'deu_news_2025_1M';
+  const corpusPrefix = requireCorpusPrefix(process.env);
 
   const client = new Client({ connectionString: url });
 
   try {
     await client.connect();
     console.log('Connected to database');
+
+    // Before the TRUNCATE below: the sentences must come from the package the
+    // words came from. 1,000 words spread over the id range are enough (#111).
+    const sample = await client.query<{ id: number; word: string }>(
+      `SELECT id, word FROM (SELECT id, word, row_number() OVER (ORDER BY id) AS n, count(*) OVER () AS total FROM words) w
+       WHERE n % GREATEST(total / 1000, 1) = 0`,
+    );
+    const wordsPath = path.join(dataDir, `${corpusPrefix}-words.txt`);
+    await assertWordsFromCorpus(
+      new Map(sample.rows.map((row) => [row.id, row.word])),
+      createInterface({ input: createReadStream(wordsPath, 'utf8'), crlfDelay: Infinity }),
+      wordsPath,
+    );
 
     // Full re-selection, not additive: ranking needs every matching
     // sentence in the corpus compared against a pair's current best 3, so
