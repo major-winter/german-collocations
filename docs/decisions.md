@@ -6368,6 +6368,9 @@ written forms, never from the parser's case):
   determiner (at least 5) are at least 95 % *-en*, and the phrase's own
   determiner cannot be nominative masculine or dative. *-es* of ein/kein/
   possessives is genitive and counts as no evidence. *den* needs the parsed number.
+  A bare ein-word (*sein, kein, unser*) counts only before a neuter noun (found by
+  the final review: *sein Vertrag auflösen* was marked Akk.; 404 pairs lost their
+  mark, those whose noun's gender, from `lab_noun_genders`, is not `das`).
 - Everything else gets no mark, including bare fixed phrases (*in Kraft treten*,
   *in Anspruch nehmen*) and misread subjects (*Antworten bleiben*).
 
@@ -6378,8 +6381,10 @@ written forms, never from the parser's case):
 `labVerbPairsTsv.ts` accepts 7, 9 and 10 columns, so an older export loads NULL;
 API field `phraseCase: { preposition: string | null; case } | null`.
 
-**Numbers.** 70,247 of 106,476 pairs carry a case (Akk. 48,505, Dat. 21,742):
-objects 40,470, one-case 16,412, two-way 12,412, datives 953.
+**Numbers.** 69,843 of 106,476 pairs carry a case (Akk. 48,101, Dat. 21,742):
+objects 40,066, one-case 16,412, two-way 12,412, datives 953. (The gate sample was
+drawn from the 70,247 before the bare ein-word fix; the 404 pairs that lost their mark
+were all objects.)
 
 **Gate (the user, 2026-11-30).** 200 pairs (seed 108): object 60, two-way with
 article 60, two-way bare 40, one-case 20, dative 20; the bar was 57/60, 57/60,
@@ -6393,7 +6398,7 @@ only by the new field. The pair query keeps its plan (index scan on noun,
 about 5 ms). Looked at: *Frage, helfen, warten, beruhen, Schule* at 360 and
 1280 px, light and dark.
 
-**Limits.** About 36,200 pairs show no mark (the corpus does not settle them,
+**Limits.** About 36,600 pairs show no mark (the corpus does not settle them,
 subject pairs, bare fixed phrases). The mark names a case, not a rule: it does not
 say why *in* takes the accusative here.
 
