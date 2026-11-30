@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #108), and add it to the index.
+(next: #109), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -84,6 +84,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#105](#105) Feste Wendungen: a verb page marks article-less preposition + noun units (`fest` flag from a rule and stop-list in `domain/festeWendung.ts`, a labelled "Feste Wendungen" row, no migration)
 - [#106](#106) Prepositions of nouns and adjectives ("Mit Präposition: vor + Dat." on *Angst*, *stolz*): counts from collocation-lab's parses, a rule that proposes and a committed review file that decides, table `word_prepositions` (migration 024); amends #99 and the port of #68
 - [#107](#107) Dative objects (*der Frage nachgehen, Menschen helfen*): relation `dat` in `lab_verb_pairs` (migration 025) from a reviewed list of 95 verbs in collocation-lab, own group on pages, accepted by the check; amends #60, #70 and #102
+- [#108](#108) Case on phrases (*auf die Frage antworten: Akk.*): nullable `lab_verb_pairs.phrase_case` (migration 026), the lab export's tenth column decided from written forms only, shown beside the open phrase; amends #60
 
 ---
 
@@ -6218,8 +6219,8 @@ and 1 miss lookup, 1 check (usage_counts).
 ## 107. Dative objects: "der Frage nachgehen" as a fourth relation, from a reviewed verb list (amends #60, #70 and #102)
 
 **Date.** 2026-11-30. Branch `backend-feature-dative-objects` here and in
-collocation-lab (there on top of `backend-feature-export-government`, neither
-merged). Spec `docs/superpowers/specs/2026-11-29-dative-objects-design.md`,
+collocation-lab (there on top of `backend-feature-export-government`; both
+were merged into main later, the lab's on 2026-11-30). Spec `docs/superpowers/specs/2026-11-29-dative-objects-design.md`,
 approved; second of three increments (#106 first, case on phrases next).
 
 **Why.** The lab dropped objects marked dative and counted objects with no
@@ -6343,3 +6344,65 @@ none; *Jahr* = entsprechen; `zzzqqq` 404; the four target checks are usual as
 `dat`, *einen Überblick haben* usual, *eine Entscheidung machen* unusual; bundle
 contains "im Dativ"; `/wort/helfen` looked at. Backend log clean. Smoke
 requests: 4 lookups, 1 miss, up to 2 page loads and 6 checks (usage_counts).
+
+## 108. Case on phrases: "auf die Frage antworten: Akk." (amends #60)
+
+**Date.** 2026-11-30. Branches `backend-feature-phrase-case` here and in
+collocation-lab. Spec `docs/superpowers/specs/2026-11-30-phrase-case-design.md`,
+approved; third of three increments (#106, #107 before it).
+
+**What.** An open partner shows the case of its phrase after it, in the style of
+the Rektion line (#99): *Fragen beantworten* `Akk.`, *den Menschen helfen* `Dat.`,
+*auf der Annahme beruhen* `auf + Dat.` (`<abbr title>` carries the full name).
+Nothing ranks, filters or checks by it. The check is not corrected
+(*die Frage nachgehen* stays as it was); that is later.
+
+**Rules** (`collocation-lab/src/colloc/phrase_case.py`, decided only from
+written forms, never from the parser's case):
+- `dat` pair: Dativ.
+- `obl` with a one-case preposition: its case, if the phrase starts with the
+  preposition (or a fusion) and its determiner does not contradict it.
+- `obl` with a two-way preposition: at least 3 visible uses, at least 80 % in
+  one case (90 % for a bare noun), and the phrase's own forms agree.
+- `obj`: Akkusativ if the verb's masculine singular active objects with a
+  determiner (at least 5) are at least 95 % *-en*, and the phrase's own
+  determiner cannot be nominative masculine or dative. *-es* of ein/kein/
+  possessives is genitive and counts as no evidence. *den* needs the parsed number.
+  A bare ein-word (*sein, kein, unser*) counts only before a neuter noun (found by
+  the final review: *sein Vertrag auflösen* was marked Akk.; 404 pairs lost their
+  mark, those whose noun's gender, from `lab_noun_genders`, is not `das`).
+- Everything else gets no mark, including bare fixed phrases (*in Kraft treten*,
+  *in Anspruch nehmen*) and misread subjects (*Antworten bleiben*).
+
+**Data.** Lab export gets a tenth column `phrase_case` (empty = none); columns
+1 to 9 and the other three files are byte-identical to the previous export
+(guard). App: `ALTER TABLE lab_verb_pairs ADD COLUMN phrase_case text CHECK
+(... IN ('Akkusativ','Dativ'))` (migration 026, nullable, no rewrite);
+`labVerbPairsTsv.ts` accepts 7, 9 and 10 columns, so an older export loads NULL;
+API field `phraseCase: { preposition: string | null; case } | null`.
+
+**Numbers.** 69,843 of 106,476 pairs carry a case (Akk. 48,101, Dat. 21,742):
+objects 40,066, one-case 16,412, two-way 12,412, datives 953. (The gate sample was
+drawn from the 70,247 before the bare ein-word fix; the 404 pairs that lost their mark
+were all objects.)
+
+**Gate (the user, 2026-11-30).** 200 pairs (seed 108): object 60, two-way with
+article 60, two-way bare 40, one-case 20, dative 20; the bar was 57/60, 57/60,
+38/40, 19/20, 19/20 per class. Passed, 200 of 200 marks right as a case. Four
+phrases are odd though their case is right (*in der Kinder-*, *in Folge*, *in
+Schild*, *in Maße*): phrases from earlier work, not cases.
+
+**Acceptance (dev).** Check answers on 50,000 phrases (every pair with each of
+its verb surface forms) are identical before and after. 23 headword pages differ
+only by the new field. The pair query keeps its plan (index scan on noun,
+about 5 ms). Looked at: *Frage, helfen, warten, beruhen, Schule* at 360 and
+1280 px, light and dark.
+
+**Limits.** About 36,600 pairs show no mark (the corpus does not settle them,
+subject pairs, bare fixed phrases). The mark names a case, not a rule: it does not
+say why *in* takes the accusative here.
+
+**Deploy.** Same order as #107: pull; build `migrate backend frontend
+load-lab-verb-pairs` with `--profile manual`; run `migrate` (026); `up -d --no-deps
+backend frontend`; keep a copy of the VM's `data/lab_*`; copy the `export-case`
+files over them; load. Way back: load the kept files; migration 026 can stay.

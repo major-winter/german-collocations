@@ -27,6 +27,14 @@ export interface CollocationEntry {
 // stehen", nsubj = "die Kritik kommt". Decision #107: dat = "der Frage nachgehen".
 export type VerbNounRelation = 'obj' | 'dat' | 'obl' | 'nsubj';
 
+// Decision #108: the case a pair's phrase shows ("auf die Frage": auf + Akk.),
+// decided offline from its written forms. The preposition is the pair's own
+// (null for an object), since a fused "im" does not say it.
+export interface PhraseCase {
+  preposition: string | null;
+  case: 'Akkusativ' | 'Dativ';
+}
+
 export interface VerbNounPair {
   relation: VerbNounRelation;
   partner: string;      // the other side's lemma
@@ -40,6 +48,9 @@ export interface VerbNounPair {
   voice?: 'active' | 'passive';
   // Decision #105: true on a verb page's article-less preposition + noun unit (zur Verfügung); absent otherwise.
   fest?: true;
+  // Decision #108: null when the corpus does not settle it. Optional in the type so frontend
+  // fixtures written earlier compile; the API always sends it.
+  phraseCase?: PhraseCase | null;
   reflexive?: boolean;  // the lab verb is "sich ..."; the "(sich)"/"sich" in `chip` can be styled without parsing
   score: number;
   frequency: number;

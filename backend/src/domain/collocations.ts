@@ -23,6 +23,7 @@ export interface LabVerbPair {
   nounArticle: string | null; // der/die/das, or null when the lab doesn't know (#69)
   score: number;
   pairFreq: number;
+  phraseCase?: "Akkusativ" | "Dativ" | null; // #108; absent in a fixture written before it
   examples: PairExample[];
 }
 
@@ -44,6 +45,7 @@ export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounP
       phraseNoun: phraseNounWord(pair.phraseNoun),
       voice: passive ? "passive" : "active",
       ...(side === "verb" && isFesteWendung(pair) ? { fest: true as const } : {}),
+      phraseCase: pair.phraseCase ? { preposition: pair.relation === "obl" ? pair.prep : null, case: pair.phraseCase } : null,
       reflexive: pair.verb.startsWith("sich "),
       score: pair.score,
       frequency: pair.pairFreq,

@@ -227,14 +227,14 @@ function buildLabVerbPairsQuery(side: PageSide): string {
     side === "noun" ? "noun = $1" : "(verb = $1 OR verb = 'sich ' || $1)";
   return `
     WITH ranked AS (
-      SELECT relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share,
+      SELECT relation, verb, prep, noun, phrase_noun, score, pair_freq, pmi, noun_share, phrase_case,
         ROW_NUMBER() OVER (PARTITION BY relation ORDER BY score DESC, verb, noun) AS rn
       FROM lab_verb_pairs
       WHERE ${match}
     )
     SELECT r.relation, r.verb, r.prep, r.noun, r.phrase_noun AS "phraseNoun",
       (SELECT g.article FROM lab_noun_genders g WHERE g.noun = r.noun) AS "nounArticle",
-      r.score, r.pair_freq AS "pairFreq",
+      r.score, r.pair_freq AS "pairFreq", r.phrase_case AS "phraseCase",
       ex.sentence, ex.verb_surface AS "verbSurface", ex.noun_surface AS "nounSurface"
     FROM ranked r
     LEFT JOIN lab_verb_pair_examples ex
@@ -394,6 +394,7 @@ interface LabVerbPairRow {
   nounArticle: string | null;
   score: number;
   pairFreq: number;
+  phraseCase: "Akkusativ" | "Dativ" | null;
   sentence: string | null;
   verbSurface: string | null;
   nounSurface: string | null;
@@ -486,6 +487,7 @@ export class PgCollocationStore implements CollocationStore {
         nounArticle: row.nounArticle,
         score: row.score,
         pairFreq: row.pairFreq,
+        phraseCase: row.phraseCase,
         examples: [],
       }),
       (row) =>

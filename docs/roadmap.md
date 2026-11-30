@@ -61,7 +61,9 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
   reviewed verbs. Size **M**. Status: `deployed 2026-11-30` (#107, branch
   backend-feature-dative-objects), spec
   `docs/superpowers/specs/2026-11-29-dative-objects-design.md`.
-  Next from the same plan: case on phrases (`idea`).
+- **Case on phrases** (*auf die Frage antworten: Akk.*): 69,843 pairs marked. Size
+  **M**. Status: `built` (#108, branch backend-feature-phrase-case), spec
+  `docs/superpowers/specs/2026-11-30-phrase-case-design.md`. Not deployed.
 
 ## Gated (decision #71, baseline started 2026-11-27 under #72)
 
