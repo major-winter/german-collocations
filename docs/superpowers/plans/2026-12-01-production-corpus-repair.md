@@ -1,6 +1,7 @@
 # Production corpus repair: plan
 
-Status: for approval. Nothing here has been run on production. Every step marked
+Status: read-only steps approved by the user 2026-12-01 (spot-check, A2). Nothing else is
+approved or has been run on production. Every step marked
 **[VM]** needs the user's go at that time. Background: decision #111.
 
 ## What is wrong (measured 2026-12-01, read-only)
@@ -103,9 +104,14 @@ simulation on dev, before the page's other filters. Pages get cleaner and shorte
   whether the #71 baseline restarts at the switch. Recommended: yes.
 - The other known follow-ups wait for this: adverb + verb before/after pages, the credits.
 
+## Decisions of the user (2026-12-01)
+
+- The #71 baseline restarts at the switch. The gate date moves with it: 2 to 4 weeks from
+  the switch, instead of 2026-12-11.
+- Adverb + verb: the 200 gate lines are marked by a subagent once the repair is done. This
+  replaces the user's own marking in that spec; the marks are a model's, not a person's.
+
 ## Open questions for the user
 
 1. Does the floor stay at 6.3 for the switch? (recommended: yes, decide on the spot-check)
-2. Restart the #71 baseline at the switch? (recommended: yes; it moves the gate from
-   2026-12-11)
-3. When may the outage of seconds happen?
+2. When may the outage of seconds happen?
