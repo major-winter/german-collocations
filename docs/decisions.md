@@ -6467,3 +6467,31 @@ in the composition root.
 
 **Deploy.** Rebuild `backend`, then `up -d` for **all four** services: a changed
 `restart:` recreates `db` and `caddy` too, a short outage. The data volumes stay.
+
+### Follow-up: deployed to production (2026-12-01, #110)
+
+Merged as `8b4a0f8` (`Merge branch 'backend-bug-crash-recovery'`), pushed.
+Production was at `69840a5` (docs plus comment-only frontend edits from `3ca7a48`
+in between; no migration, no runtime change). Built `backend` only (image created
+18:02:01 UTC by the server clock); the frontend image was not rebuilt (only comments
+changed). `up -d` for all services recreated `db`, `backend`, `frontend`, `caddy`
+(started 18:02:17 to 18:02:24); the `migrate` dependency ran as a no-op (26 of 26
+migrations already applied). Volumes `german_collocations_postgres_data` and
+`german_collocations_caddy_data` unchanged; `words` 166,354 and `lab_verb_pairs`
+106,476 before and after.
+
+Outage: about 10 s (db recreated 18:02:17, backend up 18:02:23, caddy up 18:02:24;
+one 502 from caddy at 18:02:25 with connection refused). My status poller was
+broken, so the figure comes from container start times and the caddy log.
+
+Way back: image `german_collocations-backend:pre110`; `git checkout 69840a5`,
+`docker compose -f compose.prod.yml build backend`, `up -d --no-deps backend`
+(the restart policies would stay unless compose.prod.yml is reverted too).
+
+Checks: all four containers `unless-stopped`, restart count 0; the backend
+container's `index.ts` contains the listener; `/` 200; *Entscheidung* 200 with
+*treffen*; `zzzqqq` 404; `/api/check?q=Sport machen` 200; certificate
+(Let's Encrypt) valid until 2027-02-10; no error in backend or db logs. Nothing was
+crashed in production. Smoke traffic in `usage_counts` (2026-11-30): about 245
+`word_page` (a 240-request poller and 3 smoke lookups, minus failures during the
+outage) and 1 `check`.
