@@ -1,6 +1,7 @@
 name: german_collocations
 services:
   db:
+    restart: unless-stopped
     image: postgres:18
     container_name: collocations-db
     environment:
@@ -41,6 +42,7 @@ services:
     profiles: ['manual']       # keeps it from running on every `up`
 
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -51,6 +53,7 @@ services:
       DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
 
   frontend:
+    restart: unless-stopped
     build: 
       context: .
       dockerfile: frontend/Dockerfile.prod
@@ -62,6 +65,7 @@ services:
         VITE_IMPRESSUM_EMAIL: ${IMPRESSUM_EMAIL:-}
 
   caddy:
+    restart: unless-stopped
     image: caddy:2
     ports:
       - '80:80'

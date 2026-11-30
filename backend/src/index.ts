@@ -17,6 +17,10 @@ const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL is not set");
 
 const pool = new Pool({ connectionString: url });
+// Without a listener an idle connection that drops (a db restart) is an
+// uncaught 'error' event and kills the process. The pool discards the
+// broken client itself and connects again on the next query (#110).
+pool.on("error", (error) => console.error("idle database connection lost:", error.message));
 
 const usage = new PgUsageCounter(pool);
 
