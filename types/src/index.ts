@@ -141,7 +141,7 @@ export type CollocationCheck =
       noun: string;          // the noun page to open
       verbTyped: string;     // the verb token as typed ("macht")
       verb: string | null;   // the lab verb lemma, null when unknown
-      relation: 'obj';
+      relation: 'obj' | 'dat'; // 'dat' only when usual as a dative object (#107)
       verdict: CheckVerdict;
       matched: CheckPhrase | null;  // the matched pair as written, only when usual
       suggestions: CheckPhrase[];

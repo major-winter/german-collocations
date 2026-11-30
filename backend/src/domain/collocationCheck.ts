@@ -321,9 +321,9 @@ export interface Judgement {
   suggestions: CheckPhrase[];
 }
 
-export function checkPhraseOf(pair: CheckPair): CheckPhrase {
+export function checkPhraseOf(pair: CheckPair, relation: "obj" | "dat" = "obj"): CheckPhrase {
   return {
-    phrase: phraseOf("obj", pair.verb, pair.phraseNoun, pair.noun),
+    phrase: phraseOf(relation, pair.verb, pair.phraseNoun, pair.noun),
     nounWord: phraseNounWord(pair.phraseNoun),
     partnerWord: baseOf(pair.verb),
   };
@@ -338,8 +338,17 @@ function isSubjectError(pair: CheckPair): boolean {
   );
 }
 
-/** The verdict on `verb` (a base lemma, no "sich") with a noun whose object pairs come best-first. */
-export function judge(verb: string | null, sich: boolean, pairs: CheckPair[], reflexiveDropped = false): Judgement {
+/**
+ * The verdict on `verb` (a base lemma, no "sich") with a noun whose pairs of
+ * one relation (object, or dative since #107) come best-first.
+ */
+export function judge(
+  verb: string | null,
+  sich: boolean,
+  pairs: CheckPair[],
+  reflexiveDropped = false,
+  relation: "obj" | "dat" = "obj",
+): Judgement {
   const kept = pairs.filter((p) => !isSubjectError(p));
   if (kept.length === 0) return { verdict: "noData", matched: null, suggestions: [] };
 
@@ -359,12 +368,12 @@ export function judge(verb: string | null, sich: boolean, pairs: CheckPair[], re
     return {
       verdict: "unusual",
       matched: null,
-      suggestions: kept.slice(0, UNUSUAL_SUGGESTIONS).map(checkPhraseOf),
+      suggestions: kept.slice(0, UNUSUAL_SUGGESTIONS).map((p) => checkPhraseOf(p, relation)),
     };
   }
   return {
     verdict: "usual",
-    matched: checkPhraseOf(kept[index]),
-    suggestions: kept.slice(0, Math.min(index, USUAL_SUGGESTIONS)).map(checkPhraseOf),
+    matched: checkPhraseOf(kept[index], relation),
+    suggestions: kept.slice(0, Math.min(index, USUAL_SUGGESTIONS)).map((p) => checkPhraseOf(p, relation)),
   };
 }

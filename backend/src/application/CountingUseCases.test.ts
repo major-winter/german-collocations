@@ -78,3 +78,10 @@ test("a slow counter does not delay the response", async () => {
   const check = new CountingCheckCollocation({ check: async () => parsed }, counter, quiet);
   assert.equal(await check.check("Sport machen"), parsed); // would never resolve if awaited
 });
+
+test("a dative check is counted as check, like the object check (#107)", async () => {
+  const { counter, kinds } = recorder();
+  const dative = { parsed: true, relation: "dat" } as unknown as CollocationCheck;
+  await new CountingCheckCollocation({ check: async () => dative }, counter, quiet).check("der Frage nachgehen");
+  assert.deepEqual(kinds, ["check"]);
+});

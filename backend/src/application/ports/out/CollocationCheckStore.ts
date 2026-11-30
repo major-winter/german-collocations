@@ -20,6 +20,8 @@ export interface CollocationCheckStore {
   findVerbCandidates(surface: string): Promise<VerbCandidate[]>;
   /** All of a noun's lab object pairs, best-first. */
   findObjectPairs(noun: string): Promise<CheckPair[]>;
+  /** All of a noun's lab dative pairs, best-first; subjectScore and verbObjectShare are null (#107). */
+  findDativePairs(noun: string): Promise<CheckPair[]>;
   /** All of a noun's lab prepositional (obl) pairs, best-first (#76). */
   findOblPairs(noun: string): Promise<OblPair[]>;
   /** The attributive lemma a lowercase typed form stands for, null when none of its lemmas is one (#74). */
