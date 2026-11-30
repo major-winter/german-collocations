@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CollocationResponse, VerbNounPair, VerbNounRelation } from '@collocations/types';
-import { groupCount, groupHeadings, groupPairs, hasAnyResults, isThinPage, headingParts, initialOpen, openAfterClick } from './verbNounGroups.ts';
+import { groupCount, groupHeadings, groupPairs, hasAnyResults, isThinPage, headingParts, initialOpen, openAfterClick, RELATION_ORDER } from './verbNounGroups.ts';
 
 function pair(relation: VerbNounRelation, partner: string): VerbNounPair {
   return {
@@ -100,4 +100,24 @@ test('groupCount: verb-noun groups plus word-class sections, as the page shows t
   };
   assert.equal(groupCount(page), 4); // obj, nsubj, adjective, other
   assert.equal(groupCount({ word: 'x', collocations: [], verbNounPairs: null }), 0);
+});
+
+test('the dative group comes right after the object group (#107)', () => {
+  assert.deepEqual(RELATION_ORDER, ['obj', 'dat', 'obl', 'nsubj']);
+  const groups = groupPairs([pair('nsubj', 'a'), pair('obl', 'b'), pair('dat', 'c'), pair('obj', 'd')]);
+  assert.deepEqual(groups.map((g) => g.relation), ['obj', 'dat', 'obl', 'nsubj']);
+});
+
+test('dative headings on both pages, the noun in its colour (#107)', () => {
+  assert.equal(groupHeadings('noun', 'Frage').dat, 'Frage im Dativ + Verb');
+  assert.equal(groupHeadings('verb', 'helfen').dat, 'Substantiv im Dativ + helfen');
+  assert.deepEqual(headingParts('verb', 'helfen').dat, [
+    { text: 'Substantiv', noun: true },
+    { text: ' im Dativ + helfen', noun: false },
+  ]);
+});
+
+test('a page without an object group opens on the dative one (#107)', () => {
+  const open = initialOpen(groupPairs([pair('obl', 'bei der Arbeit'), pair('dat', 'Menschen')]));
+  assert.deepEqual(open, { obj: null, dat: 0, obl: null, nsubj: null });
 });

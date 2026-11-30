@@ -275,7 +275,7 @@ function WordPage({
                     word={state.data.word}
                     lemma={state.data.verbNounPairs.lemma}
                     showHint={
-                        state.data.verbNounPairs.pairs.some((p) => p.relation === "obj" || p.relation === "obl") ||
+                        state.data.verbNounPairs.pairs.some((p) => p.relation !== "nsubj") ||
                         state.data.collocations.some((c) => c.section === "adjective")
                     }
                     hintExample={checkHintExample(state.data.verbNounPairs.pairs)}

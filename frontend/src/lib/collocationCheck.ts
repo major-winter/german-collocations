@@ -117,9 +117,10 @@ export function historyStateWithoutCheck(state: unknown): Record<string, unknown
     return { ...rest, usr: null };
 }
 
-/** The phrase the card's hint offers to check (#77): the best object pair, else the best prepositional one. */
+/** The phrase the card's hint offers to check (#77): the best object pair, else the best dative one (#107), else the best prepositional one. */
 export function checkHintExample(pairs: Pick<VerbNounPair, 'relation' | 'phrase'>[]): string | null {
-    return (pairs.find((p) => p.relation === 'obj') ?? pairs.find((p) => p.relation === 'obl'))?.phrase ?? null;
+    const best = (relation: VerbNounPair['relation']) => pairs.find((p) => p.relation === relation);
+    return (best('obj') ?? best('dat') ?? best('obl'))?.phrase ?? null;
 }
 
 /** The URL search that runs a check on the current noun page (a tapped suggestion, the hint's example). */
