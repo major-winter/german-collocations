@@ -1,6 +1,6 @@
 # Adverb + verb: "strikt ablehnen", "schmerzlich vermissen"
 
-Status: draft for approval (product-builder, 2026-12-01). Nothing is built.
+Status: approved by the user on 2026-12-01 with the changes under "Decisions of the user". Nothing is built.
 
 ## Why
 
@@ -173,15 +173,20 @@ image; the tables can stay. No Datenschutz change.
   review order is by LL, so the worst errors are read first.
 - A corpus change means reviewing new candidates; earlier verdicts stay.
 
-## Open questions for the user
+## Decisions of the user (2026-12-01)
 
-1. May the group replace "Adjektive" and "Sonstige" on verb pages with three or more
-   reviewed pairs? (recommended; amends #79's grouping on verb pages)
-2. Is the gate 190 of 200 right, and will you read the 200 lines?
-3. Include the adverb side (*strikt + Verb*) in the first build? (recommended, about a
-   day; it can be cut)
+These override the text above where they differ.
+
+1. Approach 3: Claude reads every candidate line first.
+2. Gate: the user reads 200 random kept lines (seed 110), >= 190 right, before
+   anything is in the app.
+3. **Replacing "Adjektive" and "Sonstige" is not approved yet.** Until it is, both
+   groups stay and only duplicates are left out. The user decides after seeing
+   before/after pages for about 20 verbs (the acceptance 2 list).
+4. **The adverb side is not approved yet.** Measure its query first (*stark*, 133
+   verbs, EXPLAIN (ANALYZE, BUFFERS)); the user decides on the numbers.
 
 ## Left to the builder
 
-Names, column order, the exact drop lists (start from the two lists described
-above, re-derived from the candidates), the minimum shown on the adverb side.
+Names, column order, the exact drop lists (start from the probe's, in
+`2026-12-01-adverb-verb-probe/filt.py`; it imports `rank.py` there and is kept as a record, not run), the minimum shown on the adverb side.
