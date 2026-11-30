@@ -83,9 +83,19 @@ Database and loader pitfalls are in `database/CLAUDE.md`.
 
 ## Philosophy — read before proposing a change
 
-- **"Boring and minimal."** Prefer the standard, well-documented
-  choice over the more powerful/interesting one, unless there's a
-  concrete reason this project needs the extra power.
+- **"Learner first, ambition earned."** (#109) Start from what the learner
+  can do or trust afterwards that they couldn't before, then propose the
+  strongest version of it, even if it needs a new technique, dependency
+  or hand-made resource. It earns its place with two things:
+  - **Evidence of gain:** a probe on real headwords or a working
+    prototype, compared with the simplest alternative. When the gain
+    is equal, the simpler one wins.
+  - **A cost that fits:** measured memory, CPU and disk on the 1 GB VM.
+    Put heavy work in the offline pipeline, where the laptop can afford
+    large models and long runs; serve precomputed, indexed results.
+
+  A wrong collocation costs a learner more than a missing one: where the
+  data is unsure, show nothing.
 - **Additive over modifying.** New features get their own table where
   reasonable, rather than altering existing tables — especially
   `words`, which has two `STORED GENERATED` columns and triggers a
