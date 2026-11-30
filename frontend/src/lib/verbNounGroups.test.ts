@@ -13,6 +13,7 @@ function pair(relation: VerbNounRelation, partner: string): VerbNounPair {
 test('noun page headings', () => {
   assert.deepEqual(groupHeadings('noun', 'Kritik'), {
     obj: 'Kritik + Verb',
+    dat: 'Kritik im Dativ + Verb',
     obl: 'Präposition + Kritik + Verb',
     nsubj: 'Kritik als Subjekt',
   });
@@ -21,6 +22,7 @@ test('noun page headings', () => {
 test('verb page headings', () => {
   assert.deepEqual(groupHeadings('verb', 'üben'), {
     obj: 'Substantiv + üben',
+    dat: 'Substantiv im Dativ + üben',
     obl: 'Präposition + Substantiv + üben',
     nsubj: 'Substantiv als Subjekt',
   });
@@ -68,10 +70,10 @@ test('heading parts mark the noun, so it can be blue', () => {
 });
 
 test('clicking the open chip keeps it open; clicking another opens that one', () => {
-  const open = { obj: 2, obl: 0, nsubj: null };
-  assert.deepEqual(openAfterClick(open, 'obj', 2), { obj: 2, obl: 0, nsubj: null });
-  assert.deepEqual(openAfterClick(open, 'obj', 4), { obj: 4, obl: 0, nsubj: null });
-  assert.deepEqual(openAfterClick(open, 'nsubj', 1), { obj: 2, obl: 0, nsubj: 1 });
+  const open = { obj: 2, dat: null, obl: 0, nsubj: null };
+  assert.deepEqual(openAfterClick(open, 'obj', 2), { obj: 2, dat: null, obl: 0, nsubj: null });
+  assert.deepEqual(openAfterClick(open, 'obj', 4), { obj: 4, dat: null, obl: 0, nsubj: null });
+  assert.deepEqual(openAfterClick(open, 'nsubj', 1), { obj: 2, dat: null, obl: 0, nsubj: 1 });
 });
 
 test('isThinPage: some partners, but fewer than THIN_PAGE_MAX (#79 floor)', () => {

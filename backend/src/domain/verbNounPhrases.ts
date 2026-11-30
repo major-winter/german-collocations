@@ -47,7 +47,8 @@ export function phraseOf(
  * carry the "sich" ("sich die Frage", "die Information (sich)") -
  * otherwise "Frage stellen" and "sich Frage stellen" get two identical
  * chips. A verb page's obj/nsubj chip puts the noun's article, when
- * known, in front of the noun (#69).
+ * known, in front of the noun (#69); a dat chip is the written dative ("der
+ * Frage"), because the known article is the nominative one (#107).
  */
 export function chipOf(
   side: PageSide,
@@ -60,7 +61,7 @@ export function chipOf(
 ): string {
   if (side === "verb") {
     const partner =
-      relation === "obl" ? phraseNoun : nounArticle ? `${nounArticle} ${noun}` : noun;
+      relation === "obl" || relation === "dat" ? phraseNoun : nounArticle ? `${nounArticle} ${noun}` : noun;
     if (!verb.startsWith(REFLEXIVE_PREFIX)) return partner;
     return relation === "nsubj" ? `${partner} (sich)` : `${REFLEXIVE_PREFIX}${partner}`;
   }

@@ -39,7 +39,7 @@ export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounP
       relation: pair.relation,
       partner: side === "noun" ? pair.verb : pair.noun,
       chip: chipOf(side, pair.relation, pair.verb, pair.phraseNoun, pair.noun, pair.nounArticle, participle),
-      chipArticle: side === "verb" && pair.relation !== "obl" ? pair.nounArticle : null,
+      chipArticle: side === "verb" && pair.relation !== "obl" && pair.relation !== "dat" ? pair.nounArticle : null,
       phrase: phraseOf(pair.relation, pair.verb, pair.phraseNoun, pair.noun, participle),
       phraseNoun: phraseNounWord(pair.phraseNoun),
       voice: passive ? "passive" : "active",

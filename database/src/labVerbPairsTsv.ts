@@ -8,7 +8,8 @@
 // pmi and noun_share (decision #102) are optional: an export from before
 // the lab wrote them has 7 columns and loads as NULL (the lookup then shows
 // the pair); 9 columns carry both. Any other count is malformed.
-// prep is empty unless relation is 'obl'. A malformed line parses to
+// prep is empty unless relation is 'obl'; a 'dat' phrase_noun is the written
+// dative ("der Frage", #107). A malformed line parses to
 // null; load-lab-verb-pairs.ts counts those and refuses the whole load
 // when there are too many (assertLoadable), rather than half-replacing
 // the live pairs with a truncated or garbled export.
@@ -18,7 +19,7 @@
 // line boundary (an interrupted copy) has no malformed lines, so only
 // the manifest catches it (assertMatchesManifest).
 
-export const RELATIONS = ['obj', 'obl', 'nsubj'] as const;
+export const RELATIONS = ['obj', 'dat', 'obl', 'nsubj'] as const;
 export type Relation = (typeof RELATIONS)[number];
 
 export interface LabVerbPairRow {

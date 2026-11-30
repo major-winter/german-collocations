@@ -111,3 +111,11 @@ test('refuses files whose line counts differ from the manifest', () => {
   assert.throws(() => assertMatchesManifest(manifest, 122454, 0, 7194), /examples.*0.*364,370/);
   assert.throws(() => assertMatchesManifest(manifest, 122454, 364370, 0), /genders.*0.*7,194/);
 });
+
+test('a dative pair and its example parse, an unknown relation does not (#107)', () => {
+  const row = parsePairLine('dat\tnachgehen\t\tFrage\tder Frage\t812.400\t153\t7.100\t0.01000');
+  assert.equal(row?.relation, 'dat');
+  assert.equal(row?.phraseNoun, 'der Frage');
+  assert.equal(parseExampleLine('dat\tnachgehen\t\tFrage\t1\tEr ging der Frage nach.\tging\tFrage')?.relation, 'dat');
+  assert.equal(parsePairLine('gen\tgedenken\t\tOpfer\tder Opfer\t812.400\t153\t7.100\t0.01000'), null);
+});

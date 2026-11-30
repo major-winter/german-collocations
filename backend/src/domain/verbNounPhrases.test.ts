@@ -74,3 +74,15 @@ test('phraseNounWord is the written noun', () => {
   assert.equal(phraseNounWord('Entscheidungen'), 'Entscheidungen');
   assert.equal(phraseNounWord('in der Kritik'), 'Kritik');
 });
+
+test('a dative chip on a verb page is the written dative, never the nominative article (#107)', () => {
+  assert.equal(chipOf('verb', 'dat', 'nachgehen', 'der Frage', 'Frage', 'die'), 'der Frage');
+  assert.equal(chipOf('verb', 'dat', 'sich widmen', 'der Frage', 'Frage', 'die'), 'sich der Frage');
+  assert.equal(chipOf('noun', 'dat', 'nachgehen', 'der Frage', 'Frage', 'die'), 'nachgehen');
+  assert.equal(chipOf('noun', 'dat', 'sich widmen', 'der Frage', 'Frage', 'die'), 'sich widmen');
+});
+
+test('phraseOf writes a dative pair with its dative form (#107)', () => {
+  assert.equal(phraseOf('dat', 'nachgehen', 'der Frage', 'Frage'), 'der Frage nachgehen');
+  assert.equal(phraseOf('dat', 'sich widmen', 'der Frage', 'Frage'), 'sich der Frage widmen');
+});
