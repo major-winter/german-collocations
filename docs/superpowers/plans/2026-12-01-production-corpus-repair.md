@@ -62,9 +62,13 @@ simulation on dev, before the page's other filters. Pages get cleaner and shorte
 2. Compare every table **outside** the corpus between dev and production by row count and
    `sum(hashtext(t::text)::bigint)`: `lab_*`, `verb_forms`, `noun_forms`,
    `adjective_forms`, `noun_compounds`, `word_prepositions`, `schema_migrations`. **[VM, read-only]**
-   Any difference: stop, load dev from the file production uses, start again. Compare
+   Any difference: stop, load dev from the file production uses, start again.
+   **Done 2026-12-01:** `lab_verb_pairs` differed in 404 `phrase_case` values (dev predated
+   #108's ein-word fix). Dev reloaded from its file (same md5 as production's); all eight
+   tables now equal. Lemma ids differ, as assumed. Repeat the comparison right before the dump. Compare
    `collocation_examples` by words, not ids.
-3. `pg_dump -Fc -Z6 -d collocations --exclude-table-data=usage_counts`; note the sha256.
+3. `pg_dump -Fc -Z6 -d collocations --exclude-table-data=usage_counts -T lemma_pos`
+   (`lemma_pos` is a leftover view that exists only on dev); note the sha256.
    Nothing of dev's `usage_counts` may travel.
 
 **B. Back up (VM)** **[VM]**
@@ -110,8 +114,11 @@ simulation on dev, before the page's other filters. Pages get cleaner and shorte
   the switch, instead of 2026-12-11.
 - Adverb + verb: the 200 gate lines are marked by a subagent once the repair is done. This
   replaces the user's own marking in that spec; the marks are a model's, not a person's.
+- The floor stays at 6.3 for the switch, decided on the 20-word spot-check: 580 partners on
+  production, 239 on dev, none only on dev. Mostly noise goes (*Trumps, darüber* on
+  *Entscheidung*), some good ones too (*bewusst* on *Entscheidung*, *gegenseitig* on *helfen*);
+  verb pages shrink most (*treffen* 40 to 2). 20 lookups, all on 2026-11-30 UTC.
 
-## Open questions for the user
+## Open question for the user
 
-1. Does the floor stay at 6.3 for the switch? (recommended: yes, decide on the spot-check)
-2. When may the outage of seconds happen?
+1. When may the outage of seconds happen?
