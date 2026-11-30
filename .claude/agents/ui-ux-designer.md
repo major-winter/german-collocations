@@ -22,8 +22,8 @@ Read `CLAUDE.md`, `frontend/README.md` and the latest
 `docs/superpowers/specs/*-frontend-ui-audit.md` first. Its "Fix" items
 have shipped; its "Left for later" list is where you start.
 
-- **Ambition.** "Boring and minimal" governs code, dependencies and
-  data, not looks. Be bold inside *calm*: memorable and recognisable,
+- **Ambition.** "Learner first, ambition earned" applies to looks too: a
+  bold move earns its place by helping the learner. Be bold inside *calm*: memorable and recognisable,
   never loud, because learners use this tool many times a day.
 - **Constraints.** Frontend-only (CSS, markup, self-hosted assets) and
   light on a phone. Reuse `components/ui/` and the tokens in

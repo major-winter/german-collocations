@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #109), and add it to the index.
+(next: #110), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -85,6 +85,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#106](#106) Prepositions of nouns and adjectives ("Mit Präposition: vor + Dat." on *Angst*, *stolz*): counts from collocation-lab's parses, a rule that proposes and a committed review file that decides, table `word_prepositions` (migration 024); amends #99 and the port of #68
 - [#107](#107) Dative objects (*der Frage nachgehen, Menschen helfen*): relation `dat` in `lab_verb_pairs` (migration 025) from a reviewed list of 95 verbs in collocation-lab, own group on pages, accepted by the check; amends #60, #70 and #102
 - [#108](#108) Case on phrases (*auf die Frage antworten: Akk.*): nullable `lab_verb_pairs.phrase_case` (migration 026), the lab export's tenth column decided from written forms only, shown beside the open phrase; amends #60
+- [#109](#109) "Learner first, ambition earned" replaces "boring and minimal"
 
 ---
 
@@ -6428,3 +6429,17 @@ widmen, ... with `Dat.`; *helfen* = den Menschen, ... `Dat.`; *beruhen* = auf de
 Annahme ... with preposition; *auflösen* has *sein Vertrag* without a mark (the
 ein-word fix); the bundle contains the mark; backend log clean.
 
+---
+
+## 109. "Learner first, ambition earned" replaces "boring and minimal"
+
+**Decision (the user, 2026-11-30).** The first philosophy rule in `CLAUDE.md`
+starts from learner gain instead of from the most standard choice. A more
+powerful option is welcome when a probe or prototype shows the gain over the
+simplest alternative and its measured cost fits the VM.
+
+**Why.** The user wants a philosophy that can enhance the app further.
+
+**Unchanged.** The other philosophy rules, the 1 GB VM constraint, the gates in
+#71, and earlier decisions that cite "boring and minimal": they stand until a
+new entry supersedes them.

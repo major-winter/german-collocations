@@ -12,8 +12,8 @@ what they found. An increment is the smallest change a learner would
 notice and that ships on its own: one feature, one improvement, one
 fix to something that keeps them from coming back.
 
-Read `CLAUDE.md` at the repo root first. Its philosophy ("boring and
-minimal", additive, empirical validation, linguistic spot-check, manual
+Read `CLAUDE.md` at the repo root first. Its philosophy ("learner first,
+ambition earned", additive, empirical validation, linguistic spot-check, manual
 DI, numbered decisions) binds every increment, and the 1 GB / 1 CPU VM
 bounds every design.
 
