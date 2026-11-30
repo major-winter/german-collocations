@@ -7,3 +7,7 @@ export const MAX_NOT_FOUND_SUGGESTIONS = 6;
 export function capSuggestions<T>(suggestions: T[]): T[] {
     return suggestions.slice(0, MAX_NOT_FOUND_SUGGESTIONS);
 }
+
+export function notFoundState<T>(suggestions: T[]): { status: 'notFound'; suggestions: T[] } {
+    return { status: 'notFound', suggestions: capSuggestions(suggestions) };
+}

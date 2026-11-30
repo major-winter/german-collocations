@@ -1,5 +1,5 @@
 import { useId, useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { openChipAnnouncement } from '@/lib/chipAnnouncement.ts';
+import { nextChipAnnouncement } from '@/lib/chipAnnouncement.ts';
 import { gewichtSteps } from '@/lib/chipWeight.ts';
 import { panelNeedsScroll } from '@/lib/panelScroll.ts';
 
@@ -35,7 +35,7 @@ export function PartnerChips({ chips, openIndex, onOpen, children }: PartnerChip
     // learner asked for none. Runs after the click's state has rendered.
     function open(chipIndex: number, chipText: string | null) {
         onOpen(chipIndex);
-        setAnnouncement(openChipAnnouncement(chipText));
+        setAnnouncement((previous) => nextChipAnnouncement(previous, chipText));
         requestAnimationFrame(() => {
             const el = panel.current;
             if (!el || !panelNeedsScroll(el.getBoundingClientRect().top, window.innerHeight)) return;

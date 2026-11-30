@@ -20,7 +20,7 @@ import { ADJECTIVE_FORMS_LABEL, adjectiveFormsLine, nounFormsLine } from "../lib
 import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
 import { verbForms } from "../lib/verbForms.ts";
 import { headwordStyle } from "../lib/headword.ts";
-import { capSuggestions } from "../lib/notFoundSuggestions.ts";
+import { notFoundState } from "../lib/notFoundSuggestions.ts";
 
 import { API_BASE_URL } from "../config.ts";
 
@@ -74,7 +74,7 @@ export function Word() {
                         word!,
                         controller.signal,
                     );
-                    setState({ status: "notFound", suggestions: capSuggestions(suggestions) });
+                    setState(notFoundState(suggestions));
                     return;
                 }
 
