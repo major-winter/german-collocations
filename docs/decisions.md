@@ -6764,9 +6764,9 @@ before, they were worded like objects.
 - The check, as agreed: it asks the store for one relation at a time and decides between them,
   and traits would hide that. Only its hint (shown or not, and which phrase) uses the page's traits.
   The card words an unknown checked relation like an object, and that still compiles.
-- The usage kind stays in `CountingUseCases.ts`. The design lists it with the server's traits,
+- The usage kind stays in `CountingUseCases.ts` (the user, 2026-12-01). The design lists it with the server's traits,
   but it is keyed by what can be checked (with `amod`, without `nsubj`) and already fails to
-  compile for a new one; in the domain it would depend on a port. Open: the user's word on this.
+  compile for a new one; in the domain it would depend on a port.
 - `RELATIONS` in `labVerbPairsTsv.ts` and the table's CHECK: the loader is another package, and
   both refuse an unknown relation loudly.
 
