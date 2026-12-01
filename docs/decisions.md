@@ -88,6 +88,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#109](#109) "Learner first, ambition earned" replaces "boring and minimal"
 - [#110](#110) The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
 - [#111](#111) Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
+- [#113](#113) A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
 
 ---
 
@@ -6569,3 +6570,53 @@ database. #79's floor table has not been re-measured; pair counts were right.
 UTC: that day had no counts before the swap, and 2 of its `word_page` are the swap's checks.
 The days to 2026-11-30 measured another app. The gate is 2 to 4 weeks on: 2026-12-15
 to 2026-12-29. Use `WHERE day >= '2026-12-01'` in the #72 query.
+
+---
+
+<a id="113"></a>
+## 113. A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
+
+**Date.** 2026-12-01. Branch `backend-feature-table-loading`. Number 112 is kept for
+adverb + verb. Design: `docs/superpowers/specs/2026-12-01-deepening-design.md`, 1.
+
+**Problem.** Fourteen loader scripts repeated the same stream, batch and insert code, each
+with its own rule for bad rows; the order was prose. #111's guards left a hole: after
+`TRUNCATE words ... CASCADE`, `lemmas` and `lemma_collocations` survive, because no foreign
+key reaches them, so the mix could come back with every guard green.
+
+**Decision.**
+- `load-corpus` builds a new database beside the live one: migrations, the 15 corpus
+  tables, the 8 tables of the other sources, in the order of `CORPUS_STEPS`. Only
+  `usage_counts` is carried over. A failure, Ctrl-C or `docker stop`
+  drops what it created; only SIGKILL leaves it, without its row. The row in
+  `corpus_loads` (package, sha256 of each file; migration 027) is written last.
+- Laptop only: the service is not in `compose.prod.yml`. Production gets a dump **without
+  `usage_counts`** (the carried counts are the laptop's) and a swap of names, as in the #111
+  repair. Check the `corpus_loads` row before the swap.
+- `loadTable` holds the rules: a malformed line, a duplicate key or a row without its word
+  or lemma stops the load. Limits where rows are expected to miss, measured: 2 % for
+  `word_pos` (1.48 %) and `word_lemma` (1.55 %), 0.1 % for the adjective files (0.03 %).
+- `assertOnePackage` compares token totals (within 5 %), because the files of a smaller package
+  pass the limits: their words are a subset. Every adjective pair needs an example and back.
+- The six table loaders still run on a live database, one transaction each, through
+  `replaceTables`. Their 1 % limit on malformed lines is 0 now (measured: none).
+- The eight old corpus scripts, their services and #111's guards are gone.
+
+**Checked.** The old scripts and `load-corpus` each built a 1M database. Against dev by row
+hash, ids compared by text: 14 of 15 corpus tables and the 8 others are equal for both. The
+15th, `lemma_dominant_pos`, differs from dev in 5,358 rows, all ties (same count and
+share, both tags at the top), in the old build as in the new one. `load-corpus` takes 94 s and 934 MB of
+peak memory.
+Refused, with nothing left behind: 100K words with 1M files, a missing file, an
+existing target, the live database as target.
+
+**Not caught.** A file cut short by under about 5 % of its tokens, unless a manifest counts its
+lines. `sentence_simplicity.tsv` of another package with as many sentences: ids run from 1 in
+every package, so the scores fit and the examples are ranked wrongly. The token shares are
+measured on one package; a package of another year may need new values and fails until then.
+
+**Open.** A tie-break for the two dominant tables changes rows a learner can see (the word
+class of some suggestions): the user decides.
+
+**Deploy.** Migration 027 (an additive, empty table) and the loader images. No backend or
+frontend change.

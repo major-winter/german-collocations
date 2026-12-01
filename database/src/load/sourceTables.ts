@@ -1,0 +1,184 @@
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { parseAdjectiveFormsLine } from '../adjectiveFormsTsv.ts';
+import { parseExampleLine, parseGenderLine, parseManifest, parsePairLine } from '../labVerbPairsTsv.ts';
+import { parseNounCompoundsLine } from '../nounCompoundsTsv.ts';
+import { parseNounFormsLine } from '../nounFormsTsv.ts';
+import { parseVerbFormsLine } from '../verbFormsTsv.ts';
+import { loadableRows, parseReview } from '../wordPrepositionsReview.ts';
+import { linesOf } from './corpusTables.ts';
+import { loadTable, type LoadClient, type LoadCounts, type Unloaded } from './tableLoad.ts';
+
+// The tables that do not come from the corpus package. Each is loaded by its
+// own script on a live database (replaceTables) and by a corpus load.
+// All files measured 2026-12-01: no malformed, missing or duplicate row.
+
+export interface Source {
+  /** In the order their rows must be deleted. */
+  tables: readonly string[];
+  load: (client: LoadClient, dataDir: string) => Promise<LoadCounts[]>;
+  /** Figures for the operator, read after the load. */
+  report?: (client: LoadClient) => Promise<string[]>;
+}
+
+/** A parsed row as column values, or malformed. */
+function orMalformed<Row>(row: Row | null, values: (row: Row) => unknown[]): unknown[] | Unloaded {
+  return row === null ? 'malformed' : values(row);
+}
+
+function oneFile<Row>(
+  file: string,
+  table: string,
+  columns: readonly string[],
+  parse: (line: string) => Row | null,
+  values: (row: Row) => unknown[],
+  report?: Source['report'],
+): Source {
+  return {
+    tables: [table],
+    report,
+    load: async (client, dataDir) => [
+      await loadTable(client, {
+        name: file,
+        table,
+        columns,
+        lines: linesOf(path.join(dataDir, file)),
+        read: (line) => orMalformed(parse(line), values),
+      }),
+    ],
+  };
+}
+
+export const verbForms = oneFile(
+  'verb_forms.tsv',
+  'verb_forms',
+  ['verb', 'praesens', 'praeteritum', 'partizip', 'hilfsverb'],
+  parseVerbFormsLine,
+  (r) => [r.verb, r.praesens, r.praeteritum, r.partizip, r.hilfsverb],
+  async (client) => {
+    const { rows } = await client.query<{ verb: string; has_forms: boolean }>(
+      `SELECT v.verb, EXISTS (SELECT 1 FROM verb_forms f WHERE f.verb = v.verb) AS has_forms
+       FROM (SELECT DISTINCT regexp_replace(verb, '^sich ', '') AS verb FROM lab_verb_pairs) v`,
+    );
+    const without = rows.filter((row) => !row.has_forms).map((row) => row.verb);
+    const some = without.length > 0 ? ` (e.g. ${without.slice(0, 15).join(', ')})` : '';
+    return [`${without.length} of ${rows.length} lab verbs have no forms${some}`];
+  },
+);
+
+export const nounForms = oneFile(
+  'noun_forms.tsv',
+  'noun_forms',
+  ['noun', 'genitiv', 'plural', 'kein_plural'],
+  parseNounFormsLine,
+  (r) => [r.noun, r.genitiv, r.plural, r.keinPlural],
+  async (client) => {
+    const { rows } = await client.query<{ missing: number; total: number }>(
+      `SELECT count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM noun_forms f WHERE f.noun = g.noun))::int AS missing,
+              count(*)::int AS total FROM lab_noun_genders g`,
+    );
+    return [`${rows[0].missing} of ${rows[0].total} lab nouns have no forms`];
+  },
+);
+
+export const adjectiveForms = oneFile(
+  'adjective_forms.tsv',
+  'adjective_forms',
+  ['adjective', 'komparativ', 'superlativ'],
+  parseAdjectiveFormsLine,
+  (r) => [r.adjective, r.komparativ, r.superlativ],
+);
+
+export const nounCompounds = oneFile(
+  'noun_compounds.tsv',
+  'noun_compounds',
+  ['head', 'compound', 'frequency'],
+  parseNounCompoundsLine,
+  (r) => [r.head, r.compound, r.frequency],
+  async (client) => {
+    const { rows } = await client.query<{ n: number }>('SELECT count(DISTINCT head)::int AS n FROM noun_compounds');
+    return [`${rows[0].n} heads`];
+  },
+);
+
+/** The committed review files, part of the image (decision #106). */
+export function reviewPath(file: string): string {
+  return path.join(process.env.REVIEWS_DIR ?? path.join(import.meta.dirname, '..', '..', 'reviews'), file);
+}
+
+export const wordPrepositions: Source = {
+  tables: ['word_prepositions'],
+  load: async (client) => {
+    const rows = loadableRows(parseReview(await readFile(reviewPath('word_prepositions.tsv'), 'utf8')));
+    return [
+      await loadTable(client, {
+        name: 'reviews/word_prepositions.tsv',
+        table: 'word_prepositions',
+        columns: ['word_class', 'head', 'rank', 'preposition', 'grammatical_case'],
+        lines: rows.map((_, i) => String(i)),
+        read: (i) => {
+          const row = rows[Number(i)];
+          return [row.wordClass, row.head, row.rank, row.preposition, row.case];
+        },
+      }),
+    ];
+  },
+};
+
+const pairKey = (row: { relation: string; verb: string; prep: string; noun: string }) =>
+  `${row.relation}\t${row.verb}\t${row.prep}\t${row.noun}`;
+
+/**
+ * `colloc export`'s three files (decision #60). A file cut short at a line
+ * boundary has no malformed line, so only the manifest's counts catch it.
+ */
+export const labVerbPairs: Source = {
+  tables: ['lab_verb_pair_examples', 'lab_verb_pairs', 'lab_noun_genders'],
+  load: async (client, dataDir) => {
+    const manifestPath = path.join(dataDir, 'lab_verb_pairs.manifest');
+    const manifest = parseManifest(await readFile(manifestPath, 'utf8').catch(() => ''));
+    if (!manifest) {
+      throw new Error(
+        `no readable manifest at ${manifestPath}: it needs pairs, examples and genders lines; ` +
+          're-export with a `colloc export` that writes lab_noun_genders.tsv and copy all four files',
+      );
+    }
+
+    const keys = new Set<string>();
+    const pairs = await loadTable(client, {
+      name: 'lab_verb_pairs.tsv',
+      table: 'lab_verb_pairs',
+      columns: ['relation', 'verb', 'prep', 'noun', 'phrase_noun', 'score', 'pair_freq', 'pmi', 'noun_share', 'phrase_case'],
+      lines: linesOf(path.join(dataDir, 'lab_verb_pairs.tsv')),
+      expectedLines: manifest.pairs,
+      read: (line) =>
+        orMalformed(parsePairLine(line), (r) => {
+          keys.add(pairKey(r));
+          return [r.relation, r.verb, r.prep, r.noun, r.phraseNoun, r.score, r.pairFreq, r.pmi, r.nounShare, r.phraseCase];
+        }),
+    });
+    const examples = await loadTable(client, {
+      name: 'lab_verb_pair_examples.tsv',
+      table: 'lab_verb_pair_examples',
+      columns: ['relation', 'verb', 'prep', 'noun', 'rank', 'sentence', 'verb_surface', 'noun_surface'],
+      lines: linesOf(path.join(dataDir, 'lab_verb_pair_examples.tsv')),
+      expectedLines: manifest.examples,
+      mayBeEmpty: manifest.examples === 0,
+      read: (line) => {
+        const r = parseExampleLine(line);
+        if (r === null) return 'malformed';
+        if (!keys.has(pairKey(r))) return 'missing';
+        return [r.relation, r.verb, r.prep, r.noun, r.rank, r.sentence, r.verbSurface, r.nounSurface];
+      },
+    });
+    const genders = await loadTable(client, {
+      name: 'lab_noun_genders.tsv',
+      table: 'lab_noun_genders',
+      columns: ['noun', 'article'],
+      lines: linesOf(path.join(dataDir, 'lab_noun_genders.tsv')),
+      expectedLines: manifest.genders,
+      read: (line) => orMalformed(parseGenderLine(line), (r) => [r.noun, r.article]),
+    });
+    return [pairs, examples, genders];
+  },
+};

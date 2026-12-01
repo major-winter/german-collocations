@@ -20,7 +20,7 @@ Output format (tab-separated):
 
 Raw counts are written, not a baked-in "is this simple" boolean - keeping
 the threshold decision in the downstream loader (database/scripts/
-extract-examples.ts) means it can be retuned without repaying the cost of
+examples.ts) means it can be retuned without repaying the cost of
 a full corpus parse.
 """
 
@@ -62,7 +62,7 @@ def read_sentences(input_path: Path):
 
     Deliberately a generator, not a list: at 1M lines this keeps memory
     flat, matching the streaming pattern already used in tag_words.py and
-    database/scripts/extract-examples.ts.
+    database/src/load/examples.ts.
 
     Malformed lines (missing the id\tsentence tab, or a non-integer id)
     are skipped with a warning rather than crashing the whole run.
