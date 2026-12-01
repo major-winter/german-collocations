@@ -6668,27 +6668,34 @@ announcement did not count them.
   home page's sample uses the same groups. The API is unchanged.
 - Every listed group is announced. Compounds are still no partners: they do not count for
   "thin" or "no partners".
-- A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
+
+**Open: for the user to confirm before the merge.** A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
   compounds in the sample: *Macher*, *Inspektion*). Counting them would announce "1 Gruppe mit Partnern" on a page that
-  says nothing was found.
-- A pair is reflexive when the API says so, not when its chip contains "sich".
+  says nothing was found. `GLOSSARY.md` (Group) counts every group and does not have the exception.
+
+**Also decided.** A pair is reflexive when the API says so, not when its chip contains "sich".
 
 **Measured.** 6,885 words looked up in process (all lab verbs, all compound heads, the 3,000
 most frequent lemmas): `reflexive` equals the chip text on all 23,254 pairs of 2,954 verb pages.
 
 **Checked.** Old and new build on 39 saved responses, the home page and a not-found page: the
-DOM after loading, after each of 1,019 chip clicks and after each jump, plus screenshots at
+production build's DOM after loading, after each of 1,019 chip clicks and after each jump, plus screenshots at
 1100 and 390 px. Only the announced count differs, on pages with partners and compounds; bare wrapper
 `<div>`s are ignored. Screenshots are equal up to 1 of 255 grey levels, the noise between two
 runs of the old build.
 
-**Tests.** 25 tests of the finished page, 11 of them on real trimmed responses, replace the 29
-of the six helpers. Obsolete, because what they tested is gone: that a block's React keys differ
-(2), that a heading part is marked as the noun (its colour went with #103), `openGroupChip` and
+**Tests.** 30 tests of the finished page, 11 of them on real trimmed responses, replace the 29
+of the six helpers and one of `wordClass.ts`. Obsolete, because what they tested is gone: that a
+block's React keys differ (2), that a chip's text makes it reflexive (the API field does), that a heading part is marked as the noun (its colour went with #103), `openGroupChip` and
 `openAfterClick` (one `useState` per group now), and `partnerSection` in `wordClass.ts` (the
 strip has had no colours since #103).
 
-**Not caught.** The clicks and the rendering have no test in the repo; the comparison above was
-a one-off.
+Two refetches of one word with different data (a load in between) were tried in the browser: one
+chip stays open, as before. The reviewer compared 20,000 random responses (markup), dark mode,
+320 px and the keyboard on the code before that last fix: no other difference.
+
+**Not caught.** The clicks and the rendering have no test in the repo (a component that opens
+nothing, or `Word.tsx` announcing another count, passes `npm test`); the comparisons above were
+one-offs. Screenshots are in light mode and cut at 2,400 px.
 
 **Deploy.** Frontend only.

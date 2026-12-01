@@ -33,7 +33,7 @@ export function Home() {
             </p>
             {/* A static sample of the real result, so the page shows what a lookup gives. */}
             {pairGroups(HOME_SAMPLE).map((group) => (
-                <PartnerGroup key={group.id} word={HOME_SAMPLE.lemma} group={group} />
+                <PartnerGroup key={group.id} word={HOME_SAMPLE.lemma} group={group} startsOpen={group.first} />
             ))}
             <section className="sect" aria-label="Zum Beispiel">
                 <p aria-hidden="true" className="sect-label text-muted-foreground">Zum Beispiel</p>

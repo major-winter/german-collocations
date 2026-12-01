@@ -202,3 +202,36 @@ test('compounds need a noun page: without one nothing is listed or announced', (
     const response = { ...page('noun', []), verbNounPairs: null, compounds: [{ lemma: 'Xhaus', frequency: 1 }] };
     assert.deepEqual(wordPage(response), { groups: [], notice: 'empty', announcedGroups: 0 });
 });
+
+test('a noun page without pairs opens its first word class (#83)', () => {
+    const groups = wordPage(page('noun', [], [entry('adjective'), entry('other')])).groups;
+    assert.deepEqual(groups.map((group) => group.kind === 'partners' && group.first), [true, false]);
+});
+
+test('compounds end in the lemma, also when an inflected form was searched', () => {
+    const group = wordPage({ ...PAGES.Vertrag, word: 'Vertrags' }).groups.at(-1)!;
+    assert.ok(group.kind === 'compounds');
+    assert.equal(group.headword, 'Vertrag');
+});
+
+test('each chip of a word class opens its own sentences', () => {
+    const entries = [entry('noun', 1, 9), entry('noun', 1, 5)];
+    const [group] = wordPage(page('noun', [], entries)).groups;
+    assert.ok(group.kind === 'partners');
+    assert.deepEqual(group.chips.map((chip) => chip.opens), entries.map((e) => ({ kind: 'entry', entry: e })));
+});
+
+test("the article is a part of its own in a verb page's chip (#69)", () => {
+    const [group] = wordPage(PAGES.treffen).groups;
+    assert.ok(group.kind === 'partners');
+    assert.deepEqual(group.chips[0].label, ['die', ' Entscheidung']);
+});
+
+test('chip keys are distinct inside every group, also for a word shown twice (stehen: fest, fest)', () => {
+    for (const response of Object.values(PAGES)) {
+        for (const group of wordPage(response).groups) {
+            const keys = group.kind === 'partners' ? group.chips.map((chip) => chip.key) : [];
+            assert.equal(new Set(keys).size, keys.length, `${response.word} ${group.id}`);
+        }
+    }
+});

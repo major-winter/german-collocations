@@ -140,6 +140,19 @@ export function Word() {
     );
 }
 
+function WordGroups({ word, groups }: { word: string; groups: WordPageData["groups"] }) {
+    // Decided once per word: a group that a refetch adds must not open a second chip.
+    const [openedId] = useState(() => groups.find((group) => group.kind === "partners" && group.first)?.id);
+    return groups.map((group) =>
+        group.kind === "compounds" ? (
+            <CompoundsSection key={group.id} group={group} />
+        ) : (
+            // Decision #103: the first group of the page carries the tap hint.
+            <PartnerGroup key={group.id} word={word} group={group} startsOpen={group.id === openedId} hint={group.first} />
+        ),
+    );
+}
+
 function WordPage({
     state,
     shownWord,
@@ -283,15 +296,8 @@ function WordPage({
                     Zu <i>{data.word}</i> haben wir in unseren Texten noch keine Verbindungen gefunden.
                 </StatusMessage>
             )}
-            {/* Keyed by the word too, so a new word starts with its own open chips. */}
-            {page.groups.map((group) =>
-                group.kind === "compounds" ? (
-                    <CompoundsSection key={`${data.word}:${group.id}`} group={group} />
-                ) : (
-                    // Decision #103: the first group of the page carries the tap hint.
-                    <PartnerGroup key={`${data.word}:${group.id}`} word={data.word} group={group} hint={group.first} />
-                ),
-            )}
+            {/* Keyed by the word, so a new word starts with its own open chips. */}
+            <WordGroups key={data.word} word={data.word} groups={page.groups} />
             {/* Decision #79: rare words keep only well-attested partners, so say why the page is short. */}
             {page.notice === "thin" && (
                 <StatusMessage variant="thin" className="mb-6">

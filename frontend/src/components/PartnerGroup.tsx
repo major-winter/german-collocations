@@ -84,8 +84,19 @@ function chipLabel({ label, mark }: GroupChip) {
  * and tapping the open word keeps it open. Which groups there are and what is
  * in them: lib/wordPage.ts.
  */
-export function PartnerGroup({ word, group, hint = false }: { word: string; group: PartnerGroupData; hint?: boolean }) {
-    const [openIndex, setOpenIndex] = useState<number | null>(group.first ? 0 : null);
+export function PartnerGroup({
+    word,
+    group,
+    startsOpen,
+    hint = false,
+}: {
+    word: string;
+    group: PartnerGroupData;
+    /** Its first word is open when the group appears. */
+    startsOpen: boolean;
+    hint?: boolean;
+}) {
+    const [openIndex, setOpenIndex] = useState<number | null>(startsOpen ? 0 : null);
     const open = openIndex === null ? undefined : group.chips[openIndex]?.opens;
     return (
         <section id={group.id} className="sect">
