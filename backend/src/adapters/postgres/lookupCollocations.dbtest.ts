@@ -658,3 +658,70 @@ test("the phrase case is read for both page sides, and is null for a pair withou
   const verb = (await lookup.lookup("antworten"))!.verbNounPairs!.pairs;
   assert.deepEqual(verb.map((p) => p.phraseCase), [{ preposition: "auf", case: "Akkusativ" }]);
 });
+
+// Decision #118. Twelve tied partners: the list holds ten, so the rule also
+// decides who is in it. They are stored in an order no rule would give.
+const TIED = ["d", "k", "a", "h", "l", "b", "f", "j", "c", "g", "e", "i"];
+const FREQUENT = new Map([["k", 900], ["l", 800]]);
+const TIED_RANKED = ["k", "l", "a", "b", "c", "d", "e", "f", "g", "h"];
+
+async function wordsOf(headword: string): Promise<string[]> {
+  return (await lookup.lookup(headword))!.collocations.map((c) => c.word);
+}
+
+/** Kritik with twelve attributive adjectives, each seen `count` times. */
+async function tiedAdjectives(count: (word: string) => number): Promise<void> {
+  await seed.word("Kritik", { pos: "NOUN" });
+  for (const word of TIED) {
+    await seed.word(word, { pos: "ADJ", frequency: FREQUENT.get(word) });
+    await seed.adjectiveAttribute("Kritik", word, count(word));
+  }
+}
+
+test("tied attributive adjectives: the more frequent first, then alphabetical (#118)", async () => {
+  await tiedAdjectives(() => 5);
+  assert.deepEqual(await wordsOf("Kritik"), TIED_RANKED);
+});
+
+test("a tied adjective without a frequency comes after those with one (#118)", async () => {
+  await tiedAdjectives(() => 5);
+  await db.pool.query(
+    "DELETE FROM lemma_frequency f USING lemmas l WHERE l.id = f.lemma_id AND l.lemma IN ('a', 'b', 'c', 'k')",
+  );
+  assert.deepEqual(await wordsOf("Kritik"), ["l", "d", "e", "f", "g", "h", "i", "j", "a", "b"]);
+});
+
+test("the count decides before the frequency, also who makes the cut (#118)", async () => {
+  await tiedAdjectives((word) => (FREQUENT.has(word) ? 4 : 5));
+  assert.deepEqual(await wordsOf("Kritik"), ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]);
+});
+
+test("tied nouns of an adjective: the more frequent first, then alphabetical (#118)", async () => {
+  await seed.word("scharf", { pos: "ADJ" });
+  for (const word of TIED) {
+    await seed.word(word, { pos: "NOUN", frequency: FREQUENT.get(word) });
+    await seed.adjectiveAttribute(word, "scharf", 5);
+  }
+  assert.deepEqual(await wordsOf("scharf"), TIED_RANKED);
+});
+
+test("tied neighbours by logDice: the more frequent first, then alphabetical (#118)", async () => {
+  await seed.word("heute", { pos: "ADV", frequency: 100 });
+  for (const word of TIED) {
+    // 10 / (100 + 100) = 20 / (100 + 300): the same logDice.
+    const frequent = FREQUENT.has(word);
+    await seed.word(word, { pos: "ADV", frequency: frequent ? 300 : 100 });
+    await seed.collocation("heute", word, frequent ? 20 : 10);
+  }
+  assert.deepEqual(await wordsOf("heute"), TIED_RANKED);
+});
+
+test("logDice decides before the count, also who makes the cut (#118)", async () => {
+  await seed.word("heute", { pos: "ADV", frequency: 100 });
+  for (const word of TIED) {
+    const weak = FREQUENT.has(word);
+    await seed.word(word, { pos: "ADV", frequency: weak ? 900 : 100 });
+    await seed.collocation("heute", word, weak ? 20 : 10);
+  }
+  assert.deepEqual(await wordsOf("heute"), ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]);
+});

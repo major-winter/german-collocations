@@ -139,7 +139,11 @@ const COLLOCATIONS_QUERY = `
   ),
   ranked AS (
     SELECT *,
-      ROW_NUMBER() OVER (PARTITION BY section ORDER BY log_dice DESC) AS rn
+      -- Decision #118. At the same log_dice the pair seen more often has the
+      -- more frequent partner.
+      ROW_NUMBER() OVER (
+        PARTITION BY section ORDER BY log_dice DESC, cooccurrence DESC, word, left_lemma_id, right_lemma_id
+      ) AS rn
     FROM combined
   )
   SELECT r.left_lemma_id AS "leftLemmaId", r.right_lemma_id AS "rightLemmaId",
@@ -180,7 +184,7 @@ const COLLOCATIONS_QUERY = `
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
     AND r.log_dice >= ${MIN_LOG_DICE}
-  ORDER BY r.log_dice DESC
+  ORDER BY r.log_dice DESC, r.rn
 `;
 
 // Decision #102: LL says a pair is associated, not that it is bound. Two
@@ -326,8 +330,14 @@ const ADJECTIVE_ATTRIBUTES_QUERY = `
   ),
   ranked AS (
     SELECT *,
-      ROW_NUMBER() OVER (PARTITION BY section ORDER BY share DESC) AS rn
+      -- Decision #118: tied partners are the rule here (counts are small),
+      -- so the partner's own frequency decides who makes the cut.
+      ROW_NUMBER() OVER (
+        PARTITION BY section ORDER BY share DESC, partner_freq.frequency DESC NULLS LAST, word
+      ) AS rn
     FROM combined
+    LEFT JOIN lemma_frequency partner_freq ON partner_freq.lemma_id =
+      CASE section WHEN 'adjective' THEN adjective_lemma_id ELSE noun_lemma_id END
   )
   SELECT r.noun_lemma_id AS "nounLemmaId", r.adjective_lemma_id AS "adjectiveLemmaId",
     r.word, r.cooccurrence, r.share AS significance, r.section,
@@ -341,7 +351,7 @@ const ADJECTIVE_ATTRIBUTES_QUERY = `
     LIMIT 3
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
-  ORDER BY r.share DESC
+  ORDER BY r.share DESC, r.rn
 `;
 
 // One adjacency row from lemma_collocations, one per example sentence

@@ -93,6 +93,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#115](#115) One list describes the word page; compounds count in the announcement (extends #104)
 - [#116](#116) One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
 - [#117](#117) A verb-noun relation is described in one place per side (extends #60, #107)
+- [#118](#118) Tied partners: the more frequent first, then alphabetical (extends #44, #54)
 
 ---
 
@@ -6777,3 +6778,58 @@ noun and verb pages with pairs: 0 differences. The #115 browser comparison (41 p
 screenshots): no difference at all.
 
 **Deploy.** Backend and frontend, no migration; either order works, the API is unchanged.
+
+### Follow-up: deployed to production (2026-12-01, #113 to #117)
+
+`58002f3` with #113 (migration 027 and loaders), #114, #115, #116 and #117. Production was at
+`f3ace44`, its frontend image at `69840a5`. Built `migrate`, `backend`, `frontend` (images 10:49 to
+10:51 UTC); images of the old state kept as `:pre117`. Migration 027 applied, 27 in all,
+`corpus_loads` empty. Restarted `backend` and `frontend` only, with `--no-deps`; the database
+container was not touched. Outage at most 14 s (start of `up` 10:51:42, backend answered 10:51:56).
+No data was loaded; `words` 716,464 and `lab_verb_pairs` 106,476 before and after.
+
+Checks: both containers run the new images, 0 restarts, no error in the log; `/` 200, *Entscheidung*
+200 with *treffen* and byte-identical to the same lookup on dev, `zzzqqq` 404, the check 200, `checkable`
+and `startsOpen` in the served bundle (neither was in the old one), *Entscheidung* in a browser with all
+seven groups. Not checked: other pages in a browser on production.
+These checks made 3 lookups and 1 check in the #72 counts, which rose from 660 to 664.
+
+**Way back.** `docker tag …:pre117 …:latest` for backend and frontend, then `up -d --no-deps --no-build`
+(not tried). Migration 027 adds only an empty table, which the old code ignores.
+Free disk 4.8 GB of 25 (5.7 before): the build cache and the `pre117` images.
+
+---
+
+<a id="118"></a>
+## 118. Tied partners: the more frequent first, then alphabetical (extends #44, #54)
+
+**Date.** 2026-12-01. Branch `backend-feature-partner-tie-break`.
+
+**Problem.** The two partner queries ranked by share (adjective + noun) and logDice (neighbours) and
+said nothing about ties, so Postgres decided who made the ten, and could decide differently on the
+next request (*neu*: "Funktion" or "Staffel"). Of 28,399 lemmas with frequency 20 or more that a
+page can be opened for, 15,158 have such lists and **892 have a tie at the cut**; 880 of those 893
+lists are adjective + noun. The count at the cut is 4 in the median and the minimum, 3, for 360.
+
+**Decision (the user).** Ties: the more frequent partner first, then alphabetical. Alphabetical alone
+was the simpler candidate, "rarer first" the third. On 20 of the most frequent headwords "rarer
+first" brought up broken lemmas (*heikl*, *Freitagmorg*, *Buhrufen*); the first two agree on 228 of
+the 893 lists. It is not always better: *direkt* loses "Demokratie" to "Folge", *Stadt* gets "wichtig".
+
+- Adjective + noun: the partner's `lemma_frequency`, which is joined in. A partner without a
+  row (6,656 adjective and 8,965 noun attributes; mostly broken lemmas like *Wendunge*) comes after
+  those with one. The prototype I measured first had them in front (Postgres' default for
+  DESC): 60 pages differ from it.
+- Neighbours: the pair count. At equal logDice a higher count means a more frequent partner, so no join.
+- The last keys (`word`, then the ids) only make the order complete.
+
+**Checked (dev).** All 28,399 lemmas, old against new: 25,472 unchanged, 2,245 change only the order,
+682 change partners. On every changed page the scores are the same multiset, so only tied partners
+moved; no field outside the partner list changes, and two lookups in a row always agree.
+Average lookup 12.8 ms (14.2 before; the two ran one after the other, so take it as "no slower").
+
+**Not changed.** The three examples of an adjective + noun pair are picked without an order
+(`LIMIT 3`), as before; they are not partners. Lab pairs already have an order.
+
+**Deploy.** Backend only, no migration, no data load; the API is unchanged. It changes what learners
+see on about 700 of 15,158 pages with lists (2,245 more only in order).
