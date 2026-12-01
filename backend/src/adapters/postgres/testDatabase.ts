@@ -1,3 +1,4 @@
+import type { VerbNounRelation } from "@collocations/types";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { Client, Pool } from "pg";
@@ -78,7 +79,7 @@ interface WordOptions {
 }
 
 interface LabPairOptions {
-  relation?: "obj" | "dat" | "obl" | "nsubj";
+  relation?: VerbNounRelation;
   prep?: string;
   phraseNoun?: string;   // defaults to the noun
   score?: number;
@@ -295,7 +296,7 @@ export function seeder(pool: Pool) {
       rank: number,
       sentence: string,
       surfaces: { verb: string; noun: string },
-      relation: "obj" | "dat" | "obl" | "nsubj" = "obj",
+      relation: VerbNounRelation = "obj",
       prep = "",
     ): Promise<void> {
       await pool.query(

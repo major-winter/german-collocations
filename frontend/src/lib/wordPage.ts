@@ -4,11 +4,11 @@ import type {
     NounCompound,
     VerbNounPair,
     VerbNounPairs,
-    VerbNounRelation,
 } from '@collocations/types';
 import { chipParts, noBreakBeforeEllipsis } from './chipParts.ts';
 import { chipWeights } from './chipWeight.ts';
 import { COMPOUNDS_LABEL } from './compounds.ts';
+import { RELATION_ORDER, RELATION_TRAITS } from './relationTraits.ts';
 import { WORD_CLASS_ORDER, wordClassStyle } from './wordClass.ts';
 
 // The one description of a word page (decision #115): which groups it has, in
@@ -55,32 +55,6 @@ export interface WordPage {
 /** The id of a group's heading, which takes focus after a jump. */
 export const headingId = (groupId: string) => `${groupId}-heading`;
 
-// Decisions #60, #107: the order of the verb-noun groups.
-const RELATION_ORDER: VerbNounRelation[] = ['obj', 'dat', 'obl', 'nsubj'];
-
-// Decision #90: the strip names what the heading says. On a noun page the
-// partners are "Verben", on a verb page the nouns are the object.
-const STRIP_LABELS: Record<VerbNounPairs['side'], Record<VerbNounRelation, string>> = {
-    noun: { obj: wordClassStyle('verb').label, dat: 'im Dativ', obl: 'mit Präposition', nsubj: 'als Subjekt' },
-    verb: { obj: 'Objekt', dat: 'im Dativ', obl: 'mit Präposition', nsubj: 'als Subjekt' },
-};
-
-function headings(side: VerbNounPairs['side'], lemma: string): Record<VerbNounRelation, string[]> {
-    return side === 'noun'
-        ? {
-              obj: [lemma, ' + Verb'],
-              dat: [lemma, ' im Dativ + Verb'],
-              obl: ['Präposition + ', lemma, ' + Verb'],
-              nsubj: [lemma, ' als Subjekt'],
-          }
-        : {
-              obj: ['Substantiv', ` + ${lemma}`],
-              dat: ['Substantiv', ` im Dativ + ${lemma}`],
-              obl: ['Präposition + ', 'Substantiv', ` + ${lemma}`],
-              nsubj: ['Substantiv', ' als Subjekt'],
-          };
-}
-
 interface Row {
     subgroup?: string;
     pairs: VerbNounPair[];
@@ -118,14 +92,15 @@ function withoutSich(chip: string): string {
 export function pairGroups(data: VerbNounPairs): PartnerGroup[] {
     const present = RELATION_ORDER.filter((relation) => data.pairs.some((pair) => pair.relation === relation));
     return present.map((relation, groupIndex) => {
+        const traits = RELATION_TRAITS[relation];
         const { rows, bySich } = rowsOf(data, data.pairs.filter((pair) => pair.relation === relation));
         const ordered = rows.flatMap(({ subgroup, pairs }) => pairs.map((pair) => ({ subgroup, pair })));
         const weights = chipWeights(ordered.map(({ pair }) => pair.score));
         return {
             kind: 'partners',
             id: `group-${relation}`,
-            label: STRIP_LABELS[data.side][relation],
-            heading: headings(data.side, data.lemma)[relation],
+            label: traits.strip[data.side],
+            heading: traits.heading[data.side](data.lemma),
             count: ordered.length,
             first: groupIndex === 0,
             chips: ordered.map(({ subgroup, pair }, i) => ({

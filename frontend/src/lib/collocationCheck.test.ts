@@ -227,3 +227,9 @@ test('checkHintExample takes a dative pair after the objects, before the preposi
     assert.equal(checkHintExample([obl, dat]), 'der Frage nachgehen');
     assert.equal(checkHintExample([dat]), 'der Frage nachgehen');
 });
+
+test('the hint offers a prepositional pair when there is nothing better, and never a subject pair', () => {
+    const subject = { relation: 'nsubj', phrase: 'die Frage … sich stellen' } as const;
+    assert.equal(checkHintExample([subject, { relation: 'obl', phrase: 'in Frage kommen' }]), 'in Frage kommen');
+    assert.equal(checkHintExample([subject]), null);
+});

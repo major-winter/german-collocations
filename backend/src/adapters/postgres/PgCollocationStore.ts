@@ -9,6 +9,7 @@ import type {
   GovernedPrepositionData,
   GovernedPrepositionRow,
 } from "../../domain/governedPrepositions.ts";
+import { RELATION_TRAITS } from "../../domain/relationTraits.ts";
 import type { PageSide } from "../../domain/verbNounPhrases.ts";
 import { foldRows } from "./foldRows.ts";
 import { resolveHeadword } from "./headword.ts";
@@ -197,6 +198,10 @@ const COLLOCATIONS_QUERY = `
 // like "den Menschen helfen" is only 3.2, and its verbs are hand-reviewed.
 const MIN_PAIR_PMI = 4.5;
 const LIGHT_VERB_NOUN_SHARE = 0.1;
+const WITHOUT_PMI_FILTER = Object.entries(RELATION_TRAITS)
+  .filter(([, traits]) => !traits.pmiFilter)
+  .map(([relation]) => `'${relation}'`)
+  .join(", ");
 
 // Decision #60 (docs/decisions.md): collocation-lab pairs for one noun
 // ($1 matched against `noun`) or one verb ($1 against `verb`, plus its
@@ -225,7 +230,7 @@ function buildLabVerbPairsQuery(side: PageSide): string {
       ON (ex.relation, ex.verb, ex.prep, ex.noun) = (r.relation, r.verb, r.prep, r.noun)
       AND ex.rank <= 3
     WHERE r.rn <= ${PER_SECTION_LIMIT}
-      AND (r.relation IN ('obl', 'dat')
+      AND (r.relation IN (${WITHOUT_PMI_FILTER})
         OR r.pmi IS NULL
         OR r.pmi >= ${MIN_PAIR_PMI}
         OR r.noun_share >= ${LIGHT_VERB_NOUN_SHARE})

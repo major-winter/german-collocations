@@ -92,6 +92,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#114](#114) Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
 - [#115](#115) One list describes the word page; compounds count in the announcement (extends #104)
 - [#116](#116) One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
+- [#117](#117) A verb-noun relation is described in one place per side (extends #60, #107)
 
 ---
 
@@ -6734,3 +6735,39 @@ readers to the rule and to their difference; its case with an impossible dominan
 before the change. The reviewer's check: the old and the new CASE agree on all 528,192 lemmas.
 
 **Deploy.** Backend only, no migration.
+
+---
+
+<a id="117"></a>
+## 117. A verb-noun relation is described in one place per side (extends #60, #107)
+
+**Date.** 2026-12-01. Branch `backend-feature-relation-traits`. Candidate 3 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** What a relation means was spread over `=== "obl"` and `!== "nsubj"` comparisons. #107
+had to find each of them. Adding a fifth relation to the type gave four compile errors, all in
+the page's labels: the server compiled and would have worded and filtered it like an object.
+
+**Decision (the user).** One `Record<VerbNounRelation, …>` per side, sharing only the names:
+- server, `domain/relationTraits.ts`: wording, the noun on a verb page's chip, #102's PMI filter;
+- page, `lib/relationTraits.ts`: strip name, heading, whether the check knows it; its order is the
+  page's order.
+
+A fifth relation now fails to compile in both, and the code asks for the trait, not the name.
+
+**Left out.**
+- The check, as agreed: it asks the store for one relation at a time and decides between them,
+  and traits would hide that. Only its example phrase uses the page's traits.
+- The usage kind stays in `CountingUseCases.ts`. The design lists it with the server's traits,
+  but it is keyed by what can be checked (with `amod`, without `nsubj`) and already fails to
+  compile for a new one; in the domain it would depend on a port.
+- `RELATIONS` in `labVerbPairsTsv.ts` and the table's CHECK: the loader is another package, and
+  both refuse an unknown relation loudly.
+
+**Checked (dev, old against new code).** `toVerbNounPairs` on all 106,476 lab pairs, from both
+sides (1,584 passive and 679 Wendung results among them), and chips and phrases for every pair
+under every relation: 0 differences. Store, page groups and check example for all 15,421
+headwords with pairs: 0 differences. The #115 browser comparison (41 pages, 1,019 clicks, 82
+screenshots): no difference at all.
+
+**Deploy.** Backend and frontend, no migration; either order works, the API is unchanged.
