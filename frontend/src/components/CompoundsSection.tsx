@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import type { NounCompound } from '@collocations/types';
-import { COMPOUNDS_GROUP_ID, headingId } from '@/lib/jumpGroups.ts';
-import { COMPOUNDS_LABEL, compoundParts, compoundsSplit, moreCompoundsLabel } from '@/lib/compounds.ts';
+import { headingId, type CompoundsGroup } from '@/lib/wordPage.ts';
+import { compoundParts, compoundsSplit, moreCompoundsLabel } from '@/lib/compounds.ts';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
 
 function CompoundLinks({ items, headword }: { items: NounCompound[]; headword: string }) {
@@ -30,13 +30,14 @@ function CompoundLinks({ items, headword }: { items: NounCompound[]; headword: s
  * only orders the list and is not shown. The first twelve show; the rest sit
  * in a real <details>, which a screen reader finds too.
  */
-export function CompoundsSection({ headword, compounds }: { headword: string; compounds: NounCompound[] }) {
+export function CompoundsSection({ group }: { group: CompoundsGroup }) {
+    const { id, heading, count, headword, compounds } = group;
     const { shown, rest } = compoundsSplit(compounds);
     return (
-        <section id={COMPOUNDS_GROUP_ID} className="sect">
-            <h2 id={headingId(COMPOUNDS_GROUP_ID)} tabIndex={-1} className="sect-label">
-                {COMPOUNDS_LABEL}
-                <span className="sect-count">{compounds.length}</span>
+        <section id={id} className="sect">
+            <h2 id={headingId(id)} tabIndex={-1} className="sect-label">
+                {heading}
+                <span className="sect-count">{count}</span>
             </h2>
             <p className="sect-hint">
                 Wörter, die auf <i>-{headword.toLowerCase()}</i> enden.

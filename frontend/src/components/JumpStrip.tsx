@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { headingId, type JumpGroup } from '@/lib/jumpGroups.ts';
+import { headingId, type WordPage } from '@/lib/wordPage.ts';
+
+type JumpGroup = Pick<WordPage['groups'][number], 'id' | 'label' | 'count'>;
 
 /**
  * Sprungleiste: one row of text items, one per group on the page, each with

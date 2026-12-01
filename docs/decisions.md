@@ -90,6 +90,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#111](#111) Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
 - [#113](#113) A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
 - [#114](#114) Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
+- [#115](#115) One list describes the word page; compounds count in the announcement (extends #104)
 
 ---
 
@@ -6648,3 +6649,53 @@ tie is alphabetical; the 14 other corpus tables are equal; no compound is stale.
 without the rule, and there is none.
 
 **Deploy.** None: loader code for the laptop.
+
+---
+
+<a id="115"></a>
+## 115. One list describes the word page; compounds count in the announcement (extends #104)
+
+**Date.** 2026-12-01. Branch `frontend-feature-word-page-groups`. Candidate 2 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** The page, the jump strip and the announcement each derived the groups themselves,
+in six helpers and two components. They had drifted: the strip listed the compounds, the
+announcement did not count them.
+
+**Decision (the user).**
+- `lib/wordPage.ts` turns the response into one list of groups (order, names, rows, counts,
+  first open chip). `Word.tsx` walks it, so a group that is not in the list cannot appear. The
+  home page's sample uses the same groups. The API is unchanged.
+- Every listed group is announced. Compounds are still no partners: they do not count for
+  "thin" or "no partners".
+- A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
+  compounds in the sample: *Macher*, *Inspektion*): a count would contradict the page, which
+  says nothing was found.
+- The announcement says "8 Gruppen", no longer "8 Gruppen mit Partnern": one of them may be the
+  compounds, which are no partners.
+- A pair is reflexive when the API says so, not when its chip contains "sich".
+
+**Measured.** 6,885 words looked up in process (all lab verbs, all compound heads, the 3,000
+most frequent lemmas): `reflexive` equals the chip text on all 23,254 pairs of 2,954 verb pages.
+
+**Checked.** Old and new build on 39 saved responses, the home page and a not-found page: the
+production build's DOM after loading, after each of 1,019 chip clicks and after each jump, plus screenshots at
+1100 and 390 px. Only the announced count differs, on pages with partners and compounds; bare wrapper
+`<div>`s are ignored. (The shorter wording came after this comparison.) Screenshots are equal up to 1 of 255 grey levels, the noise between two
+runs of the old build.
+
+**Tests.** 30 tests of the finished page, 11 of them on real trimmed responses, replace the 29
+of the six helpers and one of `wordClass.ts`. Obsolete, because what they tested is gone: that a
+block's React keys differ (2), that a chip's text makes it reflexive (the API field does), that a heading part is marked as the noun (its colour went with #103), `openGroupChip` and
+`openAfterClick` (one `useState` per group now), and `partnerSection` in `wordClass.ts` (the
+strip has had no colours since #103).
+
+Two refetches of one word with different data (a load in between) were tried in the browser: one
+chip stays open, as before. The reviewer compared 20,000 random responses (markup), dark mode,
+320 px and the keyboard on the code before that last fix: no other difference.
+
+**Not caught.** The clicks and the rendering have no test in the repo (a component that opens
+nothing, or `Word.tsx` announcing another count, passes `npm test`); the comparisons above were
+one-offs. Screenshots are in light mode and cut at 2,400 px.
+
+**Deploy.** Frontend only.

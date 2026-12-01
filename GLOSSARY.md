@@ -23,6 +23,7 @@ _Avoid_: collocate, result
 **Group**:
 A set of entries shown together on a word page under one heading and listed in the jump
 strip. Every group is counted when the page is announced, the compounds included.
+A page without partners is announced as having none, even when it has compounds.
 _Avoid_: block, list
 
 **Corpus load**:
