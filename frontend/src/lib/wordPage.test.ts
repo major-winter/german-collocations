@@ -110,8 +110,8 @@ const announced = (word: string) =>
     arrivalAnnouncement({ status: 'ok', word, groups: wordPage(PAGES[word]).announcedGroups });
 
 test('the announcement counts every group, the compounds included', () => {
-    assert.equal(announced('Vertrag'), 'Vertrag: 8 Gruppen mit Partnern');
-    assert.equal(announced('Nebel'), 'Nebel: 2 Gruppen mit Partnern');
+    assert.equal(announced('Vertrag'), 'Vertrag: 8 Gruppen');
+    assert.equal(announced('Nebel'), 'Nebel: 2 Gruppen');
 });
 
 test('compounds alone are not announced as partners', () => {

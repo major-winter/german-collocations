@@ -6668,12 +6668,12 @@ announcement did not count them.
   home page's sample uses the same groups. The API is unchanged.
 - Every listed group is announced. Compounds are still no partners: they do not count for
   "thin" or "no partners".
-
-**Open: for the user to confirm before the merge.** A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
-  compounds in the sample: *Macher*, *Inspektion*). Counting them would announce "1 Gruppe mit Partnern" on a page that
-  says nothing was found. `GLOSSARY.md` (Group) counts every group and does not have the exception.
-
-**Also decided.** A pair is reflexive when the API says so, not when its chip contains "sich".
+- A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
+  compounds in the sample: *Macher*, *Inspektion*): a count would contradict the page, which
+  says nothing was found.
+- The announcement says "8 Gruppen", no longer "8 Gruppen mit Partnern": one of them may be the
+  compounds, which are no partners.
+- A pair is reflexive when the API says so, not when its chip contains "sich".
 
 **Measured.** 6,885 words looked up in process (all lab verbs, all compound heads, the 3,000
 most frequent lemmas): `reflexive` equals the chip text on all 23,254 pairs of 2,954 verb pages.
@@ -6681,7 +6681,7 @@ most frequent lemmas): `reflexive` equals the chip text on all 23,254 pairs of 2
 **Checked.** Old and new build on 39 saved responses, the home page and a not-found page: the
 production build's DOM after loading, after each of 1,019 chip clicks and after each jump, plus screenshots at
 1100 and 390 px. Only the announced count differs, on pages with partners and compounds; bare wrapper
-`<div>`s are ignored. Screenshots are equal up to 1 of 255 grey levels, the noise between two
+`<div>`s are ignored. (The shorter wording came after this comparison.) Screenshots are equal up to 1 of 255 grey levels, the noise between two
 runs of the old build.
 
 **Tests.** 30 tests of the finished page, 11 of them on real trimmed responses, replace the 29
