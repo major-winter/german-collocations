@@ -725,3 +725,15 @@ test("logDice decides before the count, also who makes the cut (#118)", async ()
   }
   assert.deepEqual(await wordsOf("heute"), ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"]);
 });
+
+test("the same pair in both directions, seen equally often: one fixed order of its examples (#118)", async () => {
+  await seed.word("immer", { pos: "ADV" });
+  await seed.word("heute", { pos: "ADV" });
+  // Seeded the other way round than the rule, which takes the lower lemma id on the left first.
+  await seed.collocation("heute", "immer", 10);
+  await seed.collocationExample("heute", "immer", "Heute immer.");
+  await seed.collocation("immer", "heute", 10);
+  await seed.collocationExample("immer", "heute", "Immer heute.");
+  const examples = (await lookup.lookup("heute"))!.collocations.flatMap((c) => c.examples.map((e) => e.sentence));
+  assert.deepEqual(examples, ["Immer heute.", "Heute immer."]);
+});

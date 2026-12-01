@@ -17,6 +17,6 @@ test("the final order of both partner lists follows the ranking (#118)", async (
   const store = new PgCollocationStore(pool as unknown as Pool);
   await store.findAdjacencyCollocations(1);
   await store.findAdjectiveAttributes(1);
-  assert.match(statements[0], /ORDER BY r\.log_dice DESC, r\.rn\s*$/);
-  assert.match(statements[1], /ORDER BY r\.share DESC, r\.rn\s*$/);
+  assert.match(statements[0], /ORDER BY r\.log_dice DESC, r\.rn, r\.section\s*$/);
+  assert.match(statements[1], /ORDER BY r\.share DESC, r\.rn, r\.section\s*$/);
 });

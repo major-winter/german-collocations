@@ -6808,25 +6808,34 @@ Free disk 4.8 GB of 25 (5.7 before): the build cache and the `pre117` images.
 **Problem.** The two partner queries ranked by share (adjective + noun) and logDice (neighbours) and
 said nothing about ties, so Postgres decided who made the ten, and could decide differently on the
 next request (*neu*: "Funktion" or "Staffel"). Of 28,399 lemmas with frequency 20 or more that a
-page can be opened for, 15,158 have such lists and **892 have a tie at the cut**; 880 of those 893
+page can be opened for, 15,158 have such lists and **892 have a tie at the cut**; 889 of those 893
 lists are adjective + noun. The count at the cut is 4 in the median and the minimum, 3, for 360.
 
 **Decision (the user).** Ties: the more frequent partner first, then alphabetical. Alphabetical alone
 was the simpler candidate, "rarer first" the third. On 20 of the most frequent headwords "rarer
-first" brought up broken lemmas (*heikl*, *Freitagmorg*, *Buhrufen*); the first two agree on 228 of
+first" brought up broken lemmas (*heikl*, *Freitagmorg*, *Buhrufen*); the first two agree on 226 of
 the 893 lists. It is not always better: *direkt* loses "Demokratie" to "Folge", *Stadt* gets "wichtig".
 
 - Adjective + noun: the partner's `lemma_frequency`, which is joined in. A partner without a
-  row (6,656 adjective and 8,965 noun attributes; mostly broken lemmas like *Wendunge*) comes after
-  those with one. The prototype I measured first had them in front (Postgres' default for
+  row comes after those with one. Of the rows that reach the count floor of 3 that is 144 on the
+  adjective and 220 on the noun side: many broken or inflected lemmas (*Wendunge*), but also real words
+  (*Update*, *Drohnen*), which rank last for a gap in the data, not because they are rare. The prototype I measured first had them in front (Postgres' default for
   DESC): 60 pages differ from it.
-- Neighbours: the pair count. At equal logDice a higher count means a more frequent partner, so no join.
-- The last keys (`word`, then the ids) only make the order complete.
+- Neighbours: the pair count. At equal logDice a higher count means a more frequent partner, so no join
+  (0 exceptions in 56,234 tied pairs).
+- `word` is the alphabetical rule. `left_lemma_id` decides only for a pair seen equally often in both
+  directions (2,263 pairs with a count of 3 or more), `r.section` only between sections.
 
 **Checked (dev).** All 28,399 lemmas, old against new: 25,472 unchanged, 2,245 change only the order,
-682 change partners. On every changed page the scores are the same multiset, so only tied partners
-moved; no field outside the partner list changes, and two lookups in a row always agree.
-Average lookup 12.8 ms (14.2 before; the two ran one after the other, so take it as "no slower").
+682 change partners (681 in the reviewer's run: the old side is unstable). On every changed page the
+scores are the same multiset, so only tied partners moved. No field outside the partner list changes,
+and two lookups in a row always agree. **Side effect:** on 74 pages the same examples of a partner come
+in another order, which is still left to Postgres: the final sort loses the order by sentence id (#47).
+The whole lookup is no slower on average (reviewer, order alternated: 21.3 ms both). The adjective + noun
+query alone costs one index probe per partner: *neu*, the worst case with 1,550, 9.6 to 12.3 ms warm and
+47 % more buffers; *Entscheidung* 0.7 to 1.1 ms. Cold cache on the VM was not measured.
+The sort keys tightened after the review (`left_lemma_id` alone, `r.section`) change nothing a page
+shows in the two queries of the 3,000 most frequent lemmas.
 
 **Not changed.** The three examples of an adjective + noun pair are picked without an order
 (`LIMIT 3`), as before; they are not partners. Lab pairs already have an order.

@@ -142,7 +142,7 @@ const COLLOCATIONS_QUERY = `
       -- Decision #118. At the same log_dice the pair seen more often has the
       -- more frequent partner.
       ROW_NUMBER() OVER (
-        PARTITION BY section ORDER BY log_dice DESC, cooccurrence DESC, word, left_lemma_id, right_lemma_id
+        PARTITION BY section ORDER BY log_dice DESC, cooccurrence DESC, word, left_lemma_id
       ) AS rn
     FROM combined
   )
@@ -184,7 +184,7 @@ const COLLOCATIONS_QUERY = `
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
     AND r.log_dice >= ${MIN_LOG_DICE}
-  ORDER BY r.log_dice DESC, r.rn
+  ORDER BY r.log_dice DESC, r.rn, r.section
 `;
 
 // Decision #102: LL says a pair is associated, not that it is bound. Two
@@ -351,7 +351,7 @@ const ADJECTIVE_ATTRIBUTES_QUERY = `
     LIMIT 3
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
-  ORDER BY r.share DESC, r.rn
+  ORDER BY r.share DESC, r.rn, r.section
 `;
 
 // One adjacency row from lemma_collocations, one per example sentence
