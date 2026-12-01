@@ -157,12 +157,12 @@ test("up to 3 examples, with the surface words actually in each sentence (#44, #
   const result = await lookup.lookup("Kritik");
   const [scharf] = result!.collocations;
   assert.equal(scharf.word, "scharf");
-  assert.equal(scharf.examples.length, 3);
-  assert.deepEqual(scharf.examples[0], {
-    sentence: "Es gab scharfe Kritiken.",
-    searchWord: "Kritiken",
-    collocateWord: "scharfe",
-  });
+  // The first three by sentence id, in reading order (#119).
+  assert.deepEqual(scharf.examples, [
+    { sentence: "Das war scharf Kritik.", searchWord: "Kritik", collocateWord: "scharf" },
+    { sentence: "Es gab scharfe Kritiken.", searchWord: "Kritiken", collocateWord: "scharfe" },
+    { sentence: "Sie übte scharfe Kritik.", searchWord: "Kritik", collocateWord: "scharfe" },
+  ]);
 });
 
 test("attributive adjectives replace the adjacent-word adjectives on a noun page (#54)", async () => {

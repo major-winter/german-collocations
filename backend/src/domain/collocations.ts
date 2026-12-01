@@ -6,6 +6,7 @@ import type {
 } from "@collocations/types";
 import { ownFormsFirst } from "./ownForm.ts";
 import { isPassiveAgent, participleOf, passiveExamples, type PairExample } from "./voice.ts";
+import { inReadingOrder } from "./exampleOrder.ts";
 import { isFesteWendung } from "./festeWendung.ts";
 import { RELATION_TRAITS } from "./relationTraits.ts";
 import { chipOf, phraseNounWord, phraseOf, type PageSide } from "./verbNounPhrases.ts";
@@ -67,7 +68,7 @@ export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounP
  * lemma_collocations-sourced section entirely (decision #54). Decision
  * #60: on a noun page the "verb" section, and on a verb page the "noun"
  * section, is the lab pairs' alone - the adjacency one never shows, even
- * when the lab has nothing for this word.
+ * when the lab has nothing for this word. Every entry's examples come in reading order (#119).
  */
 export function mergeSections(
   adjacencyEntries: CollocationEntry[],
@@ -82,5 +83,5 @@ export function mergeSections(
   return [
     ...adjacencyEntries.filter((entry) => !supersededSections.has(entry.section)),
     ...attributeEntries,
-  ];
+  ].map((entry) => ({ ...entry, examples: inReadingOrder(entry.examples) }));
 }

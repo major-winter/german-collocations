@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toVerbNounPairs, type LabVerbPair } from "./collocations.ts";
+import type { CollocationEntry } from "@collocations/types";
+import { mergeSections, toVerbNounPairs, type LabVerbPair } from "./collocations.ts";
 
 function pair(overrides: Partial<LabVerbPair>): LabVerbPair {
   return {
@@ -121,4 +122,22 @@ test("only a verb page's chip names its article (#69)", () => {
   const object = pair({ relation: "obj", prep: "", phraseNoun: "die Kugel" });
   assert.equal(toVerbNounPairs([object], "verb")[0].chipArticle, "die");
   assert.equal(toVerbNounPairs([object], "noun")[0].chipArticle, null);
+});
+
+test("neighbours and attributes show their examples in reading order; lab pairs keep their rank (#119, #60)", () => {
+  const examples = [
+    { sentence: "Der junge Mann von nebenan kommt heute.", searchWord: "Mann", collocateWord: "junge" },
+    { sentence: "Da kommt ein junger Mann.", searchWord: "Mann", collocateWord: "junger" },
+  ];
+  const entry = (section: CollocationEntry["section"]): CollocationEntry =>
+    ({ word: "x", cooccurrence: 5, significance: 1, section, examples });
+  const merged = mergeSections([entry("other")], [entry("adjective")], "noun");
+  assert.deepEqual(merged.map((e) => e.examples), [[examples[1], examples[0]], [examples[1], examples[0]]]);
+
+  const ranked = [
+    { sentence: "Er ging ins Schwarze und traf dann ins Schwarze.", verbSurface: "traf", nounSurface: "Schwarze" },
+    { sentence: "Er traf das Schwarze gut.", verbSurface: "traf", nounSurface: "Schwarze" },
+  ];
+  const [lab] = toVerbNounPairs([pair({ prep: "in", phraseNoun: "ins Schwarze", noun: "Schwarze", examples: ranked })], "verb");
+  assert.deepEqual(lab.examples.map((e) => e.sentence), ranked.map((e) => e.sentence));
 });

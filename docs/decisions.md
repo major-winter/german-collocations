@@ -94,6 +94,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#116](#116) One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
 - [#117](#117) A verb-noun relation is described in one place per side (extends #60, #107)
 - [#118](#118) Tied partners: the more frequent first, then alphabetical (extends #44, #54)
+- [#119](#119) A partner's examples: shorter first, four words or fewer last (extends #47, #50)
 
 ---
 
@@ -6842,3 +6843,49 @@ shows in the two queries of the 3,000 most frequent lemmas.
 
 **Deploy.** Backend only, no migration, no data load; the API is unchanged. It changes what learners
 see on about 700 of 15,158 pages with lists (2,245 more only in order).
+
+### Follow-up: deployed to production (2026-12-01, #118)
+
+Merged as `e9cd387`. Production was at `58002f3`. Built and restarted `backend` only (image 11:33:01
+UTC, old one kept as `:pre118`, way back not tried); the ids and start times of `db`, `frontend` and
+`caddy` are unchanged. Down at most 14 s (`up` 11:33:02, backend answered 11:33:16). No migration, no load.
+Timed before, on the VM with a warm cache: adjective + noun query for *neu* 32 to 45 ms, *Entscheidung*
+about 2 to 3 ms; the neighbours query for *neu* about 230 ms, unchanged.
+Checks: `/` and suggest 200, `zzzqqq` 404, *Thema* equal to the same lookup on dev ("bestimmt" instead of
+*heikl*). 1 lookup of mine in the #72 counts (664 to 665). No browser check on production.
+
+---
+
+<a id="119"></a>
+## 119. A partner's examples: shorter first, four words or fewer last (extends #47, #50)
+
+**Date.** 2026-12-01. Branch `backend-feature-example-order`.
+
+**Problem.** Postgres decided in which order a partner's up to three sentences appear: the final sort
+loses the order by sentence id (#47). That order would be stable but is only corpus order; the
+simplicity ranking (#50) chooses the examples at load time and is not stored.
+
+**Decision (the user).** The same three sentences, the shorter first, those of four words or fewer last.
+Candidates on 41,255 partners of the 3,000 most frequent lemmas: by sentence id (median first example
+86 characters, as before), shorter first (66, but 3.0 % of four words or fewer: "Na junger Mann!"),
+the three shortest of all (62, but 5.0 %, and 11,116 partners get other sentences), shorter first
+with a floor of 3, 4, 5 or 6 words (66, 67, 68, 71). The floor of 4 leaves 0.1 %.
+
+`domain/exampleOrder.ts`, applied in `mergeSections`: no SQL changes, the order is the same on every
+request. Length in characters stands for the missing simplicity score. Lab pairs keep their rank (#60).
+
+It is not always better: *Rolle* + *groß* gets "Teig aufrollen und in zwei gleich große Rollen
+teilen." (another sense of *Rolle*), *stark* + *Leistung* a headline, and broken corpus sentences are
+often short ("Nicht nur die CSU, sondern auch äußerten scharfe Kritik.").
+
+**Checked (dev).** All 28,399 lemmas of #118, main against branch: 11,745 pages change, 28,321 of 58,359
+partners with two or more examples get another first one. No page gets other sentences, words, scores
+or partners; lab pairs are unchanged; two lookups in a row always agree. First example: median 86 to 71
+characters, over 20 words 11.5 % to 2.4 %, four words or fewer 1.6 % to 0.1 %. Lookup 10.9 ms both.
+
+**Test changed.** "up to 3 examples, with the surface words" (#44, #45) expected one sentence first; it now
+checks all three with their words, in the new order.
+
+**Not changed.** Which three sentences are chosen. A later corpus load could store the #50 score instead.
+
+**Deploy.** Backend only, no migration, no load; the API is unchanged.
