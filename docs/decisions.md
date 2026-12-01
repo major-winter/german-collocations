@@ -6750,24 +6750,30 @@ the page's labels: the server compiled and would have worded and filtered it lik
 
 **Decision (the user).** One `Record<VerbNounRelation, …>` per side, sharing only the names:
 - server, `domain/relationTraits.ts`: wording, the noun on a verb page's chip, #102's PMI filter;
-- page, `lib/relationTraits.ts`: strip name, heading, whether the check knows it; its order is the
-  page's order.
+- page, `lib/relationTraits.ts`: strip name, heading, whether the check knows it (tied to the
+  check's own type); its order is the page's and that of the check's example phrase.
 
-A fifth relation now fails to compile in both, and the code asks for the trait, not the name.
+A fifth relation now fails to compile in both, and the code asks for the trait, not the name. The
+page's half shows in `npm run build -w frontend`, not in the root `typecheck`.
+
+The images strip types and never compile, so rows can meet code that does not know them (a load
+before the deploy, a rollback after it). Such pairs are left out and the rest of the page stays;
+before, they were worded like objects.
 
 **Left out.**
 - The check, as agreed: it asks the store for one relation at a time and decides between them,
-  and traits would hide that. Only its example phrase uses the page's traits.
+  and traits would hide that. Only its hint (shown or not, and which phrase) uses the page's traits.
+  The card words an unknown checked relation like an object, and that still compiles.
 - The usage kind stays in `CountingUseCases.ts`. The design lists it with the server's traits,
   but it is keyed by what can be checked (with `amod`, without `nsubj`) and already fails to
-  compile for a new one; in the domain it would depend on a port.
+  compile for a new one; in the domain it would depend on a port. Open: the user's word on this.
 - `RELATIONS` in `labVerbPairsTsv.ts` and the table's CHECK: the loader is another package, and
   both refuse an unknown relation loudly.
 
 **Checked (dev, old against new code).** `toVerbNounPairs` on all 106,476 lab pairs, from both
 sides (1,584 passive and 679 Wendung results among them), and chips and phrases for every pair
 under every relation: 0 differences. Store, page groups and check example for all 15,421
-headwords with pairs: 0 differences. The #115 browser comparison (41 pages, 1,019 clicks, 82
+noun and verb pages with pairs: 0 differences. The #115 browser comparison (41 pages, 1,019 clicks, 82
 screenshots): no difference at all.
 
 **Deploy.** Backend and frontend, no migration; either order works, the API is unchanged.

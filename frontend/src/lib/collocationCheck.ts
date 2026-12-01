@@ -1,4 +1,4 @@
-import type { CheckPhrase, CheckVerdict, CollocationCheck, VerbNounPair } from '@collocations/types';
+import type { CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
 import { CHECKABLE_RELATIONS } from './relationTraits.ts';
 
 // Decisions #70, #74, #76, #77: "Passt das zusammen?" - the pure parts of the
@@ -116,6 +116,11 @@ export function preloadedCheck(state: unknown, query: string | null, word: strin
 export function historyStateWithoutCheck(state: unknown): Record<string, unknown> {
     const rest = typeof state === 'object' && state !== null ? state : {};
     return { ...rest, usr: null };
+}
+
+/** Does a noun page hold anything the check could judge? */
+export function offersCheck(pairs: Pick<VerbNounPair, 'relation'>[], collocations: Pick<CollocationEntry, 'section'>[]): boolean {
+    return pairs.some((p) => CHECKABLE_RELATIONS.includes(p.relation)) || collocations.some((c) => c.section === 'adjective');
 }
 
 /** The phrase the card's hint offers to check (#77): the best object pair, else the best dative one (#107), else the best prepositional one. */

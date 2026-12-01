@@ -34,7 +34,9 @@ export interface LabVerbPair {
  * as a passive phrase; examples that show a look-alike of the noun go last.
  */
 export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounPair[] {
-  return pairs.map((pair) => {
+  // Rows can be ahead of this code (a load before a deploy, a rollback after
+  // one): show nothing for them, and keep the page.
+  return pairs.filter((pair) => Object.hasOwn(RELATION_TRAITS, pair.relation)).map((pair) => {
     const traits = RELATION_TRAITS[pair.relation];
     const passive = traits.preposition && isPassiveAgent(pair.prep, pair.verb, pair.examples);
     const participle = passive ? participleOf(passiveExamples(pair.verb, pair.examples)) : undefined;

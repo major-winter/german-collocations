@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { CollocationCheck } from '@collocations/types';
+import type { CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
 import {
     checkMatchesPage,
     checkHintExample,
+    offersCheck,
     checkTarget,
     isPhraseQuery,
     partnerKind,
@@ -228,8 +229,11 @@ test('checkHintExample takes a dative pair after the objects, before the preposi
     assert.equal(checkHintExample([dat]), 'der Frage nachgehen');
 });
 
-test('the hint offers a prepositional pair when there is nothing better, and never a subject pair', () => {
-    const subject = { relation: 'nsubj', phrase: 'die Frage … sich stellen' } as const;
-    assert.equal(checkHintExample([subject, { relation: 'obl', phrase: 'in Frage kommen' }]), 'in Frage kommen');
-    assert.equal(checkHintExample([subject]), null);
+test('a page offers the check for object, dative and prepositional pairs and for adjectives (#77)', () => {
+    const offers = (relations: VerbNounPair['relation'][], sections: CollocationEntry['section'][] = []) =>
+        offersCheck(relations.map((relation) => ({ relation })), sections.map((section) => ({ section })));
+    assert.deepEqual([offers(['obj']), offers(['dat']), offers(['nsubj', 'obl'])], [true, true, true]);
+    assert.equal(offers([], ['other', 'adjective']), true);
+    assert.equal(offers(['nsubj'], ['other', 'noun']), false);
+    assert.equal(offers([]), false);
 });
