@@ -1,5 +1,5 @@
-// Which word class a lemma has, for the two queries that ask (decision #116):
-// the word page groups partners by it, the suggestions print it as a label.
+// What the two queries that name a lemma's word class share (decision #116): the
+// word page groups partners by it, the suggestions print it as a label.
 
 /**
  * Decision #36, at lemma granularity since #44: a lemma's dominant tag is
@@ -22,7 +22,8 @@ const MIN_ADJECTIVE_TAG_SHARE = 0.05;
  * Nebel") and an uninflected one ADV ("ist dicht", "deutlich machen"), so the
  * dominant tag files many adjectives as ADV or below the threshold. A lemma is
  * an adjective when ADJ and ADV together pass DOMINANCE_THRESHOLD and ADJ alone
- * reaches MIN_ADJECTIVE_TAG_SHARE.
+ * reaches MIN_ADJECTIVE_TAG_SHARE. Beside this rule a dominant ADJ counts too:
+ * on the page from 80 % (which implies the rule), in the suggestions always.
  *
  * SQL over an alias of lemma_adjective_shares; NULL, so not true, for a lemma
  * without a row there.

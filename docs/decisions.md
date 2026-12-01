@@ -6711,7 +6711,7 @@ one-offs. Screenshots are in light mode and cut at 2,400 px.
 
 **Problem.** The word page and the suggestions each wrote out #79's adjective rule with its own
 copy of the thresholds, and the suggestions added `pos IN ('ADJ', 'ADV')`. They also differ in
-something no one had written down: only the page asks for a dominant tag of 80 % (#36).
+something no one had given a reason for: only the page asks for a dominant tag of 80 % (#36).
 
 **Decision (the user).**
 - `adapters/postgres/wordClassSql.ts` holds the rule and both thresholds; both queries use it.
@@ -6723,7 +6723,7 @@ something no one had written down: only the page asks for a dominant tag of 80 %
 **Measured (dev).** Of 29,829 lemmas that meet the rule, 0 have another dominant tag. With
 frequency 20 or more, suggestions can name a class for 1,351 nouns, 1,268 names, 331 adjectives
 and 280 verbs that a page puts under "Sonstige". (The design's 1,401 / 1,292 / 344 / 311 also
-counted lemmas the suggestions leave out: no word of their own, or glued by the tagger.) Whether
+counted lemmas without a word of their own, which are not suggested, and no auxiliaries.) Whether
 they deserve better is for the roadmap.
 
 **Checked.** The word pages of the 4,000 most frequent lemmas and the suggestions (limit 50) for
@@ -6731,6 +6731,6 @@ their 7,145 prefixes of 2 to 5 letters, before and after, by hash: equal, the or
 a page ignored. *neu* and *neue* also differ between two runs of the old code: *Funktion* and
 *Staffel* tie for the tenth place, and the query has no tie-break. A database test holds both
 readers to the rule and to their difference; its case with an impossible dominant tag failed
-before the change.
+before the change. The reviewer's check: the old and the new CASE agree on all 528,192 lemmas.
 
 **Deploy.** Backend only, no migration.

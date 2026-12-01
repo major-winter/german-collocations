@@ -39,28 +39,32 @@ async function classesOf({ pos, posShare, adj, adv }: Tags) {
 }
 
 const ADJECTIVE_RULE: [string, Tags, boolean][] = [
-  ["tagged ADV, both thresholds just met", { pos: "ADV", posShare: 0.74, adj: 0.06, adv: 0.75 }, true],
+  ["tagged ADV, both thresholds just met", { pos: "ADV", posShare: 0.75, adj: 0.05, adv: 0.75 }, true],
   ["tagged ADJ, below 80 % alone", { pos: "ADJ", posShare: 0.5, adj: 0.5, adv: 0.35 }, true],
   ["ADJ under 5 %", { pos: "ADV", posShare: 0.95, adj: 0.04, adv: 0.95 }, false],
   ["ADJ and ADV together under 80 %", { pos: "ADV", posShare: 0.6, adj: 0.19, adv: 0.6 }, false],
   ["no adjective shares", { pos: "ADV", posShare: 1 }, false],
   // Cannot occur: the dominant tag of such a lemma is ADJ or ADV. It shows that
-  // neither reader adds a condition of its own to the rule.
+  // neither reader puts a condition on the dominant tag before the rule.
   ["dominant tag ignored", { pos: "X", posShare: 0.1, adj: 0.5, adv: 0.4 }, true],
 ];
 
 for (const [name, tags, adjective] of ADJECTIVE_RULE) {
   test(`one adjective rule (#79): ${name}`, async () => {
     const { suggestion, page } = await classesOf(tags);
-    assert.deepEqual([suggestion === "adjective", page === "adjective"], [adjective, adjective]);
+    assert.deepEqual([suggestion, page], adjective ? ["adjective", "adjective"] : ["adverb", "other"]);
   });
 }
 
-for (const [pos, wordClass] of [["NOUN", "noun"], ["VERB", "verb"]] as const) {
+for (const [pos, wordClass] of [["NOUN", "noun"], ["VERB", "verb"], ["AUX", "verb"], ["ADJ", "adjective"]] as const) {
   test(`only the page asks for 80 % dominance: ${pos}`, async () => {
     assert.deepEqual(await classesOf({ pos, posShare: 0.79 }), { suggestion: wordClass, page: "other" });
   });
   test(`at 80 % both name the class: ${pos}`, async () => {
-    assert.deepEqual(await classesOf({ pos, posShare: 0.81 }), { suggestion: wordClass, page: wordClass });
+    assert.deepEqual(await classesOf({ pos, posShare: 0.8 }), { suggestion: wordClass, page: wordClass });
   });
 }
+
+test("a name under 80 % is a name in the suggestions and 'other' on the page", async () => {
+  assert.deepEqual(await classesOf({ pos: "PROPN", posShare: 0.79 }), { suggestion: "name", page: "other" });
+});
