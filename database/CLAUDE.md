@@ -8,10 +8,10 @@ it only costs context when relevant.
    to skip orphaned or unresolvable rows safely.
 2. **Leipzig word IDs are not stable across package sizes.** The same
    numeric ID means a different word in the `100K` vs `1M` packages.
-   A corpus package upgrade is always `TRUNCATE ... CASCADE` + full
-   reload, never incremental — see decision #37.
-   `CORPUS_PREFIX` has no default and the loaders refuse a mix (#111,
-   production once ran the 100K words with 1M pair counts).
+   A corpus load is therefore always a whole new database from one
+   package, never a reload in place: `load-corpus` (#113), laptop only.
+   Production once ran the 100K words with 1M pair counts (#111); after
+   `TRUNCATE words ... CASCADE`, `lemmas` and `lemma_collocations` survive.
 3. **A view that re-aggregates another `DISTINCT ON` view by a
    *different* key isn't push-down-able**, even with an index on that
    key present — Postgres has to materialize the whole underlying view
@@ -29,7 +29,7 @@ it only costs context when relevant.
    differently-keyed view was.
 4. **A new pipeline that scans the raw corpus directly must apply the
    same word/pair filters as `database/src/filters.ts`'s
-   `isStopword`/`isNonAlphabetic`** (used by `load-data.ts` to exclude
+   `isStopword`/`isNonAlphabetic`** (used by `src/load/corpusTables.ts` to exclude
    stopwords and non-alphabetic tokens from `words`/`collocations`), or
    a numerator/denominator mismatch appears: a filtered word's
    cooccurrence gets tallied from the full unfiltered scan while its
@@ -39,3 +39,7 @@ it only costs context when relevant.
    shouldn't be. Bit `tools/pos-tagging/extract_lemmas.py` in decision
    #44 — "der"/"und" outscored real collocations by logDice until the
    same filter was ported in.
+5. **Two values with the same top count have no tie-break** in
+   `word_dominant_lemma` and `lemma_dominant_pos` (`DISTINCT ON … ORDER BY
+   count DESC`): which one wins can change from load to load (#113, 10,530
+   lemmas). Compare loads without the tied rows.

@@ -12,14 +12,13 @@
 // Any other count is malformed.
 // prep is empty unless relation is 'obl'; a 'dat' phrase_noun is the written
 // dative ("der Frage", #107). A malformed line parses to
-// null; load-lab-verb-pairs.ts counts those and refuses the whole load
-// when there are too many (assertLoadable), rather than half-replacing
-// the live pairs with a truncated or garbled export.
+// null, which stops the load (load/tableLoad.ts) rather than half-replacing
+// the live pairs with a garbled export.
 //
 // lab_verb_pairs.manifest, written last by the export, holds all three
 // files' line counts ("pairs\t<n>\nexamples\t<n>\ngenders\t<n>\n"). A file cut short at a
 // line boundary (an interrupted copy) has no malformed lines, so only
-// the manifest catches it (assertMatchesManifest).
+// the manifest catches it (load/sourceTables.ts).
 
 export const RELATIONS = ['obj', 'dat', 'obl', 'nsubj'] as const;
 export type Relation = (typeof RELATIONS)[number];
@@ -61,9 +60,6 @@ export interface LabNounGenderRow {
   noun: string;
   article: Article;
 }
-
-// Above this share of malformed lines the export is treated as broken.
-const MAX_MALFORMED_SHARE = 0.01;
 
 function isRelation(value: string): value is Relation {
   return (RELATIONS as readonly string[]).includes(value);
@@ -118,19 +114,6 @@ export function parseExampleLine(line: string): LabVerbPairExampleRow | null {
   return { relation, verb, prep, noun, rank, sentence, verbSurface, nounSurface };
 }
 
-/** Throws unless the pairs file is worth replacing the live pairs with. */
-export function assertLoadable(pairCount: number, malformedCount: number): void {
-  if (pairCount === 0) {
-    throw new Error('no pairs in the export - refusing to replace the live pairs');
-  }
-  if (malformedCount > pairCount * MAX_MALFORMED_SHARE) {
-    throw new Error(
-      `${malformedCount.toLocaleString()} malformed lines against ${pairCount.toLocaleString()} pairs ` +
-        `(over ${MAX_MALFORMED_SHARE * 100}%) - refusing to load a broken export`,
-    );
-  }
-}
-
 export interface LabVerbPairsManifest {
   pairs: number;
   examples: number;
@@ -149,26 +132,4 @@ export function parseManifest(text: string): LabVerbPairsManifest | null {
   const genders = counts.get('genders');
   if (pairs == null || examples == null || genders == null) return null;
   return { pairs, examples, genders };
-}
-
-/** Throws unless all three files have exactly the line counts the manifest records. */
-export function assertMatchesManifest(
-  manifest: LabVerbPairsManifest,
-  pairLines: number,
-  exampleLines: number,
-  genderLines: number,
-): void {
-  const mismatches = [
-    ['pairs', pairLines, manifest.pairs],
-    ['examples', exampleLines, manifest.examples],
-    ['genders', genderLines, manifest.genders],
-  ].filter(([, read, expected]) => read !== expected);
-  if (mismatches.length > 0) {
-    throw new Error(
-      mismatches
-        .map(([name, read, expected]) =>
-          `${name}: read ${read.toLocaleString('en-US')} lines, manifest says ${expected.toLocaleString('en-US')}`)
-        .join('; ') + ' - refusing to load an incomplete export',
-    );
-  }
 }

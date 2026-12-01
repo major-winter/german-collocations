@@ -12,7 +12,7 @@ export async function runSource(source: Source): Promise<void> {
     await replaceTables(client, source.tables, async () => {
       const counts = await source.load(client, process.env.DATA_DIR ?? '/data');
       const rows = counts.map((c) => c.loaded.toLocaleString()).join(' + ');
-      console.log(`done: ${rows} rows loaded into ${source.tables.join(', ')}`);
+      console.log(`done: ${rows} rows loaded; replaced ${source.tables.join(', ')}`);
     });
   } finally {
     await client.end();

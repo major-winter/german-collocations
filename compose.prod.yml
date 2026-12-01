@@ -27,20 +27,6 @@ services:
       DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
     command: ['npm', 'run', 'migrate']
 
-  loader:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['npm', 'run', 'load-data']
-    profiles: ['manual']       # keeps it from running on every `up`
-
   backend:
     restart: unless-stopped
     build:
@@ -77,77 +63,6 @@ services:
     depends_on:
       - backend
       - frontend
-
-  extract-examples:
-      build:
-        context: .
-        dockerfile: database/Dockerfile
-      depends_on:
-        db:
-          condition: service_healthy
-      environment:
-        DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-      volumes:
-        - ./data:/data:ro
-      command: ['node', 'scripts/extract-examples.ts']
-      profiles:
-        - manual
-
-  load-pos:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-pos.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-lemmas:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-lemmas.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-lemma-collocations:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-lemma-collocations.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-verb-prepositions:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-verb-prepositions.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
 
   load-lab-verb-pairs:
     build:
@@ -260,34 +175,6 @@ services:
     volumes:
       - ./data:/data:ro        # adjective_forms.tsv (tools/noun-forms)
     command: ['node', 'scripts/load-adjective-forms.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-adjective-attributes:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-adjective-attributes.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-adjective-attribute-examples:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-adjective-attribute-examples.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
 volumes:

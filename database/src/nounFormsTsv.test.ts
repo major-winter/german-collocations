@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assertNounFormsLoadable, parseNounFormsLine } from './nounFormsTsv.ts';
+import { parseNounFormsLine } from './nounFormsTsv.ts';
 
 test('parses a noun forms line', () => {
   assert.deepEqual(parseNounFormsLine('Wort\tWortes\tWorte / Wörter\tf'), {
@@ -36,10 +36,4 @@ test('rejects a wrong column count, an empty noun and a bad flag', () => {
 
 test('a row with neither form nor kein_plural says nothing and is malformed', () => {
   assert.equal(parseNounFormsLine('Frage\t\t\tf'), null);
-});
-
-test('refuses an empty or mostly malformed file', () => {
-  assert.throws(() => assertNounFormsLoadable(0, 0), /no noun forms/);
-  assert.throws(() => assertNounFormsLoadable(1000, 11), /malformed/);
-  assert.doesNotThrow(() => assertNounFormsLoadable(1000, 10));
 });
