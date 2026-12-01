@@ -91,6 +91,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#113](#113) A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
 - [#114](#114) Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
 - [#115](#115) One list describes the word page; compounds count in the announcement (extends #104)
+- [#116](#116) One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
 
 ---
 
@@ -6699,3 +6700,37 @@ nothing, or `Word.tsx` announcing another count, passes `npm test`); the compari
 one-offs. Screenshots are in light mode and cut at 2,400 px.
 
 **Deploy.** Frontend only.
+
+---
+
+<a id="116"></a>
+## 116. One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
+
+**Date.** 2026-12-01. Branch `backend-feature-word-class`. Candidate 4 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** The word page and the suggestions each wrote out #79's adjective rule with its own
+copy of the thresholds, and the suggestions added `pos IN ('ADJ', 'ADV')`. They also differ in
+something no one had written down: only the page asks for a dominant tag of 80 % (#36).
+
+**Decision (the user).**
+- `adapters/postgres/wordClassSql.ts` holds the rule and both thresholds; both queries use it.
+- The `pos` condition goes. It cannot matter: with ADJ and ADV together at 80 %, one of them has
+  at least 40 % and any other tag at most 20 %.
+- The 80 % stays on the page and off the suggestions. A page group is a claim about each word in
+  it; a suggestion's label only tells entries apart, and *wohnen* would lose its label.
+
+**Measured (dev).** Of 29,829 lemmas that meet the rule, 0 have another dominant tag. With
+frequency 20 or more, suggestions can name a class for 1,351 nouns, 1,268 names, 331 adjectives
+and 280 verbs that a page puts under "Sonstige". (The design's 1,401 / 1,292 / 344 / 311 also
+counted lemmas the suggestions leave out: no word of their own, or glued by the tagger.) Whether
+they deserve better is for the roadmap.
+
+**Checked.** The word pages of the 4,000 most frequent lemmas and the suggestions (limit 50) for
+their 7,145 prefixes of 2 to 5 letters, before and after, by hash: equal, the order of partners in
+a page ignored. *neu* and *neue* also differ between two runs of the old code: *Funktion* and
+*Staffel* tie for the tenth place, and the query has no tie-break. A database test holds both
+readers to the rule and to their difference; its case with an impossible dominant tag failed
+before the change.
+
+**Deploy.** Backend only, no migration.
