@@ -24,11 +24,3 @@ const STYLES: Record<CollocationSection, WordClassStyle> = {
 export function wordClassStyle(wordClass: CollocationSection): WordClassStyle {
     return STYLES[wordClass];
 }
-
-/**
- * Decision #86: a verb-noun group is coloured by its chips, the partners:
- * verbs when a noun was searched, nouns when a verb was.
- */
-export function partnerSection(side: 'noun' | 'verb'): CollocationSection {
-  return side === 'noun' ? 'verb' : 'noun';
-}

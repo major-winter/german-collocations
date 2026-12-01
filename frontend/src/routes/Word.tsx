@@ -5,16 +5,13 @@ import { fetchCollocations } from "../api/collocations.ts";
 import { fetchSearch } from "../api/search.ts";
 import { Button } from "@/components/ui/button";
 import { CollocationCheckCard } from "../components/CollocationCheckCard.tsx";
-import { CollocationList } from "../components/CollocationList.tsx";
 import { CompoundsSection } from "../components/CompoundsSection.tsx";
 import { StatusMessage } from "../components/StatusMessage.tsx";
 import { JumpStrip } from "../components/JumpStrip.tsx";
-import { VerbNounPairs } from "../components/VerbNounPairs.tsx";
-import { groupCount, hasAnyResults, isThinPage } from "../lib/verbNounGroups.ts";
+import { PartnerGroup } from "../components/PartnerGroup.tsx";
 import { arrivalAnnouncement, movesFocusOnArrival } from "../lib/arrival.ts";
 import { cn } from "@/lib/utils";
-import { resultKeys } from "../lib/resultKeys.ts";
-import { jumpGroups } from "../lib/jumpGroups.ts";
+import { wordPage, type WordPage as WordPageData } from "../lib/wordPage.ts";
 import { checkHintExample } from "../lib/collocationCheck.ts";
 import { ADJECTIVE_FORMS_LABEL, adjectiveFormsLine, nounFormsLine } from "../lib/nounForms.ts";
 import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
@@ -28,7 +25,7 @@ type LookupState =
     | { status: "loading" }
     | { status: "notFound"; suggestions: WordSuggestion[] }
     | { status: "error"; message: string }
-    | { status: "ok"; data: CollocationResponse };
+    | { status: "ok"; data: CollocationResponse; page: WordPageData };
 
 // Ankunft: the headword (or the not-found title) is the page's h1 and takes focus.
 const HEADING_ID = "lookup-heading";
@@ -78,7 +75,7 @@ export function Word() {
                     return;
                 }
 
-                setState({ status: "ok", data });
+                setState({ status: "ok", data, page: wordPage(data) });
             } catch (err) {
                 if (isAbortError(err)) {
                     return;
@@ -116,7 +113,7 @@ export function Word() {
     const shownWord = result.word;
     const announcement = arrivalAnnouncement(
         state.status === "ok"
-            ? { status: "ok", word: state.data.word, groups: groupCount(state.data) }
+            ? { status: "ok", word: state.data.word, groups: state.page.announcedGroups }
             : state.status === "notFound"
               ? { status: "notFound", word: shownWord, suggestions: state.suggestions.length }
               : { status: "error" },
@@ -203,28 +200,27 @@ function WordPage({
         );
     }
 
-    const forms = verbForms(state.data);
-    const rektion = rektionItems(state.data.rektion ?? []);
-    const nounLine = nounFormsLine(state.data.verbNounPairs?.article, state.data.nounForms);
-    const adjectiveLine = adjectiveFormsLine(state.data.adjectiveForms);
-    const article = state.data.verbNounPairs?.article;
-    // Decision #103: the first group of the page carries the tap hint; verb pairs come first when there are any.
-    const hasPairs = (state.data.verbNounPairs?.pairs.length ?? 0) > 0;
+    const { data, page } = state;
+    const forms = verbForms(data);
+    const rektion = rektionItems(data.rektion ?? []);
+    const nounLine = nounFormsLine(data.verbNounPairs?.article, data.nounForms);
+    const adjectiveLine = adjectiveFormsLine(data.adjectiveForms);
+    const article = data.verbNounPairs?.article;
 
     return (
         <div>
             <div className="hero">
                 {/* Decision #103: the word class in words, noun and verb pages only (the article is in the h1). */}
-                {state.data.verbNounPairs && (
-                    <p className="kicker">{state.data.verbNounPairs.side === "noun" ? "Substantiv" : "Verb"}</p>
+                {data.verbNounPairs && (
+                    <p className="kicker">{data.verbNounPairs.side === "noun" ? "Substantiv" : "Verb"}</p>
                 )}
                 {/* Long compounds shrink to one line, then hyphenate (lang="de"): see .headword in index.css. */}
-                <h1 id={HEADING_ID} tabIndex={-1} lang="de" className="headword" style={headwordStyle(state.data.word)}>
+                <h1 id={HEADING_ID} tabIndex={-1} lang="de" className="headword" style={headwordStyle(data.word)}>
                     {/* Decision #69: the article, muted, only when the searched word is the lemma itself. */}
-                    {article && state.data.verbNounPairs?.lemma === state.data.word && (
+                    {article && data.verbNounPairs?.lemma === data.word && (
                         <span className="art">{article} </span>
                     )}
-                    {state.data.word}
+                    {data.word}
                 </h1>
                 {/* Decision #101: a noun's genitive and plural, no label (it reads as grammar: des Raumes · die Räume). */}
                 {nounLine && (
@@ -269,39 +265,37 @@ function WordPage({
                     </p>
                 )}
             </div>
-            <JumpStrip groups={jumpGroups(state.data)} />
+            <JumpStrip groups={page.groups} />
             {/* Decisions #70, #74, #76: "Passt das zusammen?" on noun pages, for verbs, adjectives and prepositional verbs. */}
-            {state.data.verbNounPairs?.side === "noun" && (
+            {data.verbNounPairs?.side === "noun" && (
                 <CollocationCheckCard
-                    word={state.data.word}
-                    lemma={state.data.verbNounPairs.lemma}
+                    word={data.word}
+                    lemma={data.verbNounPairs.lemma}
                     showHint={
-                        state.data.verbNounPairs.pairs.some((p) => p.relation !== "nsubj") ||
-                        state.data.collocations.some((c) => c.section === "adjective")
+                        data.verbNounPairs.pairs.some((p) => p.relation !== "nsubj") ||
+                        data.collocations.some((c) => c.section === "adjective")
                     }
-                    hintExample={checkHintExample(state.data.verbNounPairs.pairs)}
+                    hintExample={checkHintExample(data.verbNounPairs.pairs)}
                 />
             )}
-            {/* Decision #60: verbs (or nouns) first - what the user came for. */}
-            {state.data.verbNounPairs && (
-                <VerbNounPairs key={resultKeys(state.data.word).pairs} data={state.data.verbNounPairs} hint />
+            {page.notice === "empty" && (
+                <StatusMessage variant="empty">
+                    Zu <i>{data.word}</i> haben wir in unseren Texten noch keine Verbindungen gefunden.
+                </StatusMessage>
             )}
-            <CollocationList
-                key={resultKeys(state.data.word).list}
-                word={state.data.word}
-                entries={state.data.collocations}
-                showEmptyMessage={!hasAnyResults(state.data)}
-                openFirst={!hasPairs}
-                showHint={!hasPairs}
-            />
-            {/* Decision #104: the nouns that end in the headword, after the partner groups. */}
-            {state.data.compounds && state.data.verbNounPairs && (
-                <CompoundsSection headword={state.data.verbNounPairs.lemma} compounds={state.data.compounds} />
+            {/* Keyed by the word too, so a new word starts with its own open chips. */}
+            {page.groups.map((group) =>
+                group.kind === "compounds" ? (
+                    <CompoundsSection key={`${data.word}:${group.id}`} group={group} />
+                ) : (
+                    // Decision #103: the first group of the page carries the tap hint.
+                    <PartnerGroup key={`${data.word}:${group.id}`} word={data.word} group={group} hint={group.first} />
+                ),
             )}
             {/* Decision #79: rare words keep only well-attested partners, so say why the page is short. */}
-            {isThinPage(state.data) && (
+            {page.notice === "thin" && (
                 <StatusMessage variant="thin" className="mb-6">
-                    Zu <i>{state.data.word}</i> haben wir noch wenige Verbindungen: Wir zeigen nur, was in
+                    Zu <i>{data.word}</i> haben wir noch wenige Verbindungen: Wir zeigen nur, was in
                     mindestens drei Sätzen unserer Texte vorkommt.
                 </StatusMessage>
             )}
