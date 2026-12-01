@@ -12,17 +12,11 @@ import type {
 import type { PageSide } from "../../domain/verbNounPhrases.ts";
 import { foldRows } from "./foldRows.ts";
 import { resolveHeadword } from "./headword.ts";
+import { DOMINANCE_THRESHOLD, isAdjective } from "./wordClassSql.ts";
 
 // Driven adapter: implements the CollocationStore port with SQL. Every
 // tuning constant below is a storage-side filter, so it lives with the
 // query that applies it.
-
-// Decision #36 (docs/decisions.md), now applied at lemma
-// granularity (lemma_dominant_pos, decision #44): a lemma's dominant
-// POS tag is trusted for grouping only above this share; below it, the
-// lemma falls through to the "other" section rather than being
-// mis-labelled.
-const DOMINANCE_THRESHOLD = 0.8;
 
 // Cap per section, not on the flat result set - grouping happens before
 // the cut so a section can't be starved by another section dominating
@@ -47,15 +41,6 @@ const MIN_LOG_DICE = 6.3;
 // Same value as MIN_ADJECTIVE_ATTRIBUTE_COUNT.
 const MIN_COOCCURRENCE = 3;
 
-// Decision #79: spaCy tags an inflected adjective ADJ ("dichter Nebel")
-// and an uninflected one ADV ("ist dicht", "deutlich machen"), so
-// lemma_dominant_pos files many adjectives as ADV or below the #36
-// threshold. A lemma counts as an adjective when ADJ and ADV together
-// pass DOMINANCE_THRESHOLD and ADJ alone reaches this share; true
-// adverbs (sehr, immer, dort) sit at 0.00-0.01, adjectives used mostly
-// predicatively (zufrieden, unklar) from about 0.04.
-const MIN_ADJECTIVE_TAG_SHARE = 0.05;
-
 // Decision #54 (docs/decisions.md): same light-noise-floor reasoning
 // as decision #53's MIN_ARGUMENT_COUNT (removed by #60), re-verified against the real full-corpus
 // adjective_attribute.tsv rather than assumed equal just because the
@@ -70,8 +55,7 @@ const MIN_ADJECTIVE_ATTRIBUTE_COUNT = 3;
 // a single JS constant rather than two copies that could drift.
 const SECTION_CASE = `
   CASE
-    WHEN las.adj_share >= ${MIN_ADJECTIVE_TAG_SHARE}
-      AND las.adj_share + las.adv_share >= ${DOMINANCE_THRESHOLD} THEN 'adjective'
+    WHEN ${isAdjective("las")} THEN 'adjective'
     WHEN ldp.share IS NULL THEN 'other'
     WHEN ldp.pos = 'NOUN' THEN 'noun'
     WHEN ldp.pos IN ('VERB', 'AUX') THEN 'verb'
