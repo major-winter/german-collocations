@@ -53,3 +53,30 @@ test("the given list is left as it is (#119)", () => {
   inReadingOrder(given);
   assert.equal(given[0].sentence, "Der junge Mann von nebenan kommt.");
 });
+
+test("a word counts with the quotation mark glued to it, and with letters other than A to Z (#119)", () => {
+  assert.deepEqual(order("„Ja „da „kam „ein „Mann", "Österreichs Ärzte übten öfter scharfe Kritik."), [
+    "„Ja „da „kam „ein „Mann",
+    "Österreichs Ärzte übten öfter scharfe Kritik.",
+  ]);
+  assert.deepEqual(order("ß ä ö ü é", "Da kam ein junger Mann."), ["ß ä ö ü é", "Da kam ein junger Mann."]);
+});
+
+test("any white space separates words (#119)", () => {
+  assert.deepEqual(order("Da\u00a0kam\u2009ein\tMann an.", "Es kam dann ein ganz junger Mann."), [
+    "Da\u00a0kam\u2009ein\tMann an.",
+    "Es kam dann ein ganz junger Mann.",
+  ]);
+});
+
+test("shorter means fewer characters, not fewer words or bytes (#119)", () => {
+  assert.deepEqual(order("Bundesverfassungsgerichtspräsidenten kamen gestern aus Berlin.", "Da kam er mit ihr an."), [
+    "Da kam er mit ihr an.",
+    "Bundesverfassungsgerichtspräsidenten kamen gestern aus Berlin.",
+  ]);
+  assert.deepEqual(order("Äöü äöü äöü äöü äöü.", "Aou aou aou aou aou xx."), ["Äöü äöü äöü äöü äöü.", "Aou aou aou aou aou xx."]);
+});
+
+test("equally long: by code unit, whatever the locale (#119)", () => {
+  assert.deepEqual(order("ärger als er je war.", "zarter als er je is."), ["zarter als er je is.", "ärger als er je war."]);
+});

@@ -131,7 +131,11 @@ test("neighbours and attributes show their examples in reading order; lab pairs 
   ];
   const entry = (section: CollocationEntry["section"]): CollocationEntry =>
     ({ word: "x", cooccurrence: 5, significance: 1, section, examples });
-  const merged = mergeSections([entry("other")], [entry("adjective")], "noun");
+  const given = [entry("other"), entry("adjective")];
+  const before = structuredClone(given);
+  const merged = mergeSections([given[0]], [given[1]], "noun");
+  assert.deepEqual(given, before);
+  assert.deepEqual(merged.map(({ examples: _, ...rest }) => rest), before.map(({ examples: _, ...rest }) => rest));
   assert.deepEqual(merged.map((e) => e.examples), [[examples[1], examples[0]], [examples[1], examples[0]]]);
 
   const ranked = [
