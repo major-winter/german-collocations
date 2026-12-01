@@ -89,6 +89,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#110](#110) The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
 - [#111](#111) Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
 - [#113](#113) A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
+- [#114](#114) Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
 
 ---
 
@@ -6615,8 +6616,35 @@ lines. `sentence_simplicity.tsv` of another package with as many sentences: ids 
 every package, so the scores fit and the examples are ranked wrongly. The token shares are
 measured on one package; a package of another year may need new values and fails until then.
 
-**Open.** A tie-break for the two dominant tables changes rows a learner can see (the word
-class of some suggestions): the user decides.
+**Ties.** `lemma_dominant_pos` got its tie-break with #114. `word_dominant_lemma` keeps none
+(the user, 2026-12-01): 8,272 tied words, it reproduced in both loads, and a rule would reach
+more pages (`lemma_id` changes 258 words).
 
 **Deploy.** Migration 027 (an additive, empty table) and the loader images. No backend or
 frontend change.
+
+---
+
+<a id="114"></a>
+## 114. Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
+
+**Date.** 2026-12-01. Branch `backend-bug-dominant-pos-tie`.
+
+**Problem.** For 10,530 lemmas two or more tags have the same top count. `DISTINCT ON` then
+keeps whichever the plan delivers first: two loads of the same files differ in 5,358 lemmas.
+
+**Decision (the user).** `ORDER BY lemma_id, count DESC, pos`. It works from the next corpus
+load on; no migration changes the rows of a running database.
+
+**Effect against today's dev and production data.** 966 lemmas change, 13 of frequency 20 or
+more. No share is above 0.5, so the word page (80 %) does not change. In the suggestions 772
+lemmas get another word class, 8 of them of frequency 20 or more. Most (518) go from name to
+noun, because "NOUN" sorts before "PROPN": a name then ranks with the nouns instead of last.
+The tag counts cannot tell which is right. "Name first" would change 7,497 lemmas.
+
+**Checked.** A full 1M load: 966 rows of `lemma_dominant_pos` differ from dev and every
+tie is alphabetical; the 14 other corpus tables are equal; no compound is stale. A unit test holds the
+`ORDER BY`. No small database made Postgres shuffle ties, so no database test can fail
+without the rule, and there is none.
+
+**Deploy.** None: loader code for the laptop.

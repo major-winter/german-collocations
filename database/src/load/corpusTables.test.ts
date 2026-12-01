@@ -4,6 +4,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  deriveLemmaTables,
   loadAdjectiveAttributeExamples,
   loadAdjectiveAttributes,
   loadLemmaCollocations,
@@ -114,4 +115,19 @@ test('an empty grammatical case is kept', async () => {
   const { corpus, inserts } = corpusWith({ 'verb_preposition.tsv': 'Haus\tgroß\t\t7\n' });
   await loadVerbPrepositions(corpus);
   assert.deepEqual(inserts.verb_prepositions, [[11, 12, '', '7']]);
+});
+
+// On the statement, not on rows: whether Postgres shuffles ties depends on its
+// plan for the real table size, and no small table made it do so (#114).
+test('tied tags of a lemma are ordered by the tag', async () => {
+  const statements: string[] = [];
+  const client: LoadClient = {
+    query: async (text: string) => {
+      statements.push(text);
+      return { rows: [] };
+    },
+  };
+  await deriveLemmaTables({ client, dataDir: '', prefix: '' });
+  const [dominantPos] = statements.filter((text) => text.includes('INSERT INTO lemma_dominant_pos'));
+  assert.match(dominantPos, /ORDER BY lemma_id, count DESC, pos\s*$/);
 });

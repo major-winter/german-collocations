@@ -146,8 +146,8 @@ const TAGS_PER_LEMMA = `
 
 /**
  * Tables, not views: re-aggregating word_dominant_lemma live timed out
- * (database/CLAUDE.md pitfall 3). Two values with the same top count have no
- * tie-break, so which one wins can differ from load to load.
+ * (database/CLAUDE.md pitfall 3). Tied tags go alphabetically (#114); tied
+ * lemmas of a word have no tie-break (database/CLAUDE.md pitfall 5).
  */
 export async function deriveLemmaTables({ client }: Corpus): Promise<LoadCounts[]> {
   await client.query(`
@@ -161,7 +161,7 @@ export async function deriveLemmaTables({ client }: Corpus): Promise<LoadCounts[
     SELECT DISTINCT ON (lemma_id)
       lemma_id, pos, count, count::real / SUM(count) OVER (PARTITION BY lemma_id) AS share
     FROM (${TAGS_PER_LEMMA}) tags
-    ORDER BY lemma_id, count DESC`);
+    ORDER BY lemma_id, count DESC, pos`);
   // Decision #79; the same query as migration 019.
   await client.query(`
     INSERT INTO lemma_adjective_shares (lemma_id, adj_share, adv_share)

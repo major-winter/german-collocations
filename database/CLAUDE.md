@@ -39,8 +39,7 @@ it only costs context when relevant.
    shouldn't be. Bit `tools/pos-tagging/extract_lemmas.py` in decision
    #44 — "der"/"und" outscored real collocations by logDice until the
    same filter was ported in.
-5. **Two values with the same top count have no tie-break** in
-   `word_dominant_lemma` and `lemma_dominant_pos` (`DISTINCT ON … ORDER BY
-   count DESC`): which one wins can change from load to load (1M package:
-   10,530 lemmas in `lemma_dominant_pos`, 8,272 words in `word_dominant_lemma`;
-   #113). Compare loads without the tied rows.
+5. **`word_dominant_lemma` has no tie-break** (`DISTINCT ON … ORDER BY
+   word_id, count DESC`): for 8,272 words of the 1M package two lemmas tie, and
+   which one wins can change from load to load. `lemma_dominant_pos` had the
+   same until #114 (10,530 lemmas); a database loaded before it still differs.
