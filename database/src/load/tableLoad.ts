@@ -101,8 +101,8 @@ export async function replaceTables(
     await load();
     await client.query('COMMIT');
   } catch (err) {
-    await client.query('ROLLBACK');
+    // A lost connection rolls back by itself and must not hide the first error.
+    await client.query('ROLLBACK').catch(() => {});
     throw err;
   }
-  for (const table of tables) await client.query(`VACUUM ANALYZE ${table}`);
 }

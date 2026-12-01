@@ -102,7 +102,7 @@ CSS and state only, so no API change. Desktop can stay expanded.
 varied contexts helps it stick, and the corpus usually has more than 3
 simple sentences per pair. (Step 2 of the example-quality plan after #50.)
 
-**Change.** `extract-examples.ts` keeps the best 10 ranked sentences per pair
+**Change.** `database/src/load/examples.ts` keeps the best 10 ranked sentences per pair
 instead of 3. At request time, pick 3 seeded by the day (`hash(pair, date)`),
 so a page is stable within a day, which keeps the cache useful. Add a
 "Weitere Beispiele" button that asks for the next 3.

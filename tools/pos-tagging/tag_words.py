@@ -40,7 +40,7 @@ def read_sentences(input_path: Path):
 
     Deliberately a generator, not a list: at 1M lines this keeps
     memory flat, matching the streaming pattern already used in
-    database/scripts/load-data.ts and extract-examples.ts.
+    database/src/load/corpusTables.ts and examples.ts.
 
     Malformed lines (missing the id\tsentence tab) are skipped with a
     warning rather than crashing the whole run - a few bad lines in a

@@ -12,15 +12,15 @@ export const TOKEN_SHARES = [
   { name: 'verb_preposition.tsv', part: 'SELECT sum(count) FROM verb_prepositions', whole: "SELECT sum(count) FROM word_pos WHERE pos = 'ADP'", expected: 0.525 },
 ] as const;
 
-// Between packages of one corpus the shares barely move; another package moves
-// them by a factor.
-const TOLERANCE = 0.2;
+// Tight enough for a file cut short. Measured on one package only: a package
+// of another year may need new values, and then fails instead of passing.
+const TOLERANCE = 0.05;
 
 export function assertTokenShare(name: string, share: number, expected: number): void {
   if (!(Math.abs(share / expected - 1) <= TOLERANCE)) {
     throw new Error(
       `${name}: its counts are ${(100 * share).toFixed(1)} % of the corpus's, expected about ` +
-        `${(100 * expected).toFixed(1)} %: it was made from another corpus package`,
+        `${(100 * expected).toFixed(1)} %: it is cut short or from another corpus package`,
     );
   }
 }
@@ -31,10 +31,14 @@ export async function assertOnePackage(client: LoadClient): Promise<void> {
     assertTokenShare(name, rows[0].share ?? 0, expected);
   }
   const { rows } = await client.query<{ n: number }>(`
-    SELECT count(*)::int AS n FROM adjective_attributes a
-    WHERE NOT EXISTS (SELECT 1 FROM adjective_attribute_examples e
-                      WHERE e.noun_lemma_id = a.noun_lemma_id AND e.adjective_lemma_id = a.adjective_lemma_id)`);
+    SELECT count(*)::int AS n
+    FROM (SELECT DISTINCT noun_lemma_id, adjective_lemma_id FROM adjective_attribute_examples) e
+    FULL JOIN adjective_attributes a USING (noun_lemma_id, adjective_lemma_id)
+    WHERE e.noun_lemma_id IS NULL OR a.noun_lemma_id IS NULL`);
   if (rows[0].n > 0) {
-    throw new Error(`adjective_attribute_examples.tsv: ${rows[0].n} pairs have no example: it was made from another corpus package`);
+    throw new Error(
+      `adjective_attribute_examples.tsv: ${rows[0].n} pairs are only in it or only in adjective_attribute.tsv: ` +
+        'one of them is cut short or from another corpus package',
+    );
   }
 }

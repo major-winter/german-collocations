@@ -6587,15 +6587,17 @@ key reaches them, so the mix could come back with every guard green.
 **Decision.**
 - `load-corpus` builds a new database beside the live one: migrations, the 15 corpus
   tables, the 8 tables of the other sources, in the order of `CORPUS_STEPS`. Only
-  `usage_counts` is carried over. A failure drops what it created. The row in
+  `usage_counts` is carried over. A failure, Ctrl-C or `docker stop`
+  drops what it created; only SIGKILL leaves it, without its row. The row in
   `corpus_loads` (package, sha256 of each file; migration 027) is written last.
-- Laptop only: the service is not in `compose.prod.yml`. Production gets a dump and a swap
-  of names, as in the #111 repair.
+- Laptop only: the service is not in `compose.prod.yml`. Production gets a dump **without
+  `usage_counts`** (the carried counts are the laptop's) and a swap of names, as in the #111
+  repair. Check the `corpus_loads` row before the swap.
 - `loadTable` holds the rules: a malformed line, a duplicate key or a row without its word
   or lemma stops the load. Limits where rows are expected to miss, measured: 2 % for
   `word_pos` (1.48 %) and `word_lemma` (1.55 %), 0.1 % for the adjective files (0.03 %).
-- `assertOnePackage` compares token totals, because the files of a smaller package pass the
-  limits: their words are a subset.
+- `assertOnePackage` compares token totals (within 5 %), because the files of a smaller package
+  pass the limits: their words are a subset. Every adjective pair needs an example and back.
 - The six table loaders still run on a live database, one transaction each, through
   `replaceTables`. Their 1 % limit on malformed lines is 0 now (measured: none).
 - The eight old corpus scripts, their services and #111's guards are gone.
@@ -6603,12 +6605,15 @@ key reaches them, so the mix could come back with every guard green.
 **Checked.** The old scripts and `load-corpus` each built a 1M database. Against dev by row
 hash, ids compared by text: 14 of 15 corpus tables and the 8 others are equal for both. The
 15th, `lemma_dominant_pos`, differs from dev in 5,358 rows, all ties (same count and
-share, both tags at the top), in the old build as in the new one. `load-corpus` takes 94 s and 934 MB.
+share, both tags at the top), in the old build as in the new one. `load-corpus` takes 94 s and 934 MB of
+peak memory.
 Refused, with nothing left behind: 100K words with 1M files, a missing file, an
 existing target, the live database as target.
 
-**Not caught.** Another package of about the same size and corpus, for the files whose rows
-carry no id of the package.
+**Not caught.** A file cut short by under about 5 % of its tokens, unless a manifest counts its
+lines. `sentence_simplicity.tsv` of another package with as many sentences: ids run from 1 in
+every package, so the scores fit and the examples are ranked wrongly. The token shares are
+measured on one package; a package of another year may need new values and fails until then.
 
 **Open.** A tie-break for the two dominant tables changes rows a learner can see (the word
 class of some suggestions): the user decides.

@@ -41,5 +41,6 @@ it only costs context when relevant.
    same filter was ported in.
 5. **Two values with the same top count have no tie-break** in
    `word_dominant_lemma` and `lemma_dominant_pos` (`DISTINCT ON … ORDER BY
-   count DESC`): which one wins can change from load to load (#113, 10,530
-   lemmas). Compare loads without the tied rows.
+   count DESC`): which one wins can change from load to load (1M package:
+   10,530 lemmas in `lemma_dominant_pos`, 8,272 words in `word_dominant_lemma`;
+   #113). Compare loads without the tied rows.

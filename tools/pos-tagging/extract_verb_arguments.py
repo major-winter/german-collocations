@@ -96,14 +96,14 @@ Example sentences: unlike lemma_collocations (decision #44), whose
 examples come from collocation_examples (decision #41), a subject/object
 pair is frequently NOT linearly adjacent - the entire reason this script
 exists - so collocation_examples (built from adjacent surface-form pairs
-only, see extract-examples.ts) can't serve these entries, and
+only, see examples.ts) can't serve these entries, and
 CollocationList.tsx filters out any entry with zero examples. Rather than
 a second full corpus pass, candidate examples are captured in this same
 parse: word/clause-count simplicity scoring is computed inline (identical
 logic to score_sentence_simplicity.py's score_sentence, reused here
 instead of re-derived) and the best 3 per (verb, relation, argument)
 triple are kept, same bounded-insertion-sort approach as
-extract-examples.ts's considerCandidate/compareCandidates.
+examples.ts's considerCandidate/compareCandidates.
 """
 
 import argparse
@@ -384,7 +384,7 @@ def find_verb_arguments(token):
 def compare_candidates(a: tuple, b: tuple) -> int:
     """
     a/b are (clause_count, word_count, ...) tuples - lower is simpler,
-    same priority order as extract-examples.ts's compareCandidates
+    same priority order as examples.ts's compareCandidates
     (clause count primary, word count as tiebreaker).
     """
     if a[0] != b[0]:
@@ -395,7 +395,7 @@ def compare_candidates(a: tuple, b: tuple) -> int:
 def consider_candidate(best_by_triple: dict, key: tuple, candidate: tuple) -> None:
     """
     Keeps at most MAX_EXAMPLES candidates per triple, sorted best-first -
-    same bounded-insertion-sort approach as extract-examples.ts's
+    same bounded-insertion-sort approach as examples.ts's
     considerCandidate.
     """
     from functools import cmp_to_key

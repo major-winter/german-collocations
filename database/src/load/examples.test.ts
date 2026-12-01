@@ -39,6 +39,12 @@ test('the right word must directly follow the left one; punctuation does not cou
   assert.deepEqual([...sentences.keys()], [3]);
 });
 
+test('a left word with two right words keeps both pairs', async () => {
+  const other = { leftWordId: 1, rightWordId: 3, leftWord: 'dichter', rightWord: 'Wald' };
+  const { examples } = await bestExamples([PAIR, other], ['1\tdichter Nebel, dichter Wald'], scores([1, 1, 4]), 's');
+  assert.deepEqual(examples, [[1, 2, 1], [1, 3, 1]]);
+});
+
 test('a score file of another package stops the load', async () => {
   await assert.rejects(bestExamples([PAIR], ['1\ta', '2\tb'], scores([1, 1, 1]), 's'), /sentence 2 has no/);
   await assert.rejects(bestExamples([PAIR], ['1\ta'], scores([1, 1, 1], [2, 1, 1]), 's'), /1 sentences, but 2/);

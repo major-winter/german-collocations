@@ -16,7 +16,7 @@ import {
   type Corpus,
 } from './corpusTables.ts';
 import { assertOnePackage } from './samePackage.ts';
-import { adjectiveForms, labVerbPairs, nounCompounds, nounForms, verbForms, wordPrepositions } from './sourceTables.ts';
+import { adjectiveForms, labVerbPairs, nounCompounds, nounForms, reviewPath, verbForms, wordPrepositions } from './sourceTables.ts';
 import type { Source } from './sourceTables.ts';
 import type { LoadCounts } from './tableLoad.ts';
 
@@ -86,16 +86,19 @@ export function assertTargetName(target: string, live: string): void {
   if (!/^collocations_[a-z0-9_]+$/.test(target)) {
     throw new Error(`"${target}" is not a target name; use collocations_<something>, e.g. collocations_new`);
   }
+  if (target.endsWith('_test')) throw new Error(`"${target}" is not a target name; "_test" is for the database tests (#67)`);
   if (target === live) throw new Error(`"${target}" is the live database; a corpus load builds a new one beside it`);
 }
 
 async function withClient<T>(url: string, use: (client: Client) => Promise<T>): Promise<T> {
   const client = new Client({ connectionString: url });
+  // A cut connection also fails the query that runs on it; that error counts.
+  client.on('error', () => {});
   await client.connect();
   try {
     return await use(client);
   } finally {
-    await client.end();
+    await client.end().catch(() => {});
   }
 }
 
@@ -111,6 +114,7 @@ async function checksums(dataDir: string, prefix: string): Promise<Record<string
   for (const step of CORPUS_STEPS) {
     for (const file of step.files(prefix)) sums[file] = await sha256(path.join(dataDir, file));
   }
+  sums['reviews/word_prepositions.tsv'] = await sha256(reviewPath('word_prepositions.tsv'));
   return sums;
 }
 
@@ -142,49 +146,94 @@ export interface CorpusLoadOptions {
   dataDir: string;
   prefix: string;
   log?: (message: string) => void;
+  /** Aborting it stops the load and drops the target. */
+  signal?: AbortSignal;
+}
+
+function aborted(signal: AbortSignal | undefined): Promise<never> {
+  return new Promise((_, reject) => {
+    if (signal?.aborted) reject(signal.reason);
+    signal?.addEventListener('abort', () => reject(signal.reason));
+  });
+}
+
+/** Creates the target and returns its oid. Fails if it exists: never on top of anything. */
+async function createTarget(adminUrl: string, target: string): Promise<string> {
+  return withClient(adminUrl, async (admin) => {
+    const existing = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1', [target]);
+    if (existing.rows.length > 0) {
+      throw new Error(
+        `${target} already exists. It is finished only if its corpus_loads table has a row; a killed load leaves one ` +
+          `without. If you don't need it: DROP DATABASE ${target};`,
+      );
+    }
+    await admin.query(`CREATE DATABASE "${target}"`);
+    const { rows } = await admin.query<{ oid: string }>('SELECT oid::text FROM pg_database WHERE datname = $1', [target]);
+    return rows[0].oid;
+  });
+}
+
+/** Drops what this load created, and nothing that has taken its name since. */
+async function dropTarget(adminUrl: string, target: string, oid: string): Promise<void> {
+  await withClient(adminUrl, async (admin) => {
+    const { rows } = await admin.query('SELECT 1 FROM pg_database WHERE datname = $1 AND oid::text = $2', [target, oid]);
+    if (rows.length > 0) await admin.query(`DROP DATABASE "${target}" WITH (FORCE)`);
+  });
+}
+
+async function fill(client: Client, options: CorpusLoadOptions, files: Record<string, string>): Promise<void> {
+  const { liveUrl, dataDir, prefix, log = console.log } = options;
+  await migrate(client, () => {});
+  for (const step of CORPUS_STEPS) {
+    const started = Date.now();
+    const counts = await step.run({ client, dataDir, prefix });
+    for (const table of step.tables) {
+      const { rows } = await client.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`);
+      if (rows[0].n === 0) throw new Error(`${table} is empty after its step`);
+      log(`${table}: ${rows[0].n.toLocaleString('en-US')} rows`);
+    }
+    const skipped = counts.map((c) => `${c.filtered} filtered, ${c.missing} unknown`).join('; ');
+    log(`  ${((Date.now() - started) / 1000).toFixed(1)} s${skipped ? ` (${skipped})` : ''}`);
+  }
+  await assertOnePackage(client);
+
+  const stale = await staleCompounds(client);
+  if (stale > 0) {
+    log(
+      `NOTE: ${stale} noun_compounds rows do not match the lemmas. Run export-noun-compounds and load-noun-compounds ` +
+        'after the swap: until then both work on the live database',
+    );
+  }
+  const carried = await withClient(liveUrl, (live) => carryUsageCounts(live, client));
+  log(`usage_counts: ${carried} rows carried over`);
+  await client.query('VACUUM ANALYZE');
+  await client.query('INSERT INTO corpus_loads (package, files) VALUES ($1, $2)', [prefix, JSON.stringify(files)]);
 }
 
 /**
  * Builds the target database. The row in corpus_loads is written last, so a
- * database without one is unfinished; a failed load drops what it created.
+ * database without one is unfinished; a failed or stopped load drops what it
+ * created. Only a killed one (SIGKILL) leaves it behind.
  */
 export async function loadCorpus(options: CorpusLoadOptions): Promise<void> {
-  const { liveUrl, target, dataDir, prefix, log = console.log } = options;
+  const { liveUrl, target, dataDir, prefix, log = console.log, signal } = options;
   assertTargetName(target, databaseNameOf(liveUrl));
   const files = await checksums(dataDir, prefix);
   log(`checksums of ${Object.keys(files).length} files taken`);
 
   const adminUrl = databaseUrl(liveUrl, 'postgres');
-  // Fails if the target exists: never on top of anything.
-  await withClient(adminUrl, (admin) => admin.query(`CREATE DATABASE "${target}"`));
+  signal?.throwIfAborted();
+  const oid = await createTarget(adminUrl, target);
   try {
-    await withClient(databaseUrl(liveUrl, target), async (client) => {
-      await migrate(client, () => {});
-      for (const step of CORPUS_STEPS) {
-        const started = Date.now();
-        const counts = await step.run({ client, dataDir, prefix });
-        for (const table of step.tables) {
-          const { rows } = await client.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`);
-          if (rows[0].n === 0) throw new Error(`${table} is empty after its step`);
-          log(`${table}: ${rows[0].n.toLocaleString('en-US')} rows`);
-        }
-        const skipped = counts.map((c) => `${c.filtered} filtered, ${c.missing} unknown`).join('; ');
-        log(`  ${((Date.now() - started) / 1000).toFixed(1)} s${skipped ? ` (${skipped})` : ''}`);
-      }
-
-      await assertOnePackage(client);
-      const stale = await staleCompounds(client);
-      if (stale > 0) {
-        log(`NOTE: ${stale} noun_compounds rows do not match the lemmas; run export-noun-compounds and load-noun-compounds`);
-      }
-      const carried = await withClient(liveUrl, (live) => carryUsageCounts(live, client));
-      log(`usage_counts: ${carried} rows carried over`);
-      await client.query('VACUUM ANALYZE');
-      await client.query('INSERT INTO corpus_loads (package, files) VALUES ($1, $2)', [prefix, JSON.stringify(files)]);
-    });
+    const filled = withClient(databaseUrl(liveUrl, target), (client) => fill(client, options, files));
+    // On abort the drop below ends its connection; that failure has no listener.
+    filled.catch(() => {});
+    await Promise.race([filled, aborted(signal)]);
   } catch (err) {
     log(`failed, dropping ${target}`);
-    await withClient(adminUrl, (admin) => admin.query(`DROP DATABASE "${target}" WITH (FORCE)`));
+    await dropTarget(adminUrl, target, oid).catch((dropErr: unknown) => {
+      log(`could not drop ${target}, drop it by hand: ${String(dropErr)}`);
+    });
     throw err;
   }
   log(`done: ${target} holds ${prefix}`);

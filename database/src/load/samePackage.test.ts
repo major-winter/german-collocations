@@ -5,8 +5,9 @@ import type { LoadClient } from './tableLoad.ts';
 
 test('files of a smaller or a larger package are refused', () => {
   assert.doesNotThrow(() => assertTokenShare('f', 0.967, 0.967));
-  assert.doesNotThrow(() => assertTokenShare('f', 0.9, 0.967));
+  assert.doesNotThrow(() => assertTokenShare('f', 0.93, 0.967));
   assert.throws(() => assertTokenShare('f', 0.15, 0.967), /15\.0 % .*expected about 96\.7 %.*another corpus package/);
+  assert.throws(() => assertTokenShare('f', 0.91, 0.967), /cut short/);
   assert.throws(() => assertTokenShare('f', 6.4, 0.967), /another corpus package/);
   assert.throws(() => assertTokenShare('f', Number.NaN, 0.967), /another corpus package/);
 });

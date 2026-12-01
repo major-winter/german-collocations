@@ -27,7 +27,7 @@ test('every table the migrations leave behind is filled by exactly one step', ()
 test('the target is a new database beside the live one', () => {
   assert.doesNotThrow(() => assertTargetName('collocations_new', 'collocations'));
   assert.throws(() => assertTargetName('collocations_new', 'collocations_new'), /live database/);
-  for (const bad of ['', 'collocations', 'collocations_"x', 'collocations_A', 'postgres', 'template1']) {
+  for (const bad of ['', 'collocations', 'collocations_"x', 'collocations_A', 'collocations_test', 'postgres', 'template1']) {
     assert.throws(() => assertTargetName(bad, 'live'), /target name/, bad);
   }
 });

@@ -90,7 +90,7 @@ test('replaceTables empties the tables in order and commits', async () => {
   const { client, queries } = fakeClient();
   await replaceTables(client, ['child', 'parent'], async () => void (await client.query('LOAD')));
   assert.deepEqual(queries.map((q) => q.text), [
-    'BEGIN', 'DELETE FROM child', 'DELETE FROM parent', 'LOAD', 'COMMIT', 'VACUUM ANALYZE child', 'VACUUM ANALYZE parent',
+    'BEGIN', 'DELETE FROM child', 'DELETE FROM parent', 'LOAD', 'COMMIT',
   ]);
 });
 

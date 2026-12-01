@@ -17,6 +17,8 @@ export interface Source {
   /** In the order their rows must be deleted. */
   tables: readonly string[];
   load: (client: LoadClient, dataDir: string) => Promise<LoadCounts[]>;
+  /** Figures for the operator, read after the load. */
+  report?: (client: LoadClient) => Promise<string[]>;
 }
 
 /** A parsed row as column values, or malformed. */
@@ -30,9 +32,11 @@ function oneFile<Row>(
   columns: readonly string[],
   parse: (line: string) => Row | null,
   values: (row: Row) => unknown[],
+  report?: Source['report'],
 ): Source {
   return {
     tables: [table],
+    report,
     load: async (client, dataDir) => [
       await loadTable(client, {
         name: file,
@@ -51,6 +55,15 @@ export const verbForms = oneFile(
   ['verb', 'praesens', 'praeteritum', 'partizip', 'hilfsverb'],
   parseVerbFormsLine,
   (r) => [r.verb, r.praesens, r.praeteritum, r.partizip, r.hilfsverb],
+  async (client) => {
+    const { rows } = await client.query<{ verb: string; has_forms: boolean }>(
+      `SELECT v.verb, EXISTS (SELECT 1 FROM verb_forms f WHERE f.verb = v.verb) AS has_forms
+       FROM (SELECT DISTINCT regexp_replace(verb, '^sich ', '') AS verb FROM lab_verb_pairs) v`,
+    );
+    const without = rows.filter((row) => !row.has_forms).map((row) => row.verb);
+    const some = without.length > 0 ? ` (e.g. ${without.slice(0, 15).join(', ')})` : '';
+    return [`${without.length} of ${rows.length} lab verbs have no forms${some}`];
+  },
 );
 
 export const nounForms = oneFile(
@@ -59,6 +72,13 @@ export const nounForms = oneFile(
   ['noun', 'genitiv', 'plural', 'kein_plural'],
   parseNounFormsLine,
   (r) => [r.noun, r.genitiv, r.plural, r.keinPlural],
+  async (client) => {
+    const { rows } = await client.query<{ missing: number; total: number }>(
+      `SELECT count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM noun_forms f WHERE f.noun = g.noun))::int AS missing,
+              count(*)::int AS total FROM lab_noun_genders g`,
+    );
+    return [`${rows[0].missing} of ${rows[0].total} lab nouns have no forms`];
+  },
 );
 
 export const adjectiveForms = oneFile(
@@ -75,14 +95,21 @@ export const nounCompounds = oneFile(
   ['head', 'compound', 'frequency'],
   parseNounCompoundsLine,
   (r) => [r.head, r.compound, r.frequency],
+  async (client) => {
+    const { rows } = await client.query<{ n: number }>('SELECT count(DISTINCT head)::int AS n FROM noun_compounds');
+    return [`${rows[0].n} heads`];
+  },
 );
 
-/** database/reviews/word_prepositions.tsv, part of the image (decision #106). */
+/** The committed review files, part of the image (decision #106). */
+export function reviewPath(file: string): string {
+  return path.join(process.env.REVIEWS_DIR ?? path.join(import.meta.dirname, '..', '..', 'reviews'), file);
+}
+
 export const wordPrepositions: Source = {
   tables: ['word_prepositions'],
   load: async (client) => {
-    const reviewsDir = process.env.REVIEWS_DIR ?? path.join(import.meta.dirname, '..', '..', 'reviews');
-    const rows = loadableRows(parseReview(await readFile(path.join(reviewsDir, 'word_prepositions.tsv'), 'utf8')));
+    const rows = loadableRows(parseReview(await readFile(reviewPath('word_prepositions.tsv'), 'utf8')));
     return [
       await loadTable(client, {
         name: 'reviews/word_prepositions.tsv',
