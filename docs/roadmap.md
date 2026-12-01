@@ -61,11 +61,11 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
   **M**. Status: `deployed 2026-11-30` (#108, branch backend-feature-phrase-case), spec
   `docs/superpowers/specs/2026-11-30-phrase-case-design.md`.
 
-## Gated (decision #71, baseline started 2026-11-27 under #72)
+## Gated (decision #71, baseline restarted 2026-12-01, #111)
 
 - **A1: browser-only saved list** ("Merken" on chips and check results,
   `/liste`, JSON backup, web app manifest). Size **L**. Gated: the A0
-  baseline runs 2–4 weeks from 2026-11-27 (earliest 2026-12-11), then the
+  baseline runs 2–4 weeks from 2026-12-01 (restarted, #111; earliest 2026-12-15), then the
   user sets the A threshold from the `usage_counts` query in #72.
   Status: `idea`.
 - **B: gap-fill practice on saved object pairs.** Size **L**. Gated by

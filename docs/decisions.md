@@ -6537,8 +6537,35 @@ The lab pairs are unaffected, by row count.
 words and 25,029 collocations as production), each mixed or unnamed load is refused and
 writes nothing; the matching load runs. Not exercised: a full 1M load with the guards.
 
-**Repair.** Plan: `docs/superpowers/plans/2026-12-01-production-corpus-repair.md`, not
-approved and not run. Until then #79's production measurement, whose frequency groups were
+**Repair.** Plan: `docs/superpowers/plans/2026-12-01-production-corpus-repair.md`, run on
+2026-12-01 (follow-up below). Before that #79's production measurement, whose frequency groups were
 100K frequencies, and the `words` figure in #110 describe the mixed database.
 
 **Deploy.** Loaders only: rebuild the `manual` services when they next run. No migration.
+
+### Follow-up: production repaired (2026-12-01, #111)
+
+- **Backup:** dump of the old database, restored once on the laptop (row counts equal in
+  15 tables); copies in `/root/backups` and on the laptop.
+- **Build:** dev's dump (without `usage_counts` and the dev-only view `lemma_pos`) restored
+  into `collocations_new` beside the live database: 84 s plus 8 s `ANALYZE`, swap use at
+  most 170 MB, slowest `/` 0.73 s, all 40 polls 200. All 25 tables, the indexes, the
+  constraints and the view equal a local restore of the same dump, by row hash.
+- **Pre-check:** the new backend image (`f3ace44`) ran read-only against
+  `collocations_new` on the VM; three answers byte-identical to dev. No lookup counted.
+- **Swap:** 00:50:42 UTC, backend down 5.6 s; `usage_counts` equal (10 rows, sum 633); the
+  same three answers identical over the public URL. `words` 716,464; lemma
+  *Bundesverfassungsgericht* 273 (the word form 214; 17 in the old database).
+- **With it:** the backend with the usage-kind fix (`KIND_OF_CHECK`). Rollback image
+  `german_collocations-backend:pre111`. The migration, loader and frontend images were not rebuilt.
+- **Way back:** `collocations_old` stays (with the dump) until 2026-12-08 at least; its
+  removal needs the user's approval. Free disk 5.7 GB.
+- **Not checked:** other pages in a browser.
+
+**What it corrects.** #79's frequency groups and #110's `words` figure describe the old
+database. #79's floor table has not been re-measured; pair counts were right.
+
+**#71 baseline restarts at the switch (the user, 2026-12-01).** It counts from 2026-12-01
+UTC: that day had no counts before the swap, and 2 of its `word_page` are the swap's checks.
+The days to 2026-11-30 measured another app. The gate is 2 to 4 weeks on: 2026-12-15
+to 2026-12-29. Use `WHERE day >= '2026-12-01'` in the #72 query.

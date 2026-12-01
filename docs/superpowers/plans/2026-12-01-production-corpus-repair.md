@@ -1,8 +1,7 @@
 # Production corpus repair: plan
 
-Status: read-only steps approved by the user 2026-12-01 (spot-check, A2). Nothing else is
-approved or has been run on production. Every step marked
-**[VM]** needs the user's go at that time. Background: decision #111.
+Status: steps A to D run on 2026-12-01, each [VM] step with the user's go; result in
+decision #111. Open: step E (drop `collocations_old`), not before 2026-12-08, needs approval.
 
 ## What is wrong (measured 2026-12-01, read-only)
 
@@ -90,7 +89,7 @@ simulation on dev, before the page's other filters. Pages get cleaner and shorte
    `collocations` to `collocations_old` and `collocations_new` to `collocations`. Start
    `backend`. The compose files and the connection string stay the same.
 9. Verify: `/` 200; *Entscheidung* 200 with *treffen*; a word that was missing before
-   (*Bundesverfassungsgericht* frequency 273); `zzzqqq` 404; backend and db logs clean;
+   (*Bundesverfassungsgericht* lemma frequency 273; the word form is 214); `zzzqqq` 404; backend and db logs clean;
    `usage_counts` unchanged apart from these lookups; first-lookup time. Rename names are
    the same for the migration runner: it sees 26 of 26 applied.
 
@@ -118,7 +117,3 @@ simulation on dev, before the page's other filters. Pages get cleaner and shorte
   production, 239 on dev, none only on dev. Mostly noise goes (*Trumps, darüber* on
   *Entscheidung*), some good ones too (*bewusst* on *Entscheidung*, *gegenseitig* on *helfen*);
   verb pages shrink most (*treffen* 40 to 2). 20 lookups, all on 2026-11-30 UTC.
-
-## Open question for the user
-
-1. When may the outage of seconds happen?
