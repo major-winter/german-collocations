@@ -102,3 +102,23 @@ test("a pair whose case is not settled, or has no such field, has phraseCase nul
   assert.equal(toVerbNounPairs([pair({ phraseCase: null })], "noun")[0].phraseCase, null);
   assert.equal(toVerbNounPairs([pair({})], "noun")[0].phraseCase, null);
 });
+
+test("a pair of a relation this version does not know is left out, the others stay (#117)", () => {
+  const unknown = pair({ relation: "gen" as LabVerbPair["relation"] });
+  for (const side of ["noun", "verb"] as const) {
+    assert.equal(toVerbNounPairs([unknown, pair({})], side).length, 1);
+  }
+  const inherited = pair({ relation: "toString" as LabVerbPair["relation"] });
+  assert.deepEqual(toVerbNounPairs([inherited], "verb"), []);
+});
+
+test("only a prepositional pair can be a passive agent (#95)", () => {
+  const [p] = toVerbNounPairs([pair({ relation: "obj", phraseNoun: "die Kugel", examples: passiveExamples })], "verb");
+  assert.equal(p.voice, "active");
+});
+
+test("only a verb page's chip names its article (#69)", () => {
+  const object = pair({ relation: "obj", prep: "", phraseNoun: "die Kugel" });
+  assert.equal(toVerbNounPairs([object], "verb")[0].chipArticle, "die");
+  assert.equal(toVerbNounPairs([object], "noun")[0].chipArticle, null);
+});

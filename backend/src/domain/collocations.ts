@@ -7,6 +7,7 @@ import type {
 import { ownFormsFirst } from "./ownForm.ts";
 import { isPassiveAgent, participleOf, passiveExamples, type PairExample } from "./voice.ts";
 import { isFesteWendung } from "./festeWendung.ts";
+import { RELATION_TRAITS } from "./relationTraits.ts";
 import { chipOf, phraseNounWord, phraseOf, type PageSide } from "./verbNounPhrases.ts";
 
 // The domain core: plain data in, plain data out. No SQL, no Express.
@@ -33,19 +34,22 @@ export interface LabVerbPair {
  * as a passive phrase; examples that show a look-alike of the noun go last.
  */
 export function toVerbNounPairs(pairs: LabVerbPair[], side: PageSide): VerbNounPair[] {
-  return pairs.map((pair) => {
-    const passive = pair.relation === "obl" && isPassiveAgent(pair.prep, pair.verb, pair.examples);
+  // Rows can be ahead of this code (a load before a deploy, a rollback after
+  // one): show nothing for them, and keep the page.
+  return pairs.filter((pair) => Object.hasOwn(RELATION_TRAITS, pair.relation)).map((pair) => {
+    const traits = RELATION_TRAITS[pair.relation];
+    const passive = traits.preposition && isPassiveAgent(pair.prep, pair.verb, pair.examples);
     const participle = passive ? participleOf(passiveExamples(pair.verb, pair.examples)) : undefined;
     return {
       relation: pair.relation,
       partner: side === "noun" ? pair.verb : pair.noun,
       chip: chipOf(side, pair.relation, pair.verb, pair.phraseNoun, pair.noun, pair.nounArticle, participle),
-      chipArticle: side === "verb" && pair.relation !== "obl" && pair.relation !== "dat" ? pair.nounArticle : null,
+      chipArticle: side === "verb" && traits.verbPageNoun === "article" ? pair.nounArticle : null,
       phrase: phraseOf(pair.relation, pair.verb, pair.phraseNoun, pair.noun, participle),
       phraseNoun: phraseNounWord(pair.phraseNoun),
       voice: passive ? "passive" : "active",
       ...(side === "verb" && isFesteWendung(pair) ? { fest: true as const } : {}),
-      phraseCase: pair.phraseCase ? { preposition: pair.relation === "obl" ? pair.prep : null, case: pair.phraseCase } : null,
+      phraseCase: pair.phraseCase ? { preposition: traits.preposition ? pair.prep : null, case: pair.phraseCase } : null,
       reflexive: pair.verb.startsWith("sich "),
       score: pair.score,
       frequency: pair.pairFreq,

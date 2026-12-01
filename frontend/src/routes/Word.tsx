@@ -12,7 +12,7 @@ import { PartnerGroup } from "../components/PartnerGroup.tsx";
 import { arrivalAnnouncement, movesFocusOnArrival } from "../lib/arrival.ts";
 import { cn } from "@/lib/utils";
 import { wordPage, type WordPage as WordPageData } from "../lib/wordPage.ts";
-import { checkHintExample } from "../lib/collocationCheck.ts";
+import { checkHintExample, offersCheck } from "../lib/collocationCheck.ts";
 import { ADJECTIVE_FORMS_LABEL, adjectiveFormsLine, nounFormsLine } from "../lib/nounForms.ts";
 import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
 import { verbForms } from "../lib/verbForms.ts";
@@ -284,10 +284,7 @@ function WordPage({
                 <CollocationCheckCard
                     word={data.word}
                     lemma={data.verbNounPairs.lemma}
-                    showHint={
-                        data.verbNounPairs.pairs.some((p) => p.relation !== "nsubj") ||
-                        data.collocations.some((c) => c.section === "adjective")
-                    }
+                    showHint={offersCheck(data.verbNounPairs.pairs, data.collocations)}
                     hintExample={checkHintExample(data.verbNounPairs.pairs)}
                 />
             )}
