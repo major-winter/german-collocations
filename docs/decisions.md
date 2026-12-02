@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #112), and add it to the index.
+(next: #121), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -95,6 +95,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#117](#117) A verb-noun relation is described in one place per side (extends #60, #107)
 - [#118](#118) Tied partners: the more frequent first, then alphabetical (extends #44, #54)
 - [#119](#119) A partner's examples: shorter first, four words or fewer last (extends #47, #50)
+- [#120](#120) A second app on a subdomain through this Caddy: collocation-cards, the only coupling
 
 ---
 
@@ -6911,3 +6912,31 @@ either way. A later corpus load could store the #50 score for neighbours too. Wh
 rank order was not checked; check before ordering by them.
 
 **Deploy.** Backend only, no migration, no load; the API is unchanged.
+
+---
+
+<a id="120"></a>
+## 120. A second app on a subdomain through this Caddy: collocation-cards, the only coupling
+
+**Date.** 2026-12-02. Branch `backend-feature-cards-subdomain`.
+
+**Problem.** collocation-cards (a separate repository: German notes turned into cloze cards) needs a public
+address on the same 1 GB VM. A second reverse proxy would need ports 80 and 443, which this Caddy owns, and a
+second Postgres would cost memory the VM does not have.
+
+**Decision.** One new block in the `Caddyfile`: its own subdomain, `/api/*` to `cards-backend:3000`, the rest to
+`cards-frontend:80`. The cards containers join this project's network (`german_collocations_default`, declared
+external in their own `compose.prod.yml`) so Caddy can reach them by name. The cards database is a second
+database and role (`cards`) inside the existing `collocations-db`. This block is the only coupling between the
+two apps: no code, table or data of this app is shared or changed.
+
+**Why.** No extra memory for a second proxy or a second database server; the cards containers have hard limits
+(`mem_limit`) and are checked before the first deploy.
+
+**Risk.** Reloading Caddy affects the live site. Always validate the `Caddyfile` first
+(`caddy validate`), and reload, not restart. A wrong block is removed by deleting it and reloading again.
+Shared Postgres means a heavy cards query can slow this app; the cards stack can be stopped without touching
+this one.
+
+**Deploy.** `Caddyfile` only, no migration, no load. The hostname in the block is a placeholder until the user
+chooses the FreeDNS name; replace it before merging.
