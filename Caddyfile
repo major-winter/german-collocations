@@ -10,3 +10,15 @@ german-collocations.chickenkiller.com {
     }
 }
 
+# collocation-cards (decision #120). Replace CHOSEN-NAME with the FreeDNS name before merging.
+CHOSEN-NAME.chickenkiller.com {
+    encode gzip zstd
+
+    handle /api/* {
+        reverse_proxy cards-backend:3000
+    }
+
+    handle {
+        reverse_proxy cards-frontend:80
+    }
+}
