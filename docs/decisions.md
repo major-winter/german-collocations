@@ -6876,8 +6876,10 @@ with a floor of 3, 4, 5 or 6 words (66, 67, 68, 71). The floor of 4 leaves 0.1 %
 `domain/exampleOrder.ts`, applied in `mergeSections`: no SQL changes, the order is the same on every
 request. Length in characters stands for the simplicity score. Lab pairs keep their rank (#60).
 
-**Open: the user's word on adjective + noun.** The choice above was made while I said that no ranking was
-stored, and "by sentence id" mixed the two kinds. First example of all shown partners with two or more (review):
+**Adjective + noun too (the user, 2026-12-02).** The choice above was made while I said that no ranking
+was stored, and "by sentence id" mixed the two kinds. Corrected, the user had three options: length for both
+(A), the stored rank for adjective + noun (B), or B with fragments last (C), and chose A, on the reviewer's
+reading below rather than the figures. First example of all shown partners with two or more (review):
 
 | | neighbours, main | branch | adj. + noun, main | branch |
 |---|---|---|---|---|
