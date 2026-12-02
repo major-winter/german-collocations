@@ -10,8 +10,8 @@ german-collocations.chickenkiller.com {
     }
 }
 
-# collocation-cards (decision #120). Replace CHOSEN-NAME with the FreeDNS name before merging.
-CHOSEN-NAME.chickenkiller.com {
+# collocation-cards (decision #120).
+menote.chickenkiller.com {
     encode gzip zstd
 
     handle /api/* {
