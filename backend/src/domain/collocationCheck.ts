@@ -5,6 +5,7 @@
 
 import type { CheckPhrase, CheckVerdict } from "@collocations/types";
 import { phraseNounWord, phraseOf } from "./verbNounPhrases.ts";
+import { MIN_USUAL_PMI, absentVerdict, expectedCount, nounTotalOf, sameMeaning } from "./checkEvidence.ts";
 
 const MIN_TOKENS = 2;
 // #78: 8, not #70's 5, so a learner's sentence fits: "Ich nehme an einer
@@ -309,6 +310,10 @@ export interface CheckPair {
   noun: string;
   phraseNoun: string;
   score: number;
+  /** #123: the pair's frequency, its share of the noun's total, and its PMI (#102; null in old loads). */
+  pairFreq: number;
+  nounShare: number | null;
+  pmi: number | null;
   /** The same verb + noun's subject-pair score, when there is one. */
   subjectScore: number | null;
   /** The verb's object share; only filled in when subjectScore > score. */
@@ -340,7 +345,10 @@ function isSubjectError(pair: CheckPair): boolean {
 
 /**
  * The verdict on `verb` (a base lemma, no "sich") with a noun whose pairs of
- * one relation (object, or dative since #107) come best-first.
+ * one relation (object, or dative since #107) come best-first. #123:
+ * `verbShare` is the verb's chance share in that relation (null: unknown);
+ * a listed pair below MIN_USUAL_PMI, or a missing one the corpus could not
+ * have shown, is "notConfirmed", and corrections keep the typed meaning.
  */
 export function judge(
   verb: string | null,
@@ -348,9 +356,13 @@ export function judge(
   pairs: CheckPair[],
   reflexiveDropped = false,
   relation: "obj" | "dat" = "obj",
+  verbShare: number | null = null,
 ): Judgement {
   const kept = pairs.filter((p) => !isSubjectError(p));
   if (kept.length === 0) return { verdict: "noData", matched: null, suggestions: [] };
+  const typedVerb = verb === null ? null : sich ? REFLEXIVE_PREFIX + verb : verb;
+  const related = (p: CheckPair) => sameMeaning(typedVerb, p.verb, p.noun);
+  const phrase = (p: CheckPair) => checkPhraseOf(p, relation);
 
   let index = -1;
   if (verb !== null) {
@@ -365,15 +377,19 @@ export function judge(
   }
 
   if (index === -1) {
-    return {
-      verdict: "unusual",
-      matched: null,
-      suggestions: kept.slice(0, UNUSUAL_SUGGESTIONS).map((p) => checkPhraseOf(p, relation)),
-    };
+    const verdict = absentVerdict(typedVerb, expectedCount(nounTotalOf(kept), verbShare));
+    // "Nicht bestätigt" shows the noun's common partners; "Nicht typisch" only corrections.
+    const offered = verdict === "unusual" ? kept.filter(related) : kept;
+    return { verdict, matched: null, suggestions: offered.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
+  }
+  const found = kept[index];
+  if (found.pmi !== null && found.pmi < MIN_USUAL_PMI) {
+    const others = kept.filter((p) => p !== found);
+    return { verdict: "notConfirmed", matched: null, suggestions: others.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
   }
   return {
     verdict: "usual",
-    matched: checkPhraseOf(kept[index], relation),
-    suggestions: kept.slice(0, Math.min(index, USUAL_SUGGESTIONS)).map((p) => checkPhraseOf(p, relation)),
+    matched: phrase(found),
+    suggestions: kept.slice(0, index).filter(related).slice(0, USUAL_SUGGESTIONS).map(phrase),
   };
 }

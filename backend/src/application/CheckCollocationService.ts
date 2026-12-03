@@ -93,14 +93,18 @@ export class CheckCollocationService implements CheckCollocation {
     const reflexiveDropped = split.reflexiveDropped === true;
 
     const objects = await this.#pairsOf(nounForm, lemmaText, (n) => this.#store.findObjectPairs(n));
-    const objectJudgement = judge(verb, split.sich, objects.pairs, reflexiveDropped);
+    const objectJudgement = judge(
+      verb, split.sich, objects.pairs, reflexiveDropped, "obj", await this.#verbShare("obj", verb, split.sich),
+    );
 
     // Decision #107: only a phrase that is not usual as an object is tried as
     // a dative, and only a usual dative changes the answer. Its better-ranked
     // pairs are not suggested: dat and obj scores are not comparable.
     if (objectJudgement.verdict !== "usual") {
       const datives = await this.#pairsOf(nounForm, lemmaText, (n) => this.#store.findDativePairs(n));
-      const { verdict, matched } = judge(verb, split.sich, datives.pairs, reflexiveDropped, "dat");
+      const { verdict, matched } = judge(
+        verb, split.sich, datives.pairs, reflexiveDropped, "dat", await this.#verbShare("dat", verb, split.sich),
+      );
       if (verdict === "usual") {
         return { ...typed, noun: datives.noun, relation: "dat", verdict, matched, suggestions: [] };
       }
@@ -122,7 +126,9 @@ export class CheckCollocationService implements CheckCollocation {
     const verb = await this.#verbLemma(verbToken, split.particle, verbCandidates, split.words[0] === verbToken);
     if (verb === null && split.particle !== null) return null; // #78, as in #verbCheck
     const { noun, pairs } = await this.#pairsOf(nounForm, headword.lemma?.text ?? null, (n) => this.#store.findOblPairs(n));
-    const { verdict, matched, suggestions, otherPreposition } = judgePreposition(verb, split.sich, split.preposition, pairs);
+    const { verdict, matched, suggestions, otherPreposition } = judgePreposition(
+      verb, split.sich, split.preposition, pairs, await this.#verbShare("obl", verb, split.sich),
+    );
 
     return {
       parsed: true,
@@ -247,6 +253,17 @@ export class CheckCollocationService implements CheckCollocation {
     const composed = particle + base;
     const known = await this.#store.findVerbCandidates(composed);
     return known.some((c) => baseOf(c.verb) === composed) ? composed : null;
+  }
+
+  // #123: the typed verb's chance share, read as the judges read the verb:
+  // a typed "sich" only as "sich X", otherwise "X", then "sich X".
+  async #verbShare(relation: "obj" | "dat" | "obl", verb: string | null, sich: boolean): Promise<number | null> {
+    if (verb === null) return null;
+    for (const variant of sich ? [`sich ${verb}`] : [verb, `sich ${verb}`]) {
+      const share = await this.#store.findVerbShare(relation, variant);
+      if (share !== null) return share;
+    }
+    return null;
   }
 
   // Same order as the noun page (#60): the typed form, then its lemma.

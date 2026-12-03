@@ -148,6 +148,7 @@ export function checkMatchesPage(check: CollocationCheck, word: string, lemma: s
 const LABELS: Record<CheckVerdict, string> = {
     usual: '✓ Üblich',
     unusual: '✗ Nicht typisch',
+    notConfirmed: 'Nicht bestätigt',
     noData: 'Keine Daten',
 };
 

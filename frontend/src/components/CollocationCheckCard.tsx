@@ -90,6 +90,19 @@ function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) 
                             <i>{check.noun}</i>.{check.suggestions.length > 0 && ' Typisch sind:'}
                         </>
                     ))}
+                {/* #123: the noun has data, but too little on this pair to judge it. */}
+                {check.verdict === 'notConfirmed' && (
+                    <>
+                        Dazu finden wir in unseren Texten (Nachrichten, Wikipedia, Web) zu wenige Belege. Das heißt
+                        nicht, dass die Verbindung falsch ist.
+                        {check.suggestions.length > 0 && (
+                            <>
+                                {' '}
+                                Häufig mit <i>{check.noun}</i>:
+                            </>
+                        )}
+                    </>
+                )}
                 {check.verdict === 'noData' && (
                     <>
                         Zu <i>{check.noun}</i> haben wir in unseren Texten{' '}

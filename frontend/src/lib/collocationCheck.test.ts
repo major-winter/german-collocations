@@ -129,6 +129,7 @@ test('verdictLabel uses the spec\'s German labels', () => {
     assert.equal(verdictLabel('usual'), '✓ Üblich');
     assert.equal(verdictLabel('unusual'), '✗ Nicht typisch');
     assert.equal(verdictLabel('noData'), 'Keine Daten');
+    assert.equal(verdictLabel('notConfirmed'), 'Nicht bestätigt'); // #123
 });
 
 test('phraseParts marks the noun and the verb as whole words', () => {

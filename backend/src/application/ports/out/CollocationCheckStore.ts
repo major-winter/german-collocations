@@ -24,6 +24,12 @@ export interface CollocationCheckStore {
   findDativePairs(noun: string): Promise<CheckPair[]>;
   /** All of a noun's lab prepositional (obl) pairs, best-first (#76). */
   findOblPairs(noun: string): Promise<OblPair[]>;
+  /**
+   * #123: the verb's chance share of all pairs in one relation (verb total /
+   * corpus total, from #102's PMI and noun share); null when the lab lists
+   * no pair of the verb in that relation.
+   */
+  findVerbShare(relation: "obj" | "dat" | "obl", verb: string): Promise<number | null>;
   /** The attributive lemma a lowercase typed form stands for, null when none of its lemmas is one (#74). */
   findAdjectiveLemma(surface: string): Promise<AdjectiveLemma | null>;
   /** The noun's attributive total and its frequent pairs plus the typed adjective's, with the adjectives' totals (#74). */
