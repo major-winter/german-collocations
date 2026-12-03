@@ -1,0 +1,224 @@
+# Deklination: a noun in all four cases, with der/die/das and mein-
+
+Status: proposed 2026-12-03, awaiting approval. Builds on #69 (article) and
+#101 (noun forms).
+
+## Why
+
+A learner writing a sentence must put a noun into the case the sentence needs
+and often cannot: *with my car* is *mit meinem Auto*, *the man's* is *des
+Mannes*, *to the children* is *den Kindern*, *the gentleman* in the accusative
+is *den Herrn*. Today a noun page shows only the genitive and the plural (#101:
+*des Wortes · die Worte / Wörter*). The learner cannot look up the dative
+plural, a weak noun's *-n* (*dem Studenten*), or how *mein* changes.
+
+Success: on a noun page the learner finds the form they need for a sentence,
+for both a definite article and a possessive, and can trust it.
+
+## Agreed with the user
+
+- **What is taught:** the noun's own endings, shown together with the word in
+  front of it, because most of the change (*mein / meines / meinem*) is in that
+  word and the noun alone cannot answer "how do I say my car in the Dativ".
+- **Words in front: der/die/das plus mein-** (option B). Not only the article
+  (A), not a switch over every determiner (C). A short note says that *kein,
+  dein, sein, ihr, unser, euer* take the endings of *mein*, and *ein* takes them
+  in the singular.
+- **Case order: Nominativ, Akkusativ, Dativ, Genitiv** (the user's order).
+- **Source: approach 1**, all eight noun forms from the German Wiktionary
+  (wiktextract), corpus counts choosing between variants like #101.
+
+Everything below not in this list is a proposal (marked *call*).
+
+## Goals / non-goals / anti-goals
+
+- **Goal:** a noun page with a known article and trusted forms shows a
+  declension table: 4 cases × singular and plural, each cell *article + noun*
+  and *mein- + noun*.
+- **Non-goals:** adjective declension (*mein neues Auto*); a determiner
+  switch; filling the ~2,900 nouns without a known article (roadmap item 5,
+  separate); proper nouns; plural-only nouns (*Leute*, *Eltern*) unless the lab
+  already gives them an article; the archaic dative *-e* (*dem Tische*).
+- **Anti-goals:** a wrong form. Where any singular cell is uncertain, show no
+  table (the #101 line stays). Never build a noun form by rule alone. Never
+  show a table that disagrees with the #101 line above it.
+
+## Approaches considered
+
+1. **All eight forms from Wiktionary** (chosen). Extend
+   `tools/noun-forms/extract_noun_forms.py`, which already reads the same
+   extract and picks genitive and plural by corpus count. Wiktionary tags every
+   form with case and number, so weak and mixed nouns (*Herr, Herz, Name,
+   Gedanke*) come out right. Cost: the 310 MB extract has to be downloaded
+   again (`tools/verb-forms/README.md`, eight parallel range requests).
+2. **Derive by rule from `noun_forms`** (gen + plural → the rest). No new data,
+   but the exceptions (*Herz, Name, Gedanke, Buchstabe*) come out wrong, which
+   the "wrong is worse than missing" rule forbids. Rejected as the source; kept
+   as a one-off spot-check (below).
+3. **1 checked against 2, every disagreement reviewed by hand.** The most
+   confidence, plus a permanent review pass. Rejected: Wiktionary has been
+   reliable for #94 and #101; a spot-check is enough.
+
+## Design
+
+### Data: the extractor (`tools/noun-forms/`)
+
+Extend the existing extractor with a third output, `noun_declensions.tsv`.
+The heads, words and articles inputs are the same, plus one new input:
+`--live-noun-forms`, the `noun_forms.tsv` that is loaded today.
+
+**Agreement with the #101 line** (*call*). The extract is downloaded again and
+may differ from the dump behind the live `noun_forms`. So `noun_forms` is
+**not** regenerated or reloaded in this increment. A declension row is written
+only where the live file has a row for the noun **and** this pass's genitive
+and first plural equal that row's. Otherwise there is no row. The table can
+then never disagree with the line above it, and #101 stays as shipped. When
+the live file has no row (for example, a feminine noun whose plural the floor
+hid), there is no table either.
+
+**Nouns made from adjectives are excluded** (*call*): *der Bekannte / mein
+Bekannter*, *Deutsche, Beamte, Angestellte, Erwachsene*. Their own ending
+depends on the word in front, so one form per cell would make the *mein-* half
+wrong. Rule: an entry with any case form tagged `definite`, `indefinite`,
+`strong`, `weak` or `mixed`, or whose nominative singular list holds both the
+headword and the headword + *r*, gets no row. The rule has a test. *Bekannte*
+and *Deutsche* are on the spot-check list as "no table". Weak nouns (*Junge,
+Student*) are not affected.
+
+`_forms_with_tags` already reads `{case, number}` forms (exactly two tags, no
+`source` key). Read all eight. Per lab noun with an entry of the app's gender:
+
+- **Singular nominative:** the headword itself (must be among the listed
+  nominative singulars, else no row).
+- **Genitive singular:** the value `choose_noun` already picks for
+  `noun_forms` (masc./neut.); for a feminine noun the listed genitive, which
+  must equal the nominative (else no row). The table must agree with the #101
+  line, so it reuses that choice, never a second one.
+- **Accusative and dative singular** (*call*): of the listed forms, the one
+  equal to the nominative when listed (drops *Tische*, keeps *Tisch*);
+  otherwise, when exactly one remains, that one (*Herrn*, *Studenten*,
+  *Herzen*); otherwise no row. No corpus count here: *Tische* is mostly the
+  plural, so counts would mislead.
+- **Plural cells:** the first plural `choose_noun` picks (the most frequent, the
+  one shown first in the #101 line) for nominative, accusative and genitive
+  (*call*: a noun with two plurals, *Worte / Wörter*, gets the first one only in
+  the table; the line above still shows both). The dative plural is the listed
+  dative plural that is the chosen plural or the chosen plural + *n*
+  (*Wörter → Wörtern*); none matching → no row.
+- **No plural:** where `noun_forms` has no plural (kein Plural, or hidden by the
+  corpus floor), the row has the singular cells only and the table shows the
+  singular column only.
+- Every cell is one word with no space; anything else → no row.
+- `NOUN_OVERRIDES` keep applying (*Medium → Medien* needs the dative *Medien*
+  from Wiktionary's *Medien* entry for that plural; if not listed, no plural
+  cells). A new override is allowed only with a reason and a test, like #101.
+
+Output `noun_declensions.tsv`: `noun, nom_sg, akk_sg, dat_sg, gen_sg, nom_pl,
+akk_pl, dat_pl, gen_pl` (plural fields empty for a singular-only noun).
+Expected size: under 6,100 rows, well under 1 MB.
+
+### Database
+
+Migration `028_add_noun_declensions.sql` (027 is taken), additive, new table (not new columns
+on `noun_forms`, *call*, per "additive over modifying"):
+
+```sql
+CREATE TABLE noun_declensions (
+    noun   text PRIMARY KEY,   -- lemma, like noun_forms.noun
+    nom_sg text NOT NULL, akk_sg text NOT NULL,
+    dat_sg text NOT NULL, gen_sg text NOT NULL,
+    nom_pl text, akk_pl text, dat_pl text, gen_pl text,
+    CHECK ((nom_pl IS NULL) = (akk_pl IS NULL)
+       AND (nom_pl IS NULL) = (dat_pl IS NULL)
+       AND (nom_pl IS NULL) = (gen_pl IS NULL))
+);
+```
+
+Loader `database/scripts/load-noun-declensions.ts` with a parse module
+`database/src/nounDeclensionsTsv.ts` (tested), on the pattern of
+`load-noun-forms.ts`: one transaction, `DELETE` then insert, refuse an empty
+file or over 1 % malformed lines, report how many lab nouns have no row.
+Compose service `load-noun-declensions` in **both** `compose.yml` and
+`compose.prod.yml` (check each with `config --services`; failure class 2).
+
+### Backend
+
+- Type `NounDeclension` in the shared types: `{ singular: CaseForms; plural:
+  CaseForms | null }`, `CaseForms = { nominativ, akkusativ, dativ, genitiv }`
+  (strings). Only noun forms; the article and *mein-* are not stored.
+- `CollocationStore.findNounDeclension(lemma)`: one primary-key `SELECT`.
+- `LookupCollocationsService`: fetched in the same `Promise.all` as
+  `nounForms`, same condition (noun page, keyed by the lab lemma that matched).
+  `CollocationResponse.declension`, optional in the type like `nounForms`,
+  always sent, `null` when there is no row or no article.
+
+### Frontend
+
+- A pure function in `frontend/src/lib/declension.ts` (tested) builds the rows
+  from the article (`der | die | das`, from `verbNounPairs.article`) and the
+  `NounDeclension`. The determiners are fixed grammar:
+
+  | | der (m) | die (f) | das (n) | Plural |
+  |---|---|---|---|---|
+  | Nom | der / mein | die / meine | das / mein | die / meine |
+  | Akk | den / meinen | die / meine | das / mein | die / meine |
+  | Dat | dem / meinem | der / meiner | dem / meinem | den / meinen |
+  | Gen | des / meines | der / meiner | des / meines | der / meiner |
+
+  No article → no table.
+- **Placement and look** (*call*, the user may want to see a mockup first): a
+  collapsed disclosure "Deklination" right under the #101 forms line, closed by
+  default so the hero stays short; open, a table with rows Nominativ /
+  Akkusativ / Dativ / Genitiv and columns Singular / Plural, each cell two
+  lines, *dem Auto* over *meinem Auto*, serif German content (#82). Under it the
+  note: "Wie *mein*: kein, dein, sein, ihr, unser, euer; *ein* nur im Singular."
+  On phone width the two columns fit (longest cells like *meinen
+  Entscheidungen* wrap inside the cell); no horizontal scroll.
+  ```
+  ▸ Deklination
+  ▾ Deklination
+               Singular          Plural
+    Nominativ  das Auto          die Autos
+               mein Auto         meine Autos
+    Akkusativ  das Auto          die Autos
+               mein Auto         meine Autos
+    Dativ      dem Auto          den Autos
+               meinem Auto       meinen Autos
+    Genitiv    des Autos         der Autos
+               meines Autos      meiner Autos
+  ```
+- Impressum: the Wiktionary sentence names "Deklinationsformen" too (licence
+  unchanged, CC BY-SA 4.0).
+
+### Checks before it ships
+
+- Extractor unit tests on real entry shapes (cut from the downloaded extract):
+  a strong noun (*Auto*, *Tisch* with *Tische*), a weak noun (*Herr*,
+  *Student*), a mixed noun (*Herz*, *Name*), a feminine noun (*Frage*), a noun
+  with no plural, a noun with two plurals (*Wort*), an invariant plural
+  (*Zimmer*: dative *Zimmern*).
+- **Linguistic spot-check, ~20 headwords** in the dev database: *Auto, Tisch,
+  Mann, Frau, Kind, Herr, Student, Junge, Name, Herz, Gedanke, Buchstabe,
+  Glaube, Wort, Bank, Mutter, Zimmer, Euro, Museum, Entscheidung, Frage*, plus
+  *Bekannte, Deutsche* (must show no table). Every shown cell right, or the
+  table absent.
+- **One-off rule comparison (approach 2 as a check):** derive the eight forms by
+  rule from `noun_forms` for every row; list the disagreements with counts;
+  read a sample. Expected disagreements are the weak/mixed nouns and dative
+  plurals; anything else is an extraction bug to fix before shipping. Recorded
+  in the decision entry, not kept as a hand list.
+- Coverage reported: rows / lab nouns with an article / `noun_forms` rows.
+
+### Logging
+
+On build: a numbered entry in `docs/decisions.md` (and its index), the roadmap
+line, and the extractor README section. Deploy: migration, copy
+`noun_declensions.tsv` to `data/` on the VM, build `migrate
+load-noun-declensions backend frontend` with `--profile manual`, run the
+loader, `up -d` (failure class 1). `load-noun-forms` is not run: `noun_forms`
+is unchanged.
+
+## Left to the builder
+
+The exact CSS and disclosure element; the test fixtures; how the extractor
+shares `choose_noun`'s result with the new rows; naming inside the code.
