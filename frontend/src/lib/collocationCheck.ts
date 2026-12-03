@@ -1,4 +1,4 @@
-import type { CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
+import type { CheckFormCorrection, CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
 import { CHECKABLE_RELATIONS } from './relationTraits.ts';
 
 // Decisions #70, #74, #76, #77: "Passt das zusammen?" - the pure parts of the
@@ -154,6 +154,59 @@ const LABELS: Record<CheckVerdict, string> = {
 
 export function verdictLabel(verdict: CheckVerdict): string {
     return LABELS[verdict];
+}
+
+/** Decision #124: the card's label; a usual pair typed in another form is "Fast richtig". */
+export function checkLabel(check: Parsed): string {
+    return check.verdict === 'usual' && formCorrectionOf(check) !== null ? 'Fast richtig' : verdictLabel(check.verdict);
+}
+
+export function formCorrectionOf(check: Parsed): CheckFormCorrection | null {
+    return check.relation === 'amod' ? null : check.formCorrection;
+}
+
+export interface CorrectionPart {
+    text: string;
+    kind: 'same' | 'wrong' | 'right';
+}
+
+/**
+ * Decision #124: the typed phrase with each wrong word of the corrected
+ * stretch followed by the right one ("auf ~der~ die Antwort"). The typed and
+ * corrected stretches have the same number of words.
+ */
+export function correctionParts(phrase: string, correction: CheckFormCorrection): CorrectionPart[] {
+    const at = phrase.indexOf(correction.typed);
+    if (at === -1) return [{ text: phrase, kind: 'same' }];
+    const parts: CorrectionPart[] = [];
+    const same = (text: string) => {
+        if (text === '') return;
+        const last = parts.at(-1);
+        if (last?.kind === 'same') last.text += text;
+        else parts.push({ text, kind: 'same' });
+    };
+    same(phrase.slice(0, at));
+    const typed = correction.typed.split(' ');
+    const corrected = correction.corrected.split(' ');
+    typed.forEach((word, i) => {
+        if (i > 0) same(' ');
+        if (word === corrected[i]) same(word);
+        else {
+            parts.push({ text: word, kind: 'wrong' });
+            same(' ');
+            parts.push({ text: corrected[i], kind: 'right' });
+        }
+    });
+    same(phrase.slice(at + correction.typed.length));
+    return parts;
+}
+
+/** Decision #124: the rule behind a correction, "warten auf + Akkusativ". */
+export function caseRule(check: Parsed): string | null {
+    const correction = formCorrectionOf(check);
+    if (check.relation === 'amod' || correction === null) return null;
+    const verb = check.verb ?? check.verbTyped;
+    return check.relation === 'obl' ? `${verb} ${check.preposition} + ${correction.case}` : `${verb} + ${correction.case}`;
 }
 
 export interface PhrasePart {

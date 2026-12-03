@@ -49,8 +49,8 @@ const verbs: Record<string, string | string[]> = {
 
 // Decision #76: the nouns whose obl pairs the fake store knows, and every noun it was asked about.
 const oblPairs: Record<string, OblPair[]> = {
-  Sitzung: [{ verb: "teilnehmen", prep: "an", noun: "Sitzung", phraseNoun: "an den Sitzungen", score: 1201, pairFreq: 100, nounShare: 0.1, pmi: 5 }],
-  Verfügung: [{ verb: "stellen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", score: 9000, pairFreq: 100, nounShare: 0.1, pmi: 5 }],
+  Sitzung: [{ verb: "teilnehmen", prep: "an", noun: "Sitzung", phraseNoun: "an den Sitzungen", score: 1201, pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null }],
+  Verfügung: [{ verb: "stellen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", score: 9000, pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null }],
 };
 const oblLookups: string[] = [];
 
@@ -81,13 +81,13 @@ function store(): CollocationCheckStore {
       noun === "Sport" || noun === "Frage" || noun === "Foto"
         ? [{
             verb: { Sport: "machen", Frage: "stellen", Foto: "aufnehmen" }[noun]!, noun, phraseNoun: noun, score: 10,
-            pairFreq: 100, nounShare: 0.1, pmi: 5, subjectScore: null, verbObjectShare: null,
+            pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null, subjectScore: null, verbObjectShare: null,
           }]
         : [],
     findDativePairs: async (noun) => {
       dativeLookups.push(noun);
       return (dativePairs[noun] ?? []).map(([verb, phraseNoun], i) => ({
-        verb, noun, phraseNoun, score: 5000 - i, pairFreq: 100, nounShare: 0.1, pmi: 5, subjectScore: null, verbObjectShare: null,
+        verb, noun, phraseNoun, score: 5000 - i, pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null, subjectScore: null, verbObjectShare: null,
       }));
     },
     findOblPairs: async (noun) => {
@@ -95,6 +95,8 @@ function store(): CollocationCheckStore {
       return oblPairs[noun] ?? [];
     },
     findVerbShare: async () => null,
+    findNounGrammar: async () => null,
+    findGovernedCase: async () => null,
     findAdjectiveLemma: async (surface) => adjectives[surface] ?? null,
     findAdjectiveCounts: async (nounLemmaId, adjectiveLemmaId) => {
       const pairs = { 100: regenPairs, 200: kostenPairs, 500: fragePairs }[nounLemmaId] ?? [];
@@ -318,7 +320,7 @@ test("a noun with dative pairs only: noData as before when none matches (#107)",
 test("neither object nor dative: exactly the object answer, its suggestions from the objects (#107)", async () => {
   assert.deepEqual(await service.check("Frage machen"), {
     parsed: true, phrase: "Frage machen", noun: "Frage", verbTyped: "machen", verb: "machen", relation: "obj",
-    verdict: "unusual", matched: null,
+    verdict: "unusual", matched: null, formCorrection: null,
     suggestions: [{ phrase: "Frage stellen", nounWord: "Frage", partnerWord: "stellen" }],
   });
 });

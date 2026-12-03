@@ -75,6 +75,8 @@ export interface OblPair {
   pairFreq: number;
   nounShare: number | null;
   pmi: number | null;
+  /** #124: the case the pair's phrase shows (#108); null when unknown. */
+  phraseCase: "Akkusativ" | "Dativ" | null;
 }
 
 export interface PrepositionJudgement extends Judgement {
@@ -104,7 +106,7 @@ export function judgePreposition(
   verbShare: number | null = null,
 ): PrepositionJudgement {
   const kept = pairs.filter((p) => p.score >= MIN_OBL_SCORE);
-  if (kept.length === 0) return { verdict: "noData", matched: null, suggestions: [], otherPreposition: false };
+  if (kept.length === 0) return { verdict: "noData", matched: null, matchedCase: null, suggestions: [], otherPreposition: false };
 
   const variants = verb === null ? [] : sich ? [REFLEXIVE_PREFIX + verb] : [verb, REFLEXIVE_PREFIX + verb];
   const verbPairs =
@@ -121,6 +123,7 @@ export function judgePreposition(
         return {
           verdict: "notConfirmed",
           matched: null,
+          matchedCase: null,
           suggestions: others.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
           otherPreposition: false,
         };
@@ -128,6 +131,7 @@ export function judgePreposition(
       return {
         verdict: "usual",
         matched: oblCheckPhraseOf(found),
+        matchedCase: found.phraseCase,
         suggestions: strong.slice(0, Math.min(index, USUAL_SUGGESTIONS)).map(oblCheckPhraseOf),
         otherPreposition: false,
       };
@@ -135,6 +139,7 @@ export function judgePreposition(
     return {
       verdict: "unusual",
       matched: null,
+      matchedCase: null,
       suggestions: strong.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
       otherPreposition: true,
     };
@@ -151,6 +156,7 @@ export function judgePreposition(
   return {
     verdict,
     matched: null,
+    matchedCase: null,
     suggestions: offered.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
     otherPreposition: false,
   };

@@ -15,6 +15,7 @@ import {
   positiveEnding,
   type AdjectiveCount,
 } from "../domain/adjectiveCheck.ts";
+import { correctForm, isTwoWay, type RequiredCase } from "../domain/formCorrection.ts";
 import { judgePreposition, splitPrepositionalPhrase, type PrepositionalSplit } from "../domain/prepositionCheck.ts";
 import { lookupCandidates, pageSide } from "../domain/verbNounPhrases.ts";
 import type { CheckCollocation } from "./ports/in/CheckCollocation.ts";
@@ -102,14 +103,17 @@ export class CheckCollocationService implements CheckCollocation {
     // pairs are not suggested: dat and obj scores are not comparable.
     if (objectJudgement.verdict !== "usual") {
       const datives = await this.#pairsOf(nounForm, lemmaText, (n) => this.#store.findDativePairs(n));
-      const { verdict, matched } = judge(
+      const { verdict, matched, matchedCase } = judge(
         verb, split.sich, datives.pairs, reflexiveDropped, "dat", await this.#verbShare("dat", verb, split.sich),
       );
       if (verdict === "usual") {
-        return { ...typed, noun: datives.noun, relation: "dat", verdict, matched, suggestions: [] };
+        const formCorrection = await this.#formCorrection(q, nounToken, datives.noun, matchedCase);
+        return { ...typed, noun: datives.noun, relation: "dat", verdict, matched, formCorrection, suggestions: [] };
       }
     }
-    return { ...typed, noun: objects.noun, relation: "obj", ...objectJudgement };
+    const { verdict, matched, matchedCase, suggestions } = objectJudgement;
+    const formCorrection = await this.#formCorrection(q, nounToken, objects.noun, matchedCase);
+    return { ...typed, noun: objects.noun, relation: "obj", verdict, matched, formCorrection, suggestions };
   }
 
   // Decision #76: the same roles and verb lemma as #verbCheck, judged
@@ -126,7 +130,7 @@ export class CheckCollocationService implements CheckCollocation {
     const verb = await this.#verbLemma(verbToken, split.particle, verbCandidates, split.words[0] === verbToken);
     if (verb === null && split.particle !== null) return null; // #78, as in #verbCheck
     const { noun, pairs } = await this.#pairsOf(nounForm, headword.lemma?.text ?? null, (n) => this.#store.findOblPairs(n));
-    const { verdict, matched, suggestions, otherPreposition } = judgePreposition(
+    const { verdict, matched, matchedCase, suggestions, otherPreposition } = judgePreposition(
       verb, split.sich, split.preposition, pairs, await this.#verbShare("obl", verb, split.sich),
     );
 
@@ -142,6 +146,7 @@ export class CheckCollocationService implements CheckCollocation {
       verdict,
       otherPreposition,
       matched,
+      formCorrection: await this.#formCorrection(q, nounToken, noun, matchedCase, verb, split.preposition),
       suggestions,
     };
   }
@@ -253,6 +258,30 @@ export class CheckCollocationService implements CheckCollocation {
     const composed = particle + base;
     const known = await this.#store.findVerbCandidates(composed);
     return known.some((c) => baseOf(c.verb) === composed) ? composed : null;
+  }
+
+  // #124: the typed noun phrase in the case of the matched pair; only for a
+  // usual pair (matchedCase is null otherwise) and a noun whose gender and
+  // declension are known.
+  // After a two-way preposition, the pair's case is the only right one only
+  // when the verb governs the preposition in it ("warten auf").
+  async #formCorrection(
+    q: string,
+    nounToken: string,
+    noun: string,
+    matchedCase: RequiredCase | null,
+    verb: string | null = null,
+    preposition: string | null = null,
+  ) {
+    if (matchedCase === null) return null;
+    const grammar = await this.#store.findNounGrammar(noun);
+    if (grammar === null) return null;
+    const governed =
+      verb !== null && preposition !== null && isTwoWay(preposition)
+        ? (await this.#store.findGovernedCase(baseOf(verb), preposition)) === matchedCase
+        : false;
+    const tokens = normalisePhrase(q).split(" ");
+    return correctForm(tokens, tokens.indexOf(nounToken), matchedCase, grammar, governed);
   }
 
   // #123: the typed verb's chance share, read as the judges read the verb:

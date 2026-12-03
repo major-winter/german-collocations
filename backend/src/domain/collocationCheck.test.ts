@@ -52,7 +52,7 @@ function pair(verb: string, score: number, extra: Partial<CheckPair> = {}): Chec
   const noun = extra.noun ?? 'Entscheidung';
   // #123: a well-bound pair by default (PMI 5); the noun total is 1,000.
   return {
-    verb, noun, phraseNoun: noun, score, pairFreq: 100, nounShare: 0.1, pmi: 5,
+    verb, noun, phraseNoun: noun, score, pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null,
     subjectScore: null, verbObjectShare: null, ...extra,
   };
 }
