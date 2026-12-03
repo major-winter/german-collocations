@@ -82,15 +82,14 @@ check should drop nothing; the probe reports which it was.
 **Nouns made from adjectives are excluded** (*call*): *der Bekannte / mein
 Bekannter*, *Deutsche, Beamte, Angestellte, Erwachsene*. Their own ending
 depends on the word in front, so one form per cell would make the *mein-* half
-wrong. Rule: an entry with any case form tagged `definite`, `indefinite`,
-`strong`, `weak` or `mixed`, or whose nominative singular list holds both the
-headword and the headword + *r*, gets no row. The rule has a test. *Bekannte*
-and *Deutsche* are on the spot-check list as "no table". Weak nouns (*Junge,
-Student*) are not affected. The rule above is a guess about wiktextract's
-shape (review point 3): the probe confirms how these entries are really tagged
-before the rule is written, on *Bekannte, Deutsche, Vorsitzende, Abgeordnete,
-Jugendliche, Verwandte, Reisende, Beamte, Angestellte*. The lab may store the
-lemma as *Bekannte* or *Bekannter*; both must be caught.
+wrong. Rule (confirmed by the probe on the real extract): an entry with any
+form whose `raw_tags` contain "Deklination" (wiktextract writes "starke
+Deklination ohne Artikel", "schwache Deklination mit bestimmtem Artikel") gets
+no row. It catches *Bekannte, Schwangere, EU-Außenbeauftragte*. It also catches
+two regular nouns, *Alternative* and *Gläubiger*, which only costs them their
+table. The rule has a test. Most such nouns (*Bekannte, Deutsche, Vorsitzende,
+Abgeordnete*) are not in `lab_noun_genders` at all. Weak nouns (*Junge,
+Student*) are not affected.
 
 `_forms_with_tags` already reads `{case, number}` forms (exactly two tags, no
 `source` key). Read all eight. Per lab noun with an entry of the app's gender:
@@ -118,12 +117,12 @@ lemma as *Bekannte* or *Bekannter*; both must be caught.
 - **Plural cells:** the first plural of the live `noun_forms` row (split on
   `" / "`) for nominative, accusative and genitive. An override plural
   (*Medium → Medien*, *Praxis → Praxen*) is that first plural.
-- **Dative plural by grammar** (review point 2): a plural ending in *-n* or
-  *-s* stays as it is (*Autos, Frauen, Museen, Themen*), otherwise *+n*
-  (*Kindern, Zimmern, Wörtern*). The listed dative plural must equal that
-  form. A mismatch (*Kommata, Visa*-type foreign plurals) → no plural cells,
-  logged for the decision entry. The rule checks Wiktionary; it never replaces
-  it.
+- **Dative plural by grammar** (review point 2, widened by the probe): a plural
+  ending in *-n*, *-s* or a vowel other than *-e* stays as it is (*Autos,
+  Frauen, Museen, Euro, Lexika, Boni*), otherwise *+n* (*Kindern, Zimmern,
+  Wörtern*). The listed dative plural must equal that form. A mismatch (4 in the
+  probe: *EM, Gelb, Rot, Quiz*) → no plural cells, logged for the decision
+  entry. The rule checks Wiktionary; it never replaces it.
 - **Two plurals** (review point 4): a noun whose #101 line has two plurals
   (*Worte / Wörter, Banken / Bänke*) gets the table for the first, and under the
   plural column a muted line "auch: *Bänke*" (the second plural, unmarked), so
@@ -238,14 +237,14 @@ Compose service `load-noun-declensions` in **both** `compose.yml` and
 
 ### Coverage probe (before approval, review data point 1)
 
-On the extract, for every live `noun_forms` row: how many get all their cells
-under the rules above, and why the rest drop (no two-tag form for a case,
-forms only in `source` table rows, acc/dat rule mismatch, dative-plural
-mismatch, agreement with #101, adjectival noun). Also how the adjectival nouns
-above are tagged. Results go in
-`docs/superpowers/specs/2026-12-03-noun-declension-probe.md`. If coverage is
-low because the cases sit only in the `source` rows, the extractor reads those
-rows too (with the same rules) and the probe is rerun.
+**Done 2026-12-03:** `docs/superpowers/specs/2026-12-03-noun-declension-probe.md`.
+**6,277 of 6,658 nouns get a table (94.3 %)**: 5,472 full and 805
+singular-only. The `source` rows add nothing, so the extractor reads only the
+two-tag forms. The re-downloaded dump (2026-10-30) agrees with every live
+genitive, so the agreement check drops nothing. All 31 spot-check nouns are
+correct, including *Nachbarn, Bauern, Menschen, Kunden* and *Herz / Herzen /
+Herzens*. Side finding for a separate fix: the live #101 line for *Gläubiger*
+shows the wrong plural (*Gläubige*).
 
 ### Checks before it ships
 
