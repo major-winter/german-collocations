@@ -102,7 +102,9 @@ test("the subject filter drops Entscheidung fallen but keeps Bus fahren", async 
   assert.equal(parsed(await service.check("Bus fahren")).verdict, "usual");
 
   await entscheidung();
-  await seed.labPair("fallen", "Entscheidung", { score: 627, pairFreq: 60 });
+  // #123: chance predicts 3,000 x 0.0125 = 37.5 uses, so the missing pair is wrong.
+  await seed.labPair("fallen", "Entscheidung", { score: 627, pairFreq: 60, pmi: 2, nounShare: 0.05 });
+  await seed.labPair("überdenken", "Entscheidung", { score: 50, pairFreq: 30, pmi: 6, nounShare: 0.01 });
   await seed.labPair("fallen", "Entscheidung", { relation: "nsubj", score: 1987, pairFreq: 400 });
   const fallen = parsed(await service.check("die Entscheidung fallen"));
   assert.equal(fallen.verdict, "unusual");
@@ -308,7 +310,8 @@ test("findDativePairs returns only dat pairs, best-first, without subject fields
   const pairs = await store.findDativePairs("Frage");
   assert.deepEqual(pairs.map((p) => p.verb), ["sich widmen", "ausweichen", "nachgehen"]);
   assert.deepEqual(pairs[0], {
-    verb: "sich widmen", noun: "Frage", phraseNoun: "der Frage", score: 30, subjectScore: null, verbObjectShare: null,
+    verb: "sich widmen", noun: "Frage", phraseNoun: "der Frage", score: 30, pairFreq: 5, nounShare: null, pmi: null,
+    subjectScore: null, verbObjectShare: null,
   });
 });
 
@@ -319,4 +322,43 @@ test("der Versuchung widerstehen is usual through its dative pair (#107)", async
   assert.ok(check.parsed && check.relation === "dat");
   assert.equal(check.verdict, "usual");
   assert.deepEqual(phrases(check), []);
+});
+
+// Decision #123.
+test("findVerbShare reads the verb's chance share from PMI and noun share, per relation", async () => {
+  // 0.2 / 2^3 = 0.025
+  await seed.labPair("machen", "Sport", { pairFreq: 20, pmi: 3, nounShare: 0.2 });
+  await seed.labPair("sprechen", "Vermieter", { relation: "obl", prep: "mit", pmi: 4, nounShare: 0.16 });
+  // real columns: equal to about seven digits.
+  const near = (actual: number | null, expected: number) => assert.ok(actual !== null && Math.abs(actual - expected) < 1e-7, `${actual}`);
+  near(await store.findVerbShare("obj", "machen"), 0.025);
+  near(await store.findVerbShare("obl", "sprechen"), 0.01);
+  assert.equal(await store.findVerbShare("obl", "machen"), null);
+  assert.equal(await store.findVerbShare("obj", "reden"), null);
+});
+
+test("Sport spielen at chance level is not confirmed, with the common partners", async () => {
+  await seed.word("Sport", { pos: "NOUN" });
+  await seed.labPair("treiben", "Sport", { score: 1233, pairFreq: 117, pmi: 8.77, nounShare: 0.2272 });
+  await seed.labPair("spielen", "Sport", { score: 1.4, pairFreq: 5, pmi: 0.82, nounShare: 0.0097 });
+  await seed.labPairExample("spielen", "Sport", 1, "Sie spielen Sport.", { verb: "spielen", noun: "Sport" });
+
+  const check = parsed(await service.check("Sport spielen"));
+  assert.equal(check.verdict, "notConfirmed");
+  assert.equal(check.matched, null);
+  assert.deepEqual(phrases(check), ["Sport treiben"]);
+});
+
+test("mit dem Vermieter reden is not confirmed: chance predicts no use", async () => {
+  await seed.word("Vermieter", { pos: "NOUN" });
+  await seed.labPair("sprechen", "Vermieter", {
+    relation: "obl", prep: "mit", phraseNoun: "mit dem Vermieter", score: 44, pairFreq: 9, pmi: 4.83, nounShare: 0.1406,
+  });
+  await seed.labPair("reden", "Thema", { relation: "obl", prep: "über", score: 50, pairFreq: 30, pmi: 5, nounShare: 0.0048 });
+  await seed.labPairExample("reden", "Thema", 1, "Wir reden über das Thema.", { verb: "reden", noun: "Thema" });
+
+  const check = await service.check("mit dem Vermieter reden");
+  assert.equal(check.parsed && check.relation, "obl");
+  assert.equal((check as { verdict: string }).verdict, "notConfirmed");
+  assert.deepEqual(phrases(check), ["mit dem Vermieter sprechen"]);
 });

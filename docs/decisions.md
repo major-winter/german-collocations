@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #123), and add it to the index.
+(next: #124), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -98,6 +98,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#120](#120) A second app on a subdomain through this Caddy: collocation-cards, the only coupling
 - [#121](#121) Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
 - [#122](#122) Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
+- [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
 
 ---
 
@@ -7103,3 +7104,71 @@ without a declension). No migration, no backend or frontend rebuild, no
 declension null; Latte plural `Latten`, declension plural dativ `Latten`;
 Igel genitiv `Igels`, declension plural dativ `Igeln`; Student declension
 singular akkusativ `Studenten`. Four lookups made for the checks.
+
+<a id="123"></a>
+## 123. The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
+
+**Context.** Five learner personas tested the app (2026-12-03). The
+check's verdicts were the biggest trust problem. "✗ Nicht typisch" fired for
+any verb–noun pair the lab does not list, and a small noun lists few: *mit
+dem Vermieter reden*, *den Aufenthaltstitel verlängern* and *sich für Sport
+interessieren* were all "wrong". Each also got a "Besser" that changed the
+meaning (*sich mit dem Vermieter einigen*, *beantragen*, *für den Sport
+begeistern*). Every listed pair got "✓ Üblich", however weak: *Sport
+spielen* (PMI 0.82, 5 uses where 2.8 are expected by chance). "Noch
+häufiger" offered *seinen Vertrag verlängern* after *einen Vertrag
+schließen*. #109: a wrong verdict costs a learner more than a missing one.
+
+**Decision.** A fourth verdict, `notConfirmed` ("Nicht bestätigt"), for the
+obj, dat and obl checks; the adjective check (#74) is unchanged.
+
+- **Chance.** #102's columns give each pair's expected count:
+  `pair_freq / noun_share` is the noun's total in the relation (per
+  preposition for obl), and `noun_share / 2^pmi` is the verb's share
+  (constant over a verb's rows in one relation, checked locally: relative
+  spread below 1 %). Expected = noun total × verb share. One new store query,
+  `findVerbShare(relation, verb)`, one row through `idx_lab_verb_pairs_verb`;
+  the pair queries also return `pair_freq`, `noun_share` and `pmi`.
+- **✓ Üblich** needs a listed pair with PMI ≥ 1 (`MIN_USUAL_PMI`), twice its
+  chance frequency; a NULL PMI (old loads) still counts. Listed below that:
+  `notConfirmed`. 3,721 of 43,246 local obj pairs (8.6 %) and 1,337 of
+  33,268 obl pairs are below.
+- **✗ Nicht typisch** for a missing pair needs a support verb (*machen, tun,
+  geben, nehmen, haben, bekommen, kriegen, bringen, stellen, setzen, legen,
+  halten, führen, treffen, ziehen, leisten, erteilen, finden*; not *gehen,
+  kommen*: "zu einem Freund gehen" is free) or at least 5 expected uses
+  (`MIN_EXPECTED_FOR_UNUSUAL`, the lab's own listing floor). Otherwise
+  `notConfirmed`; so is a verb form without a lab lemma (was `unusual`). A
+  verb listed with the noun under another preposition stays `unusual` (#76).
+- **Suggestions.** `notConfirmed` lists the noun's common partners, neutrally
+  ("Häufig mit *Vermieter*:"). "Besser" (unusual) and "Noch häufiger"
+  (usual) keep only partners that can stand in for the typed verb
+  (`sameMeaning`): the typed verb is a support verb, or the noun's own verb
+  (*eine Frage fragen* -> *stellen*). A missing pair with neither gets no
+  correction; the noun page under the card lists the verbs.
+- **Card.** Label "Nicht bestätigt", the phrase as typed (not struck), and
+  "Dazu finden wir in unseren Texten (Nachrichten, Wikipedia, Web) zu wenige
+  Belege. Das heißt nicht, dass die Verbindung falsch ist."
+
+**Not done, against the approved design.** The design named Wiktionary verb
+synonyms as a third "same meaning" source. In the spot check, the phrases
+they would have helped are now `notConfirmed` and list the common partners
+anyway (*mit dem Vermieter reden* shows *sprechen*), so no table was added.
+A shared base was tried and dropped in the spot check: *eine Wohnung
+suchen* offered *Wohnungen durchsuchen* (also *schließen/beschließen*,
+*kommen/bekommen*). The cost: *einen Vertrag schließen* loses "Noch häufiger:
+abschließen", *die Rechnung bezahlen* loses *begleichen*.
+
+**Spot check** (32 phrases, local 1M data, before/after). 10 changed:
+*Sport spielen* ✓ → Nicht bestätigt; *den Aufenthaltstitel verlängern*, *mit
+dem Vermieter reden*, *sich für Sport interessieren*, *die Entscheidung
+fallen* ✗ → Nicht bestätigt; *einen Vertrag schließen* and *unterschreiben*
+lose *seinen Vertrag verlängern*; *die Rechnung bezahlen* loses *Rechnung
+tragen*; *die Wohnung kündigen* and *eine Wohnung suchen* lose *vermieten*
+and *durchsuchen*. Unchanged: *Entscheidung, Termin, Kritik, Antrag
+machen*, *eine Frage fragen*, *einen Fehler tun* (✗, with *treffen,
+vereinbaren, üben, stellen, machen*), and the usual pairs.
+
+**Next** (increment 2 of the same design): a typed form the check corrects
+silently (*auf der Antwort warten* answers ✓ with *auf die Antwort*) is shown
+as a correction.

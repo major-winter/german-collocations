@@ -8,6 +8,9 @@ const pair = (verb: string, prep: string, noun: string, score: number, phraseNou
   noun,
   phraseNoun,
   score,
+  pairFreq: 100,
+  nounShare: 0.1,
+  pmi: 5,
 });
 
 // Measured on the local lab data, 2026-11-27 (plan: prepositional check).
@@ -144,4 +147,32 @@ test('splitPrepositionalPhrase drops an agreeing reflexive; the verdict finds th
 test('splitPrepositionalPhrase never drops a contraction as an adjective', () => {
   // "zum" sits between a preposition and the noun, but is a preposition itself.
   assert.equal(splitPrepositionalPhrase('bis zum Ende warten'), null);
+});
+
+// Decision #123.
+test('judgePreposition: a missing verb is not confirmed unless chance predicts it', () => {
+  const vermieter = [
+    pair('sprechen', 'mit', 'Vermieter', 44, 'mit dem Vermieter'),
+    pair('sich einigen', 'mit', 'Vermieter', 30, 'mit dem Vermieter'),
+  ];
+  const reden = judgePreposition('reden', false, 'mit', vermieter, 0.0002);
+  assert.equal(reden.verdict, 'notConfirmed');
+  assert.deepEqual(reden.suggestions.map((s) => s.phrase), ['mit dem Vermieter sprechen', 'sich mit dem Vermieter einigen']);
+
+  const likely = judgePreposition('reden', false, 'mit', vermieter, 0.01); // 1,000 x 0.01 = 10 expected
+  assert.equal(likely.verdict, 'unusual');
+  assert.deepEqual(likely.suggestions, []); // neither means "reden"
+});
+
+test('judgePreposition: a listed pair at chance level is not confirmed', () => {
+  const pairs = [pair('gehen', 'zu', 'Arzt', 400, 'zum Arzt'), { ...pair('warten', 'auf', 'Arzt', 20, 'auf den Arzt'), pmi: 0.5 }];
+  assert.equal(judgePreposition('warten', false, 'auf', pairs).verdict, 'notConfirmed');
+  assert.equal(judgePreposition('gehen', false, 'zu', pairs).verdict, 'usual');
+});
+
+test('judgePreposition: the verb with another preposition stays unusual', () => {
+  const pairs = [pair('warten', 'auf', 'Antwort', 900, 'auf eine Antwort')];
+  const result = judgePreposition('warten', false, 'für', pairs);
+  assert.equal(result.verdict, 'unusual');
+  assert.equal(result.otherPreposition, true);
 });

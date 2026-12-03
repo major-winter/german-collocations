@@ -49,8 +49,8 @@ const verbs: Record<string, string | string[]> = {
 
 // Decision #76: the nouns whose obl pairs the fake store knows, and every noun it was asked about.
 const oblPairs: Record<string, OblPair[]> = {
-  Sitzung: [{ verb: "teilnehmen", prep: "an", noun: "Sitzung", phraseNoun: "an den Sitzungen", score: 1201 }],
-  Verfügung: [{ verb: "stellen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", score: 9000 }],
+  Sitzung: [{ verb: "teilnehmen", prep: "an", noun: "Sitzung", phraseNoun: "an den Sitzungen", score: 1201, pairFreq: 100, nounShare: 0.1, pmi: 5 }],
+  Verfügung: [{ verb: "stellen", prep: "zu", noun: "Verfügung", phraseNoun: "zur Verfügung", score: 9000, pairFreq: 100, nounShare: 0.1, pmi: 5 }],
 };
 const oblLookups: string[] = [];
 
@@ -81,19 +81,20 @@ function store(): CollocationCheckStore {
       noun === "Sport" || noun === "Frage" || noun === "Foto"
         ? [{
             verb: { Sport: "machen", Frage: "stellen", Foto: "aufnehmen" }[noun]!, noun, phraseNoun: noun, score: 10,
-            subjectScore: null, verbObjectShare: null,
+            pairFreq: 100, nounShare: 0.1, pmi: 5, subjectScore: null, verbObjectShare: null,
           }]
         : [],
     findDativePairs: async (noun) => {
       dativeLookups.push(noun);
       return (dativePairs[noun] ?? []).map(([verb, phraseNoun], i) => ({
-        verb, noun, phraseNoun, score: 5000 - i, subjectScore: null, verbObjectShare: null,
+        verb, noun, phraseNoun, score: 5000 - i, pairFreq: 100, nounShare: 0.1, pmi: 5, subjectScore: null, verbObjectShare: null,
       }));
     },
     findOblPairs: async (noun) => {
       oblLookups.push(noun);
       return oblPairs[noun] ?? [];
     },
+    findVerbShare: async () => null,
     findAdjectiveLemma: async (surface) => adjectives[surface] ?? null,
     findAdjectiveCounts: async (nounLemmaId, adjectiveLemmaId) => {
       const pairs = { 100: regenPairs, 200: kostenPairs, 500: fragePairs }[nounLemmaId] ?? [];

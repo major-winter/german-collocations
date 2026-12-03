@@ -161,7 +161,10 @@ export interface CheckPhrase {
   partnerWord: string; // the verb (without "sich") or adjective as written in `phrase`
 }
 
-export type CheckVerdict = 'usual' | 'unusual' | 'noData';
+// #123: 'notConfirmed' - the noun has data, but too little to call the
+// pair usual or wrong. Its suggestions are the noun's common partners, not
+// corrections.
+export type CheckVerdict = 'usual' | 'unusual' | 'notConfirmed' | 'noData';
 
 export type CollocationCheck =
   | { parsed: false }

@@ -28,13 +28,14 @@ const VERB_CANDIDATES_QUERY = `
 // filter can apply at all: subjectScore > score.
 const OBJECT_PAIRS_QUERY = `
   WITH obj AS (
-    SELECT o.verb, o.noun, o.phrase_noun, o.score,
+    SELECT o.verb, o.noun, o.phrase_noun, o.score, o.pair_freq, o.noun_share, o.pmi,
       (SELECT s.score FROM lab_verb_pairs s
        WHERE s.relation = 'nsubj' AND s.verb = o.verb AND s.prep = '' AND s.noun = o.noun) AS subject_score
     FROM lab_verb_pairs o
     WHERE o.relation = 'obj' AND o.noun = $1
   )
   SELECT verb, noun, phrase_noun AS "phraseNoun", score, subject_score AS "subjectScore",
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi,
     CASE WHEN subject_score > score THEN (
       SELECT (sum(v.pair_freq) FILTER (WHERE v.relation = 'obj'))::real
         / nullif(sum(v.pair_freq) FILTER (WHERE v.relation IN ('obj', 'nsubj')), 0)
@@ -49,6 +50,7 @@ const OBJECT_PAIRS_QUERY = `
 // filter: their verbs are hand-reviewed.
 const DATIVE_PAIRS_QUERY = `
   SELECT verb, noun, phrase_noun AS "phraseNoun", score,
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi,
     NULL::real AS "subjectScore", NULL::real AS "verbObjectShare"
   FROM lab_verb_pairs
   WHERE relation = 'dat' AND noun = $1
@@ -59,10 +61,21 @@ const DATIVE_PAIRS_QUERY = `
 // drops the weak ones. Through idx_lab_verb_pairs_noun: 0.6 ms for the
 // largest noun ("Zeit", 155 obl pairs), local, warm.
 const OBL_PAIRS_QUERY = `
-  SELECT verb, prep, noun, phrase_noun AS "phraseNoun", score
+  SELECT verb, prep, noun, phrase_noun AS "phraseNoun", score,
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi
   FROM lab_verb_pairs
   WHERE relation = 'obl' AND noun = $1
   ORDER BY score DESC, verb, prep
+`;
+
+// Decision #123: noun_share / 2^pmi = verb_freq / total (#102's PMI), the
+// same on every row of a verb in one relation (checked locally: relative
+// spread below 1 %), so any one row will do. Through idx_lab_verb_pairs_verb.
+const VERB_SHARE_QUERY = `
+  SELECT noun_share / power(2, pmi) AS share
+  FROM lab_verb_pairs
+  WHERE relation = $1 AND verb = $2 AND noun_share > 0 AND pmi IS NOT NULL
+  LIMIT 1
 `;
 
 // Decision #74. A typed adjective form ("hohe") through its lemmas
@@ -150,6 +163,11 @@ export class PgCollocationCheckStore implements CollocationCheckStore {
   async findOblPairs(noun: string): Promise<OblPair[]> {
     const result = await this.#pool.query<OblPair>(OBL_PAIRS_QUERY, [noun]);
     return result.rows;
+  }
+
+  async findVerbShare(relation: "obj" | "dat" | "obl", verb: string): Promise<number | null> {
+    const result = await this.#pool.query<{ share: number }>(VERB_SHARE_QUERY, [relation, verb]);
+    return result.rows[0]?.share ?? null;
   }
 
   async findAdjectiveLemma(surface: string): Promise<AdjectiveLemma | null> {
