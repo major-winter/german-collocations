@@ -22,7 +22,7 @@ function Cell({ cell }: { cell: DeclensionCell }) {
         <td lang="de">
             <span>
                 <Segments segments={cell.definite} />
-            </span>
+            </span>{' '}
             <span>
                 <Segments segments={cell.possessive} />
             </span>

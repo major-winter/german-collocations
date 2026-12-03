@@ -96,9 +96,27 @@ test('no article or no declension gives null', () => {
 });
 
 test('rows come in the order Nominativ, Akkusativ, Dativ, Genitiv', () => {
-    const t = declensionTable('der', student, nf())!;
+    const t = declensionTable('der', student, nf('Studenten'))!;
     assert.deepEqual(
         t.rows.map((r) => r.caseName),
         ['Nominativ', 'Akkusativ', 'Dativ', 'Genitiv'],
     );
+});
+
+test('a live genitive that disagrees with the table gives no table', () => {
+    const live = { genitiv: 'Studentens', plural: 'Studenten', keinPlural: false } as NounForms;
+    assert.equal(declensionTable('der', student, live), null);
+});
+
+test('a live first plural that disagrees with the table gives no table', () => {
+    assert.equal(declensionTable('der', student, nf('Student')), null);
+    assert.equal(declensionTable('der', student, nf()), null);
+    // The first of two plurals is the one that counts.
+    assert.ok(declensionTable('das', { singular: forms('Wort', 'Wort', 'Wort', 'Wortes'), plural: forms('Worte', 'Worte', 'Worten', 'Worte') }, nf('Worte / Wörter')));
+});
+
+test('without a live row the table is still shown (feminine nouns have none)', () => {
+    const t = declensionTable('der', student, null);
+    assert.ok(t);
+    assert.ok(declensionTable('der', student, undefined));
 });

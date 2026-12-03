@@ -1,8 +1,10 @@
 import type { CaseForms, NounDeclension, NounForms } from '@collocations/types';
 
 // The declension table under a noun headword: four cases, singular and plural,
-// each cell once with the definite article and once with "mein". Endings that
-// differ from the nominative of the same column are marked. Decision #121
+// each cell once with the definite article and once with "mein". The mein-
+// ending is marked wherever it is non-empty (also in the nominative: meine
+// Frage, meine Autos); the noun's own ending is marked where it goes beyond
+// the nominative of its column. Decision #121
 // (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md).
 
 export type CaseName = 'Nominativ' | 'Akkusativ' | 'Dativ' | 'Genitiv';
@@ -91,6 +93,12 @@ export function declensionTable(
 ): DeclensionTable | null {
     if (!declension || !isGender(article)) return null;
     const { singular, plural } = declension;
+
+    // The table must agree with the #101 line shown beside it; where the two disagree, show nothing.
+    if (nounForms) {
+        if (nounForms.genitiv && nounForms.genitiv !== singular.genitiv) return null;
+        if (plural && nounForms.plural?.split(' / ')[0].trim() !== plural.nominativ) return null;
+    }
 
     const rows = CASES.map(({ name, key }, i): DeclensionRow => ({
         caseName: name,

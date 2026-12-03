@@ -6965,20 +6965,22 @@ chooses the FreeDNS name; replace it before merging.
   rule does not fit, no row or no plural cells: a wrong form costs more than a missing one. Nouns made from
   adjectives (any form with "Deklination" in `raw_tags`) get no row. Variants side by side (*Nachbarn / Nachbar*)
   are resolved by the genitive-led rule.
-- **Output.** `data/noun_declensions.tsv`, 6,276 rows: 5,471 full and 805 singular-only. Not a row: 374 (no entry of
-  the app's gender), 5 adjectival (*EU-Außenbeauftragte, Integrationsbeauftragte, Schwangere, Alternative,
-  Gläubiger*), 4 dative-plural mismatch (*EM, Gelb, Rot, Quiz*), 2 plural not listed (*Scheck, Städtetag*), 1
-  unknown genitive, 1 mixed dative mismatch, 1 space in a form. The probe counted 6,277 of 6,658 (94.3 %); the
+- **Output.** `data/noun_declensions.tsv`, 6,276 rows: 5,469 full and 807 singular-only (799 no plural, 3 feminine plural
+  equals singular, *Latte, Wiesn, EM*; 3 dative-plural mismatch, *Gelb, Rot, Quiz*; 2 plural not
+  listed, *Scheck, Städtetag*). Not a row: 382 = 374 (no entry of the app's gender) + 5 adjectival
+  (*EU-Außenbeauftragte, Integrationsbeauftragte, Schwangere, Alternative, Gläubiger*) + 1 unknown genitive + 1
+  mixed dative mismatch + 1 space in a form; 6,276 + 382 = 6,658 targets. The probe counted 6,277 of 6,658 (94.3 %); the
   1-row gap is one more exclusion in the shipped extractor and is accepted.
 - **Loader.** `load-noun-declensions` (shared loader of #113, in both compose files, `profiles: ['manual']`).
   `load-noun-forms` is not touched.
 - **API.** `declension` on the lookup response (`{ singular, plural }`, plural null when singular-only), noun pages
   only, one primary-key lookup keyed like the noun forms; null where the table has no row.
 - **UI, variant B.** A "Deklination" section under the headword, closed by default. Each cell shows the definite
-  article and *mein-* forms; endings that differ from the nominative of the same column are red and bold. Open by
+  article and *mein-* forms; the *mein-* ending is red and bold wherever it is non-empty (also in the nominative: *meine Frage, meine Autos*),
+  and the noun's own ending where it goes beyond the nominative of its column. Open by
   default, with an "n-Deklination" label, for masculine nouns whose accusative differs from the nominative. A second
-  plural from #101 is shown as "auch: X" (*Bank: Banken, auch Bänke*); the note under the table says *mein-* goes
-  like *kein-*/*sein-*. Impressum: "Deklinationsformen" and "Kasusformen" added to the Wiktionary sentences.
+  plural from #101 is shown as "auch: X" (*Bank: Banken, auch Bänke*); the note under the table says *kein, dein, sein, ...* go
+  like *mein*. Impressum: "Deklinationsformen" and "Kasusformen" added to the Wiktionary sentences.
 - **Rulings recorded.** (1) Very long compounds may break between determiner and noun and hyphenate inside the noun
   at 375 px: no sideways scroll, as for the headword. (2) The cell font is 16 px, not the mockup's 19 px.
 
@@ -6998,15 +7000,22 @@ chooses the FreeDNS name; replace it before merging.
   Städtetag* have no listed plural): rule limits, not extraction errors. All 6 read. The 195 feminine lab nouns
   without a #101 row are singular-only and agree trivially. Wiktionary's cells and the independent rule agree
   where they overlap, which is the evidence that the cells were read correctly.
-- Checks: `npm test`, `typecheck`, `test:db -w backend`, frontend lint and build, noun-forms `unittest` (56): green.
+- Checks: `npm test`, `typecheck`, `test:db -w backend`, frontend lint and build, noun-forms `unittest` (57): green.
 
-**Side finding, not fixed.** The live #101 line for *Gläubiger* shows the plural *Gläubige*: that is the plural of
+**Side findings, not fixed.** (1) The live #101 line for *Latte* shows the plural *die Latte*: wrong, it should be
+*Latten*. The first version of the table copied it and the dative rule passed because *Latten* is listed, so one column
+mixed two lexemes. The extractor now gives a feminine noun whose live plural equals its singular a singular-only row
+("singular: feminine plural equals singular": *Latte, Wiesn, EM*); the table shows *Latte* singular-only. The #101 data
+is left for its own fix. (2) The live #101 line for *Gläubiger* shows the plural *Gläubige*: that is the plural of
 *der Gläubige* (believer); the creditor's plural is *Gläubiger*. A #101 data bug (an override or an entry/gender
 check), left for its own fix. The declension table is not affected: *Gläubiger* is excluded as adjectival.
 
 **Deploy.** Copy `data/noun_declensions.tsv` to `data/` on the VM, then
 `docker compose -f compose.prod.yml --profile manual build migrate load-noun-declensions backend frontend`, then
 `docker compose -f compose.prod.yml run --rm migrate`, then
-`docker compose -f compose.prod.yml run --rm load-noun-declensions`, then
+`docker compose -f compose.prod.yml run --rm load-noun-declensions`, then the agreement check, which must print 0
+(the frontend also hides the table where it fails, but fix the data):
+`SELECT count(*) FROM noun_declensions d JOIN noun_forms f USING (noun) WHERE (f.genitiv IS NOT NULL AND f.genitiv <> d.gen_sg) OR (d.nom_pl IS NOT NULL AND split_part(f.plural, ' / ', 1) <> d.nom_pl);`
+(dev DB after the final load: 0), then
 `docker compose -f compose.prod.yml up -d`, then verify `StartedAt` of backend and frontend against the image
 build time (CLAUDE.md, failure class 1). `load-noun-forms` is **not** run.
