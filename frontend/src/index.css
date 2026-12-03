@@ -499,15 +499,18 @@
   text-align: left;
   vertical-align: top;
   padding: 8px 8px 8px 0;
-  width: 70px;
+  width: 62px;
+  padding-right: 4px;
   border-top: 1px solid var(--rule);
 }
 .declension td {
   vertical-align: top;
   padding: 8px 6px 8px 0;
   border-top: 1px solid var(--rule);
-  font-size: 18px;
+  font-size: 16px;
   line-height: 1.15;
+  /* A phrase wraps only between its words; a word too long for the column hyphenates (lang=de) rather than scrolling. */
+  hyphens: auto;
 }
 .declension tbody tr:first-child :is(th, td) { border-top: 0; }
 .declension td > span { display: block; }
