@@ -6,6 +6,8 @@ extended: a wrong form is worse than a missing one, so whenever a rule does
 not fit, the function returns no row (or no plural cells).
 """
 
+from collections import Counter
+
 CASES = ("nominative", "accusative", "dative", "genitive")
 NUMBERS = ("singular", "plural")
 _UNCHANGED_DATIVE_ENDINGS = ("n", "s", "a", "i", "o", "u", "y")
@@ -102,3 +104,47 @@ def choose_declension(word, article, cells, genitiv, plural):
     if dat_pl not in cells.get(("dative", "plural"), []):
         return singular + no_plural, "singular: dative plural mismatch"
     return singular + (plural, plural, dat_pl, plural), "full"
+
+
+_GENDER_ARTICLE = {"masculine": "der", "feminine": "die", "neuter": "das"}
+
+
+def entry_gender(entry):
+    """The article of an entry's gender: entry tags first, else the first sense tag (as parse_noun_entry)."""
+    genders = [_GENDER_ARTICLE[t] for t in entry.get("tags") or [] if t in _GENDER_ARTICLE]
+    if not genders:
+        for sense in entry.get("senses") or []:
+            genders += [_GENDER_ARTICLE[t] for t in sense.get("tags", []) if t in _GENDER_ARTICLE]
+    return genders[0] if genders else None
+
+
+def build_declensions(raw_entries, articles, live):
+    """Rows (noun, 8 cells, "" for None) sorted by noun, plus a Counter of reasons.
+
+    `raw_entries` {noun: [wiktextract entries]}, `articles` {noun: article},
+    `live` {noun: (genitiv or None, plural text or None)} from noun_forms.tsv.
+    Targets: every live noun plus every lab noun with article "die".
+    """
+    targets = {n for n in live if n in articles} | {n for n, a in articles.items() if a == "die"}
+    rows, reasons = [], Counter()
+    for word in sorted(targets):
+        article = articles[word]
+        mine = [e for e in raw_entries.get(word, []) if entry_gender(e) == article]
+        if not mine:
+            reasons["no entry of the app's gender"] += 1
+            continue
+        if any(is_adjectival(e) for e in mine):
+            reasons["adjectival noun"] += 1
+            continue
+        cells = {}
+        for e in mine:
+            for key, forms in case_forms(e).items():
+                merged = cells.setdefault(key, [])
+                merged.extend(f for f in forms if f not in merged)
+        genitiv, plural = live.get(word, (None, None))
+        plural = plural.split(" / ")[0] if plural else None  # the first live plural
+        row, reason = choose_declension(word, article, cells, genitiv, plural)
+        reasons[reason] += 1
+        if row is not None:
+            rows.append((word,) + tuple(c or "" for c in row))
+    return rows, reasons

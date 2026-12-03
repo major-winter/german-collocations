@@ -2,7 +2,9 @@
 
 import unittest
 
-from declension import case_forms, choose_declension, dative_plural, is_adjectival
+from collections import Counter
+
+from declension import build_declensions, case_forms, choose_declension, dative_plural, is_adjectival
 
 
 def entry(word, gender, forms, raw_tags=None):
@@ -182,6 +184,25 @@ class ChooseDeclensionTests(unittest.TestCase):
     def test_a_form_with_a_space_gives_no_row(self):
         cells = cells_of("Bekannte", "masculine", sg(["die Bekannte"], ["Bekannten"], ["Bekannten"], ["Bekannten"]))
         self.assertEqual(choose_declension("Bekannte", "der", cells, "Bekannten", None), (None, "space in a form"))
+
+
+    def test_build_declensions_uses_the_live_first_plural_and_skips_adjectival_entries(self):
+        wort = entry("Wort", "neuter",
+                     sg(["Wort"], ["Wort"], ["Wort"], ["Wortes"])
+                     + pl(["Worte", "Wörter"], ["Worte", "Wörter"], ["Worten", "Wörtern"], ["Worte", "Wörter"]))
+        bekannte = entry("Bekannte", "feminine",
+                         sg(["Bekannte"], ["Bekannte"], ["Bekannten"], ["Bekannten"]),
+                         raw_tags=["schwache Deklination"])
+        tisch = entry("Tisch", "masculine", sg(["Tisch"], ["Tisch"], ["Tisch"], ["Tisches"]))
+        raw = {"Wort": [wort], "Bekannte": [bekannte], "Tisch": [tisch]}
+        articles = {"Wort": "das", "Bekannte": "die", "Tisch": "die"}
+        live = {"Wort": ("Wortes", "Worte / Wörter")}
+        rows, reasons = build_declensions(raw, articles, live)
+        self.assertEqual(rows, [("Wort", "Wort", "Wort", "Wort", "Wortes",
+                                 "Worte", "Worte", "Worten", "Worte")])
+        self.assertEqual(reasons["adjectival noun"], 1)
+        self.assertEqual(reasons["no entry of the app's gender"], 1)
+        self.assertEqual(reasons["full"], 1)
 
 
 if __name__ == "__main__":
