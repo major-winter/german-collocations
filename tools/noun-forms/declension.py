@@ -98,6 +98,8 @@ def choose_declension(word, article, cells, genitiv, plural):
 
     if not plural:
         return singular + no_plural, "singular: no plural"
+    if article == "die" and plural == word:
+        return singular + no_plural, "singular: feminine plural equals singular"
     if not all(plural in cells.get((c, "plural"), []) for c in ("nominative", "accusative", "genitive")):
         return singular + no_plural, "singular: plural not listed"
     dat_pl = dative_plural(plural)

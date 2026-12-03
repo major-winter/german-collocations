@@ -122,6 +122,18 @@ class ChooseDeclensionTests(unittest.TestCase):
         self.assertEqual(row, ("Frage",) * 4 + ("Fragen",) * 4)
         self.assertEqual(reason, "full")
 
+    def test_feminine_whose_live_plural_equals_the_singular_is_singular_only(self):
+        # Latte: the live #101 plural "Latte" is wrong (should be Latten); the dative rule would
+        # pass because "Latten" is listed, mixing two lexemes in one column.
+        cells = cells_of(
+            "Latte", "feminine",
+            sg(["Latte"], ["Latte"], ["Latte"], ["Latte"])
+            + pl(["Latte", "Latten"], ["Latte", "Latten"], ["Latten"], ["Latte", "Latten"]),
+        )
+        row, reason = choose_declension("Latte", "die", cells, None, "Latte")
+        self.assertEqual(row, ("Latte",) * 4 + (None,) * 4)
+        self.assertEqual(reason, "singular: feminine plural equals singular")
+
     def test_feminine_without_a_live_row_is_singular_only(self):
         row, reason = choose_declension("Frage", "die", self._frage_cells(), None, None)
         self.assertEqual(row, ("Frage",) * 4 + (None,) * 4)
