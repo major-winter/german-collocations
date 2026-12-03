@@ -7172,3 +7172,18 @@ vereinbaren, üben, stellen, machen*), and the usual pairs.
 **Next** (increment 2 of the same design): a typed form the check corrects
 silently (*auf der Antwort warten* answers ✓ with *auf die Antwort*) is shown
 as a correction.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `53dc445` (`backend-bug-checker-verdicts`), previous live commit
+`b3ef3cd`. Built and restarted `backend` and `frontend` only (images built
+10:17 UTC, containers started 10:17:49 UTC, after their images). No migration,
+no data or loader change. Backend log of the last five minutes: no errors.
+Checks: `/` 200; `/api/collocations/Entscheidung` 200 with `treffen`;
+`/api/collocations/zzzqqq` 404; `Sport machen` usual; `Sport spielen`
+notConfirmed; `mit dem Vermieter reden` notConfirmed; `eine Entscheidung
+machen` unusual, first suggestion `Entscheidungen treffen`; `eine Entscheidung
+treffen` usual; the served bundle contains `notConfirmed` and `Nicht bestätigt`.
+Three lookups and five checks made for the checks. Two tests of the merge
+worktree failed on a missing `node_modules` there (`pg`); the same tree passed
+485/485 in the branch checkout.
