@@ -7089,3 +7089,17 @@ so #121 excludes it (the safe side). Agreement check on the dev DB: 0.
 order: the declensions agree with the new forms), then the #121 agreement
 check (must print 0). No migration and no backend or frontend change, so no
 `up -d` is needed.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `b3ef3cd` (`backend-bug-noun-plural-overrides`), previous live
+commit `2f65f69`. Data-only deploy: `data/noun_forms.tsv` (6,108 lines) and
+`data/noun_declensions.tsv` (6,285 lines) copied to the VM after backing up the
+old files as `*.bak-20261203` in `data/`. Built `load-noun-forms` and
+`load-noun-declensions`; `load-noun-forms` loaded 6,108 rows (1,108 of 7,216 lab
+nouns without forms), then `load-noun-declensions` loaded 6,285 rows (931
+without a declension). No migration, no backend or frontend rebuild, no
+`up -d`. The agreement check returned 0. Checks: Gläubiger plural `Gläubiger`,
+declension null; Latte plural `Latten`, declension plural dativ `Latten`;
+Igel genitiv `Igels`, declension plural dativ `Igeln`; Student declension
+singular akkusativ `Studenten`. Four lookups made for the checks.
