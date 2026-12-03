@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { adjectiveForms, labVerbPairs, nounCompounds, nounForms, verbForms, wordPrepositions } from './sourceTables.ts';
+import { adjectiveForms, labVerbPairs, nounCompounds, nounDeclensions, nounForms, verbForms, wordPrepositions } from './sourceTables.ts';
 import type { LoadClient } from './tableLoad.ts';
 
 function recorder() {
@@ -26,6 +26,8 @@ function dirWith(files: Record<string, string>): string {
 const FILES = [
   [verbForms, 'verb_forms.tsv', 'treffen\ttrifft\ttraf\tgetroffen\thaben', ['treffen', 'trifft', 'traf', 'getroffen', 'haben']],
   [nounForms, 'noun_forms.tsv', 'Mut\tMutes\t\tt', ['Mut', 'Mutes', null, true]],
+  [nounDeclensions, 'noun_declensions.tsv', 'Tisch\tTisch\tTisch\tTisch\tTisches\tTische\tTische\tTischen\tTische', ['Tisch', 'Tisch', 'Tisch', 'Tisch', 'Tisches', 'Tische', 'Tische', 'Tischen', 'Tische']],
+  [nounDeclensions, 'noun_declensions.tsv', 'Montag\tMontag\tMontag\tMontag\tMontags\t\t\t\t', ['Montag', 'Montag', 'Montag', 'Montag', 'Montags', null, null, null, null]],
   [adjectiveForms, 'adjective_forms.tsv', 'gut\tbesser\tam besten', ['gut', 'besser', 'am besten']],
   [nounCompounds, 'noun_compounds.tsv', 'Schule\tHochschule\t812', ['Schule', 'Hochschule', 812]],
 ] as const;

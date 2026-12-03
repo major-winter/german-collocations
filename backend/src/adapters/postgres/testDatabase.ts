@@ -243,6 +243,19 @@ export function seeder(pool: Pool) {
       ]);
     },
 
+    /** A noun's declension (table noun_declensions), bare forms, keyed by the lab lemma; plural omitted for singular-only. */
+    async nounDeclension(
+      noun: string,
+      row: { sg: [string, string, string, string]; pl?: [string, string, string, string] },
+    ): Promise<void> {
+      const pl = row.pl ?? [null, null, null, null];
+      await pool.query(
+        `INSERT INTO noun_declensions (noun, nom_sg, akk_sg, dat_sg, gen_sg, nom_pl, akk_pl, dat_pl, gen_pl)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        [noun, ...row.sg, ...pl],
+      );
+    },
+
     /** A compound of a head noun (#104, table noun_compounds), keyed by lemma text. */
     async nounCompound(head: string, compound: string, frequency: number): Promise<void> {
       await pool.query(`INSERT INTO noun_compounds (head, compound, frequency) VALUES ($1, $2, $3)`, [

@@ -65,6 +65,8 @@ const FILES: Record<string, string> = {
   "lab_verb_pairs.manifest": "pairs\t1\nexamples\t1\ngenders\t1\n",
   "verb_forms.tsv": "warten\twartet\twartete\tgewartet\thaben\n",
   "noun_forms.tsv": "Haus\tHauses\tHäuser\tf\n",
+  "noun_declensions.tsv":
+    "Haus\tHaus\tHaus\tHaus\tHauses\tHäuser\tHäuser\tHäusern\tHäuser\nMontag\tMontag\tMontag\tMontag\tMontags\t\t\t\t\n",
   "adjective_forms.tsv": "groß\tgrößer\tam größten\n",
   "noun_compounds.tsv": "Haus\tHochhaus\t12\n",
 };

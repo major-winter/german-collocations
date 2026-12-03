@@ -60,6 +60,26 @@ row, whatever its dominant tag: spaCy files *gut, teuer, schwer* under ADV, #79)
     docker-compose --profile manual run --build load-noun-forms
     docker-compose --profile manual run --build load-adjective-forms
 
+Optional third output, the declension table (spec:
+`docs/superpowers/specs/2026-12-03-noun-declension-design.md`):
+
+    ... --live-noun-forms ../../data/noun_forms.tsv \
+        --declension-output ../../data/noun_declensions.tsv
+
+    noun_declensions.tsv  noun  nom_sg akk_sg dat_sg gen_sg  nom_pl akk_pl dat_pl gen_pl
+    Tisch                 Tisch Tisch  Tisch  Tisches  Tische Tische Tischen Tische
+
+9 tab-separated fields, no header; the four plural cells are empty for a
+singular-only noun. `--live-noun-forms` (the live `noun_forms.tsv`, read only)
+is required with `--declension-output`; without it the run is unchanged. The
+reason counts per noun go to stderr (about 5,470 `full` + 800 singular-only
+rows of 6,658 targets: every live noun plus every lab noun with article
+`die`). The rules are in `declension.py`: Wiktionary's case cells are only
+checked against the live genitive and plural, never extended, and a noun
+whose cells do not fit gets no row (a wrong form costs more than a missing
+one). The dative plural is the live plural plus `n` unless it ends in
+n, s, a, i, o, u, y. Adjectival nouns (*Bekannte*) get no row.
+
 About 15 seconds. `data/` is gitignored; the derived tables are CC BY-SA 4.0
 like their source.
 

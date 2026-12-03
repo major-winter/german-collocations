@@ -15,6 +15,8 @@ import { wordPage, type WordPage as WordPageData } from "../lib/wordPage.ts";
 import { checkHintExample, offersCheck } from "../lib/collocationCheck.ts";
 import { ADJECTIVE_FORMS_LABEL, adjectiveFormsLine, nounFormsLine } from "../lib/nounForms.ts";
 import { REKTION_LABEL, rektionItems } from "../lib/rektion.ts";
+import { declensionTable } from "../lib/declension.ts";
+import { DeclensionSection } from "../components/DeclensionSection.tsx";
 import { verbForms } from "../lib/verbForms.ts";
 import { headwordStyle } from "../lib/headword.ts";
 import { notFoundState } from "../lib/notFoundSuggestions.ts";
@@ -217,6 +219,7 @@ function WordPage({
     const forms = verbForms(data);
     const rektion = rektionItems(data.rektion ?? []);
     const nounLine = nounFormsLine(data.verbNounPairs?.article, data.nounForms);
+    const declension = declensionTable(data.verbNounPairs?.article, data.declension, data.nounForms);
     const adjectiveLine = adjectiveFormsLine(data.adjectiveForms);
     const article = data.verbNounPairs?.article;
 
@@ -241,6 +244,7 @@ function WordPage({
                         <span className="type-forms">{nounLine}</span>
                     </p>
                 )}
+                {declension && <DeclensionSection key={data.word} table={declension} />}
                 {/* Decision #101: an adjective's degrees. */}
                 {adjectiveLine && (
                     <p className="mt-1 flex flex-wrap items-baseline gap-x-2">

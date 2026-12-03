@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseAdjectiveFormsLine } from '../adjectiveFormsTsv.ts';
 import { parseExampleLine, parseGenderLine, parseManifest, parsePairLine } from '../labVerbPairsTsv.ts';
 import { parseNounCompoundsLine } from '../nounCompoundsTsv.ts';
+import { parseNounDeclensionsLine } from '../nounDeclensionsTsv.ts';
 import { parseNounFormsLine } from '../nounFormsTsv.ts';
 import { parseVerbFormsLine } from '../verbFormsTsv.ts';
 import { loadableRows, parseReview } from '../wordPrepositionsReview.ts';
@@ -78,6 +79,21 @@ export const nounForms = oneFile(
               count(*)::int AS total FROM lab_noun_genders g`,
     );
     return [`${rows[0].missing} of ${rows[0].total} lab nouns have no forms`];
+  },
+);
+
+export const nounDeclensions = oneFile(
+  'noun_declensions.tsv',
+  'noun_declensions',
+  ['noun', 'nom_sg', 'akk_sg', 'dat_sg', 'gen_sg', 'nom_pl', 'akk_pl', 'dat_pl', 'gen_pl'],
+  parseNounDeclensionsLine,
+  (r) => [r.noun, ...r.singular, ...(r.plural ?? [null, null, null, null])],
+  async (client) => {
+    const { rows } = await client.query<{ missing: number; total: number }>(
+      `SELECT count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM noun_declensions d WHERE d.noun = g.noun))::int AS missing,
+              count(*)::int AS total FROM lab_noun_genders g`,
+    );
+    return [`${rows[0].missing} of ${rows[0].total} lab nouns have no declension`];
   },
 );
 

@@ -17,6 +17,8 @@ import gzip
 import json
 import sys
 
+from declension import build_declensions
+
 # ---------------------------------------------------------------- the rule
 
 # A noun with a lemma frequency of at least this and no plural form with
@@ -227,8 +229,12 @@ def choose_adjective(word, entries, counts):
 
 # ---------------------------------------------------------------- the files
 
-def read_entries(path):
-    """Yield (pos, word, parsed entry) for German noun and adjective entries."""
+def read_entries(path, raw_nouns=None, raw_wanted=None):
+    """Yield (pos, word, parsed entry) for German noun and adjective entries.
+
+    When `raw_nouns` is a dict, the raw entries of the nouns in `raw_wanted`
+    are also collected into it (one pass over the extract; the declension
+    rules need the raw forms)."""
     opener = gzip.open if path.endswith(".gz") else open
     with opener(path, "rt", encoding="utf-8") as handle:
         for line in handle:
@@ -238,6 +244,10 @@ def read_entries(path):
             if entry.get("lang_code") != "de":
                 continue
             if entry.get("pos") == "noun":
+                tags = entry.get("tags") or []
+                if (raw_nouns is not None and entry["word"] in raw_wanted
+                        and "form-of" not in tags and "alt-of" not in tags):
+                    raw_nouns.setdefault(entry["word"], []).append(entry)
                 parsed = parse_noun_entry(entry)
             elif entry.get("pos") == "adj":
                 parsed = parse_adjective_entry(entry)
@@ -313,6 +323,20 @@ def _write(path, rows):
             out.write("\t".join(row) + "\n")
 
 
+def read_live_noun_forms(path):
+    """{noun: (genitiv or None, plural text or None)} from the live noun_forms.tsv."""
+    live = {}
+    with open(path, encoding="utf-8") as handle:
+        for number, line in enumerate(handle, 1):
+            fields = line.rstrip("\n").split("\t")
+            if len(fields) != 4:
+                raise ValueError(f"{path}:{number}: expected 4 fields, got {len(fields)}")
+            live[fields[0]] = (fields[1] or None, fields[2] or None)
+    if not live:
+        raise ValueError(f"{path}: no rows read")
+    return live
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", required=True, help="de-extract.jsonl.gz")
@@ -321,17 +345,29 @@ def main():
     parser.add_argument("--heads", required=True, help="noun_forms_heads.tsv (kind, lemma, frequency; see README)")
     parser.add_argument("--noun-output", default="noun_forms.tsv")
     parser.add_argument("--adjective-output", default="adjective_forms.tsv")
+    parser.add_argument("--live-noun-forms", help="the live noun_forms.tsv (read only); required with --declension-output")
+    parser.add_argument("--declension-output", help="noun_declensions.tsv (noun + 8 case cells); off by default")
     args = parser.parse_args()
+    if args.declension_output and not args.live_noun_forms:
+        parser.error("--declension-output needs --live-noun-forms")
 
     counts = read_counts(args.words)
     articles = read_articles(args.articles)
     heads = read_heads(args.heads)
-    noun_rows, adjective_rows = build(read_entries(args.input), articles, heads, counts)
+    raw_nouns = {} if args.declension_output else None
+    noun_rows, adjective_rows = build(read_entries(args.input, raw_nouns, articles), articles, heads, counts)
     _write(args.noun_output, noun_rows)
     _write(args.adjective_output, adjective_rows)
     print(f"{len(articles)} lab nouns -> {len(noun_rows)} rows in {args.noun_output}; "
           f"{len(heads['adj'])} adjectives -> {len(adjective_rows)} rows in {args.adjective_output}",
           file=sys.stderr)
+    if args.declension_output:
+        live = read_live_noun_forms(args.live_noun_forms)
+        rows, reasons = build_declensions(raw_nouns, articles, live)
+        _write(args.declension_output, rows)
+        for reason, n in reasons.most_common():
+            print(f"{n:6d}  {reason}", file=sys.stderr)
+        print(f"{len(rows)} rows in {args.declension_output}", file=sys.stderr)
 
 
 if __name__ == "__main__":
