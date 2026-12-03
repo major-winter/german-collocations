@@ -1,9 +1,9 @@
 """Tests for the declension rules, on entry shapes copied from the kaikki.org German extract."""
 
 import unittest
+import tempfile
 
-from collections import Counter
-
+import extract_noun_forms
 from declension import build_declensions, case_forms, choose_declension, dative_plural, is_adjectival
 
 
@@ -185,7 +185,6 @@ class ChooseDeclensionTests(unittest.TestCase):
         cells = cells_of("Bekannte", "masculine", sg(["die Bekannte"], ["Bekannten"], ["Bekannten"], ["Bekannten"]))
         self.assertEqual(choose_declension("Bekannte", "der", cells, "Bekannten", None), (None, "space in a form"))
 
-
     def test_build_declensions_uses_the_live_first_plural_and_skips_adjectival_entries(self):
         wort = entry("Wort", "neuter",
                      sg(["Wort"], ["Wort"], ["Wort"], ["Wortes"])
@@ -203,6 +202,30 @@ class ChooseDeclensionTests(unittest.TestCase):
         self.assertEqual(reasons["adjectival noun"], 1)
         self.assertEqual(reasons["no entry of the app's gender"], 1)
         self.assertEqual(reasons["full"], 1)
+
+    def test_a_feminine_lab_noun_without_a_live_row_is_singular_only(self):
+        e = entry("Frage", "feminine", sg(["Frage"], ["Frage"], ["Frage"], ["Frage"]))
+        rows, reasons = build_declensions({"Frage": [e]}, {"Frage": "die"}, {})
+        self.assertEqual(rows, [("Frage", "Frage", "Frage", "Frage", "Frage", "", "", "", "")])
+        self.assertEqual(reasons["singular: no plural"], 1)
+
+    def test_a_live_masculine_noun_with_no_plural_is_singular_only(self):
+        e = entry("Tisch", "masculine", sg(["Tisch"], ["Tisch"], ["Tisch"], ["Tisches"]))
+        rows, reasons = build_declensions({"Tisch": [e]}, {"Tisch": "der"}, {"Tisch": ("Tisches", None)})
+        self.assertEqual(rows, [("Tisch", "Tisch", "Tisch", "Tisch", "Tisches", "", "", "", "")])
+        self.assertEqual(reasons["singular: no plural"], 1)
+
+    def test_read_live_noun_forms_raises_on_a_malformed_line_and_on_an_empty_file(self):
+        def read(text):
+            with tempfile.NamedTemporaryFile("w", suffix=".tsv", encoding="utf-8") as f:
+                f.write(text)
+                f.flush()
+                return extract_noun_forms.read_live_noun_forms(f.name)
+        self.assertEqual(read("Tisch\tTisches\tTische\tf\n"), {"Tisch": ("Tisches", "Tische")})
+        with self.assertRaisesRegex(ValueError, ":2:"):
+            read("Tisch\tTisches\tTische\tf\nWort\tWortes\tWorte\n")
+        with self.assertRaises(ValueError):
+            read("")
 
 
 if __name__ == "__main__":

@@ -327,10 +327,13 @@ def read_live_noun_forms(path):
     """{noun: (genitiv or None, plural text or None)} from the live noun_forms.tsv."""
     live = {}
     with open(path, encoding="utf-8") as handle:
-        for line in handle:
+        for number, line in enumerate(handle, 1):
             fields = line.rstrip("\n").split("\t")
-            if len(fields) == 4:
-                live[fields[0]] = (fields[1] or None, fields[2] or None)
+            if len(fields) != 4:
+                raise ValueError(f"{path}:{number}: expected 4 fields, got {len(fields)}")
+            live[fields[0]] = (fields[1] or None, fields[2] or None)
+    if not live:
+        raise ValueError(f"{path}: no rows read")
     return live
 
 
