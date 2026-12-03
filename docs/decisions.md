@@ -7019,3 +7019,18 @@ check), left for its own fix. The declension table is not affected: *Gläubiger*
 (dev DB after the final load: 0), then
 `docker compose -f compose.prod.yml up -d`, then verify `StartedAt` of backend and frontend against the image
 build time (CLAUDE.md, failure class 1). `load-noun-forms` is **not** run.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `2f65f69` (`frontend-feature-declension-table`), previous live
+commit `d03e9ec`. `data/noun_declensions.tsv` copied to the VM (6,276 lines).
+Built `migrate`, `load-noun-declensions`, `backend`, `frontend`; migration
+`028_add_noun_declensions.sql` applied; `load-noun-declensions` loaded 6,276
+rows (940 of 7,216 lab nouns have no declension). `load-noun-forms` was not
+run. The agreement check returned 0. `up -d` then restarted backend
+(08:40:09Z) and frontend (08:40:08Z), both later than their image builds
+(08:39:29Z, 08:39:41Z). Checks: `/` 200; Entscheidung 200 with `treffen`;
+`zzzqqq` 404; `/api/check?q=Sport machen` 200; Student akkusativ
+`Studenten`; Auto genitiv `Autos` and plural dativ `Autos`; Latte plural
+null; treffen declension null; served bundle contains "Deklination".
+Smoke requests: 7 lookups and 1 check.
