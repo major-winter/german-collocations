@@ -166,12 +166,22 @@ Compose service `load-noun-declensions` in **both** `compose.yml` and
   | Gen | des / meines | der / meiner | des / meines | der / meiner |
 
   No article → no table.
-- **Placement and look** (*call*, the user may want to see a mockup first): a
+- **Placement and look** (shown to the user as a mockup on 2026-12-03): a
   collapsed disclosure "Deklination" right under the #101 forms line, closed by
   default so the hero stays short; open, a table with rows Nominativ /
   Akkusativ / Dativ / Genitiv and columns Singular / Plural, each cell two
   lines, *dem Auto* over *meinem Auto*, serif German content (#82). Under it the
   note: "Wie *mein*: kein, dein, sein, ihr, unser, euer; *ein* nur im Singular."
+  **Endings are marked (variant B, chosen by the user from the mockup,
+  2026-12-03):** the parts that change are in `--signal` red. That means the
+  ending of *mein-* after *mein* (*mein**em***), and the noun's ending beyond
+  its nominative form: beyond the nominative singular in the singular column
+  (*Student**en***, *Auto**s***), beyond the nominative plural in the plural
+  column (*Kinder**n***). *der/den/dem* are not marked. A form that does not
+  start with its nominative gets no mark. This is computed in the same pure
+  function and tested. Mockup:
+  `.superpowers/brainstorm/97373-1796279715/content/declension.html` (not
+  committed).
   On phone width the two columns fit (longest cells like *meinen
   Entscheidungen* wrap inside the cell); no horizontal scroll.
   ```
