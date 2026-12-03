@@ -19,7 +19,7 @@ Wiktionary lists the forms; the **corpus counts decide** which one the page
 shows (first-wins is wrong for 24 % of plurals and 48 % of genitive pairs).
 The rule is in the named constants at the top of `extract_noun_forms.py` and in
 `docs/superpowers/specs/2026-11-29-noun-forms-and-degrees-design.md`; the hand
-lists `NOUN_OVERRIDES` (21 words) and `ADJECTIVE_OVERRIDES` (5) say in comments
+lists `NOUN_OVERRIDES` (23 words, #101 and #122) and `ADJECTIVE_OVERRIDES` (5) say in comments
 why each word is there.
 
 ## Inputs
