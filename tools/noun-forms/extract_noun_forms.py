@@ -52,6 +52,13 @@ NOUN_OVERRIDES = {
     "Medium": {"plural": "Medien"},
     # "Praktiken" is the plural of Praktik, which Wiktionary lists under Praxis.
     "Praxis": {"plural": "Praxen"},
+    # A second Gläubiger entry carries the forms of der Gläubige (believer),
+    # whose plural "Gläubige" outnumbers the invariant "Gläubiger" (creditor)
+    # in the corpus (65 vs 104 hits, over the 10 % share).
+    "Gläubiger": {"plural": "Gläubiger"},
+    # A second Latte entry is the coffee (der/die Latte, plural Latte); the
+    # bar of "die Latte hoch legen" takes Latten, which has only 4 hits.
+    "Latte": {"plural": "Latten"},
     # The corpus has Junis, Julis, Auguste, Sonntage from rare use; learners
     # do not need them.
     **{name: {"plural": None} for name in _MONTHS + _WEEKDAYS},

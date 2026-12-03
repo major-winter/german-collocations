@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #122), and add it to the index.
+(next: #123), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -97,6 +97,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#119](#119) A partner's examples: shorter first, four words or fewer last (extends #47, #50)
 - [#120](#120) A second app on a subdomain through this Caddy: collocation-cards, the only coupling
 - [#121](#121) Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
+- [#122](#122) Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
 
 ---
 
@@ -7034,3 +7035,57 @@ run. The agreement check returned 0. `up -d` then restarted backend
 `Studenten`; Auto genitiv `Autos` and plural dativ `Autos`; Latte plural
 null; treffen declension null; served bundle contains "Deklination".
 Smoke requests: 7 lookups and 1 check.
+
+<a id="122"></a>
+## 122. Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
+
+**Date.** 2026-12-03. Branch `backend-bug-noun-plural-overrides`. Fixes the two
+side findings of #121.
+
+**Problem.** The #101 line showed a wrong plural for two nouns, and the
+learner saw it on the page: *des Gläubigers · die Gläubige* and *die Latte*
+as the plural of *die Latte*. Both come from a second Wiktionary entry of the
+same word that carries another lexeme's plural, which the corpus rule then
+picks:
+
+- *Gläubiger* (creditor, invariant plural *Gläubiger*) has a second entry with
+  the forms of *der Gläubige* (believer). Its plural *Gläubige* (65 hits) is a
+  non-singular candidate over the invariant share of *Gläubiger* (104 hits),
+  so it wins.
+- *Latte* (bar, plural *Latten*) has a second entry for the coffee (*der/die
+  Latte*, plural *Latte*). *Latten* has 4 hits against 128 for *Latte*, under
+  the 10 % invariant share, so the invariant plural wins.
+
+**Decision.** Two entries in `NOUN_OVERRIDES` (`tools/noun-forms/
+extract_noun_forms.py`), each with its reason in a comment and a test on the
+real entry shapes and counts (`test_glaeubiger_and_latte_overrides`; the size
+test is now 23): *Gläubiger → Gläubiger*, *Latte → Latten*. A general rule
+(skip a second entry's forms) was not taken: two known cases, and an override
+list is the #101 mechanism for exactly this.
+
+**Regeneration.** `noun_forms.tsv` was regenerated from the re-downloaded dump
+(2026-10-30, the one behind #121) rather than patched by hand. Against the
+live file the only changes are the two fixes and **19 added nouns** that have
+an article in `lab_noun_genders` but had no row yet (the lab export of
+2026-11-30 is newer than the #101 run): *Adelsgeschlecht, Bewässerung,
+Deportation, Friedensplan, Glaubensgemeinschaft, Hauptausschuss, Igel,
+Infektionsrate, Klischee, Logik, Qualitätssicherung, Rechtsprechung,
+Reichstag, Repräsentation, Schwerpunktthema, Strafverfolgung, Straßenverlauf,
+Verhinderung, Verschleiß*. All 19 read by hand: correct. No existing row
+changed otherwise; `adjective_forms.tsv` is byte-identical. 6,089 → 6,108 rows.
+
+`noun_declensions.tsv` was then rebuilt from the corrected file (#121 rules
+unchanged): 6,276 → 6,285 rows. *Latte* now gets a full table (*Latten* in
+all four plural cells; the #121 rule "feminine plural equals singular" no
+longer fires). 8 of the new nouns get tables; 11 feminine nouns that were
+singular-only gain their plural cells (*Bewässerungen, Logiken, …*).
+*Gläubiger* still gets no table: one of its entries carries adjectival forms,
+so #121 excludes it (the safe side). Agreement check on the dev DB: 0.
+
+**Deploy.** Copy `data/noun_forms.tsv` and `data/noun_declensions.tsv` to
+`data/` on the VM, then
+`docker compose -f compose.prod.yml --profile manual build load-noun-forms load-noun-declensions`, then
+`run --rm load-noun-forms`, then `run --rm load-noun-declensions` (in this
+order: the declensions agree with the new forms), then the #121 agreement
+check (must print 0). No migration and no backend or frontend change, so no
+`up -d` is needed.
