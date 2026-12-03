@@ -17,6 +17,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findLabVerbPairs: async () => [],
     findVerbForms: async () => null,
     findNounForms: async () => null,
+    findNounDeclension: async () => null,
     findCompounds: async () => [],
     findAdjectiveForms: async () => null,
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
@@ -241,6 +242,39 @@ test("an adjective page returns the degrees of the dominant lemma, and never ask
   assert.deepEqual(asked, ["gut"]);
   assert.deepEqual(result?.adjectiveForms, { komparativ: "besser", superlativ: "am besten" });
   assert.equal(result?.nounForms, null);
+});
+
+// Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md)
+test("a noun page asks for the declension by the lab lemma", async () => {
+  const asked: string[] = [];
+  const cases = {
+    nominativ: "das Auto", akkusativ: "das Auto", dativ: "dem Auto", genitiv: "des Autos",
+  };
+  const declension = { singular: cases, plural: null };
+  const service = new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 11, text: "Auto" }, pos: "NOUN" }),
+      findNounDeclension: async (lemma) => {
+        asked.push(lemma);
+        return declension;
+      },
+    }),
+  );
+  const result = await service.lookup("Autos");
+  assert.deepEqual(asked, ["Auto"]);
+  assert.deepEqual(result?.declension, declension);
+});
+
+test("a verb page and a non-noun page never ask for a declension", async () => {
+  const failing = { findNounDeclension: async () => { throw new Error("must not be called"); } };
+  const verb = await new LookupCollocationsService(
+    fakeStore({ ...failing, resolveHeadword: async () => ({ lemma: { id: 1, text: "warten" }, pos: "VERB" }) }),
+  ).lookup("warten");
+  assert.equal(verb?.declension, null);
+  const adj = await new LookupCollocationsService(
+    fakeStore({ ...failing, resolveHeadword: async () => ({ lemma: { id: 3, text: "gut" }, pos: "ADV" }) }),
+  ).lookup("besser");
+  assert.equal(adj?.declension, null);
 });
 
 test("an unknown lemma has no forms and a lemma-less adjective page asks nothing (#101)", async () => {

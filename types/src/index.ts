@@ -92,6 +92,21 @@ export interface NounForms {
   keinPlural: boolean;
 }
 
+// Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+// the four cases, each with its article ("das Auto", "des Autos"). plural is
+// null for a singular-only noun.
+export interface CaseForms {
+  nominativ: string;
+  akkusativ: string;
+  dativ: string;
+  genitiv: string;
+}
+
+export interface NounDeclension {
+  singular: CaseForms;
+  plural: CaseForms | null;
+}
+
 // Decision #104: a noun that ends in the headword ("Koalitionsvertrag" under
 // "Vertrag"). The frequency only orders the list; the app does not show it.
 export interface NounCompound {
@@ -114,6 +129,10 @@ export interface CollocationResponse {
   // null elsewhere and where the tables have no row. Optional in the type so
   // frontend fixtures written before #101 still compile; the API always sends them.
   nounForms?: NounForms | null;
+  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // a noun page's case table; null elsewhere and where the table has no row.
+  // Optional like nounForms; the API always sends it.
+  declension?: NounDeclension | null;
   adjectiveForms?: AdjectiveForms | null;
   // Decision #104: a noun page's compounds, most frequent first, at most 24;
   // null elsewhere and when there are fewer than three. Optional in the type so

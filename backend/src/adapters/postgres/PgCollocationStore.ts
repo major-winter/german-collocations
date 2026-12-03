@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -512,6 +512,28 @@ export class PgCollocationStore implements CollocationStore {
       [lemma],
     );
     return result.rows[0] ?? null;
+  }
+
+  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // one primary-key lookup; the plural cells are null together.
+  async findNounDeclension(lemma: string): Promise<NounDeclension | null> {
+    const result = await this.#pool.query<{
+      nom_sg: string; akk_sg: string; dat_sg: string; gen_sg: string;
+      nom_pl: string | null; akk_pl: string | null; dat_pl: string | null; gen_pl: string | null;
+    }>(
+      `SELECT nom_sg, akk_sg, dat_sg, gen_sg, nom_pl, akk_pl, dat_pl, gen_pl
+       FROM noun_declensions WHERE noun = $1`,
+      [lemma],
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+      singular: { nominativ: row.nom_sg, akkusativ: row.akk_sg, dativ: row.dat_sg, genitiv: row.gen_sg },
+      plural:
+        row.nom_pl === null || row.akk_pl === null || row.dat_pl === null || row.gen_pl === null
+          ? null
+          : { nominativ: row.nom_pl, akkusativ: row.akk_pl, dativ: row.dat_pl, genitiv: row.gen_pl },
+    };
   }
 
   // Decision #104: one indexed read of noun_compounds (head, frequency DESC).

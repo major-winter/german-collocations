@@ -1,4 +1,4 @@
-import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounCompound, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
@@ -29,15 +29,16 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
-    const [nounForms, adjectiveForms, compounds, wordPrepositions] = await Promise.all([
+    const [nounForms, declension, adjectiveForms, compounds, wordPrepositions] = await Promise.all([
       this.#findNounForms(side, verbNounPairs),
+      this.#findNounDeclension(side, verbNounPairs),
       this.#findAdjectiveForms(side, lemma),
       this.#findCompounds(side, verbNounPairs),
       this.#findWordPrepositions(side, verbNounPairs, lemma),
     ]);
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, adjectiveForms, compounds };
+      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, declension, adjectiveForms, compounds };
     }
 
     const [adjacencyEntries, attributeEntries, verbRektion] = await Promise.all([
@@ -48,7 +49,7 @@ export class LookupCollocationsService implements LookupCollocations {
 
     const rektion = side === "verb" ? verbRektion : wordPrepositions;
     const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
-    return { word, collocations, verbNounPairs, rektion, nounForms, adjectiveForms, compounds };
+    return { word, collocations, verbNounPairs, rektion, nounForms, declension, adjectiveForms, compounds };
   }
 
   // Decision #104: only a noun page has compounds, keyed like the noun forms;
@@ -64,6 +65,13 @@ export class LookupCollocationsService implements LookupCollocations {
   async #findNounForms(side: PageSide | null, pairs: VerbNounPairs | null): Promise<NounForms | null> {
     if (side !== "noun" || pairs === null) return null;
     return this.#store.findNounForms(pairs.lemma);
+  }
+
+  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // only a noun page has a declension, keyed like the noun forms.
+  async #findNounDeclension(side: PageSide | null, pairs: VerbNounPairs | null): Promise<NounDeclension | null> {
+    if (side !== "noun" || pairs === null) return null;
+    return this.#store.findNounDeclension(pairs.lemma);
   }
 
   // Decision #101: any page that is neither a noun nor a verb page asks by

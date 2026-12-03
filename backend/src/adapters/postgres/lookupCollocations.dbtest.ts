@@ -262,6 +262,30 @@ test("a noun page carries the noun's forms, with and without a plural (#101)", a
   assert.equal((await lookup.lookup("Wort"))!.adjectiveForms, null);
 });
 
+test("declension comes from noun_declensions, plural null when singular-only", async () => {
+  await seed.word("Tisch", { pos: "NOUN" });
+  await seed.word("Montag", { pos: "NOUN" });
+  await seed.word("Frage", { pos: "NOUN" });
+  await seed.labPair("decken", "Tisch");
+  await seed.labPair("verschieben", "Montag");
+  await seed.labPair("stellen", "Frage");
+  await seed.nounDeclension("Tisch", {
+    sg: ["der Tisch", "den Tisch", "dem Tisch", "des Tisches"],
+    pl: ["die Tische", "die Tische", "den Tischen", "der Tische"],
+  });
+  await seed.nounDeclension("Montag", { sg: ["der Montag", "den Montag", "dem Montag", "des Montags"] });
+
+  assert.deepEqual((await lookup.lookup("Tisch"))!.declension, {
+    singular: { nominativ: "der Tisch", akkusativ: "den Tisch", dativ: "dem Tisch", genitiv: "des Tisches" },
+    plural: { nominativ: "die Tische", akkusativ: "die Tische", dativ: "den Tischen", genitiv: "der Tische" },
+  });
+  assert.deepEqual((await lookup.lookup("Montag"))!.declension, {
+    singular: { nominativ: "der Montag", akkusativ: "den Montag", dativ: "dem Montag", genitiv: "des Montags" },
+    plural: null,
+  });
+  assert.equal((await lookup.lookup("Frage"))!.declension, null);
+});
+
 test("a noun page carries its compounds by frequency, limited, and none below three (#104)", async () => {
   await seed.word("Vertrag", { pos: "NOUN" });
   await seed.word("Angst", { pos: "NOUN" });
