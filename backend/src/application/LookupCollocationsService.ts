@@ -67,7 +67,7 @@ export class LookupCollocationsService implements LookupCollocations {
     return this.#store.findNounForms(pairs.lemma);
   }
 
-  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
   // only a noun page has a declension, keyed like the noun forms.
   async #findNounDeclension(side: PageSide | null, pairs: VerbNounPairs | null): Promise<NounDeclension | null> {
     if (side !== "noun" || pairs === null) return null;

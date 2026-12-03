@@ -1,6 +1,6 @@
 -- The case forms of a noun (nominative, accusative, dative, genitive; singular
 -- and plural) from the German Wiktionary (CC BY-SA 4.0), checked against
--- noun_forms. Design: docs/superpowers/specs/2026-12-03-noun-declension-design.md.
+-- noun_forms. Decision #121 (spec: docs/superpowers/specs/2026-12-03-noun-declension-design.md).
 -- Loaded from noun_declensions.tsv (tools/noun-forms) by
 -- scripts/load-noun-declensions.ts. About 6.3k rows; the plural cells are NULL
 -- together for a singular-only noun.

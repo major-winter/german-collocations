@@ -244,7 +244,7 @@ test("an adjective page returns the degrees of the dominant lemma, and never ask
   assert.equal(result?.nounForms, null);
 });
 
-// Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md)
+// Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md)
 test("a noun page asks for the declension by the lab lemma", async () => {
   const asked: string[] = [];
   const cases = {

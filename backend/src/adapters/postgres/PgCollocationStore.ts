@@ -514,7 +514,7 @@ export class PgCollocationStore implements CollocationStore {
     return result.rows[0] ?? null;
   }
 
-  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
   // one primary-key lookup; the plural cells are null together.
   async findNounDeclension(lemma: string): Promise<NounDeclension | null> {
     const result = await this.#pool.query<{

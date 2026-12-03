@@ -60,6 +60,10 @@ against `docs/decisions.md` and the deploy follow-ups; everything up to
 - **Case on phrases** (*auf die Frage antworten: Akk.*): 69,843 pairs marked. Size
   **M**. Status: `deployed 2026-11-30` (#108, branch backend-feature-phrase-case), spec
   `docs/superpowers/specs/2026-11-30-phrase-case-design.md`.
+- **Deklination** (a noun in all four cases, *mit meinem Auto, des Mannes, den Studenten*):
+  6,276 nouns from Wiktionary's case cells, checked against #101. Size **M**. Status: `built` (#121, branches
+  backend-feature-noun-declension and frontend-feature-declension-table), spec
+  `docs/superpowers/specs/2026-12-03-noun-declension-design.md`.
 
 ## Gated (decision #71, baseline restarted 2026-12-01, #111)
 

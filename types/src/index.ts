@@ -92,7 +92,7 @@ export interface NounForms {
   keinPlural: boolean;
 }
 
-// Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+// Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
 // the four cases as bare noun forms ("Auto", "Autos"; the frontend adds the article). plural is
 // null for a singular-only noun.
 export interface CaseForms {
@@ -129,7 +129,7 @@ export interface CollocationResponse {
   // null elsewhere and where the tables have no row. Optional in the type so
   // frontend fixtures written before #101 still compile; the API always sends them.
   nounForms?: NounForms | null;
-  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
   // a noun page's case table; null elsewhere and where the table has no row.
   // Optional like nounForms; the API always sends it.
   declension?: NounDeclension | null;

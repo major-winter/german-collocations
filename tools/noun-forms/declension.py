@@ -1,4 +1,4 @@
-"""Declension rules for the noun table (spec: docs/superpowers/specs/2026-12-03-noun-declension-design.md,
+"""Declension rules for the noun table (Decision #121, spec: docs/superpowers/specs/2026-12-03-noun-declension-design.md,
 section "Design -> Data: the extractor").
 
 Wiktionary's case cells are only checked, never trusted blindly and never

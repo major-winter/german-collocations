@@ -2,7 +2,8 @@ import type { CaseForms, NounDeclension, NounForms } from '@collocations/types';
 
 // The declension table under a noun headword: four cases, singular and plural,
 // each cell once with the definite article and once with "mein". Endings that
-// differ from the nominative of the same column are marked.
+// differ from the nominative of the same column are marked. Decision #121
+// (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md).
 
 export type CaseName = 'Nominativ' | 'Akkusativ' | 'Dativ' | 'Genitiv';
 

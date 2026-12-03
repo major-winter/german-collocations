@@ -30,6 +30,8 @@ function Cell({ cell }: { cell: DeclensionCell }) {
     );
 }
 
+// The Deklination section of a noun page: Decision #121, variant B (spec
+// docs/superpowers/specs/2026-12-03-noun-declension-design.md).
 export function DeclensionSection({ table }: { table: DeclensionTable }) {
     // Open by default only for the n-Deklination; the learner's own toggling is not overridden after that.
     const [initiallyOpen] = useState(table.nDeklination);

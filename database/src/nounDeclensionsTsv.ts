@@ -1,5 +1,5 @@
 // Parsing for noun_declensions.tsv, written offline by tools/noun-forms/
-// (the noun declension design, docs/superpowers/specs/2026-12-03-noun-declension-design.md).
+// (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md).
 // Tab-separated, no header, nine fields:
 //
 //   noun  nom_sg akk_sg dat_sg gen_sg  nom_pl akk_pl dat_pl gen_pl

@@ -1,6 +1,6 @@
 # Deklination: a noun in all four cases, with der/die/das and mein-
 
-Status: approved by the user 2026-12-03. Builds on #69 (article) and
+Status: built, Decision #121 (approved by the user 2026-12-03). Builds on #69 (article) and
 #101 (noun forms).
 
 ## Why

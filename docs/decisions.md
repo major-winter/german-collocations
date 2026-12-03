@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #121), and add it to the index.
+(next: #122), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -96,6 +96,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#118](#118) Tied partners: the more frequent first, then alphabetical (extends #44, #54)
 - [#119](#119) A partner's examples: shorter first, four words or fewer last (extends #47, #50)
 - [#120](#120) A second app on a subdomain through this Caddy: collocation-cards, the only coupling
+- [#121](#121) Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
 
 ---
 
@@ -6940,3 +6941,72 @@ this one.
 
 **Deploy.** `Caddyfile` only, no migration, no load. The hostname in the block is a placeholder until the user
 chooses the FreeDNS name; replace it before merging.
+
+---
+
+<a id="121"></a>
+## 121. Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
+
+**Date.** 2026-12-03. Branches `backend-feature-noun-declension`, `frontend-feature-declension-table`. Spec
+`docs/superpowers/specs/2026-12-03-noun-declension-design.md`, probe `...-noun-declension-probe.md`.
+
+**Problem.** A learner writing a sentence has to put a noun into the case the sentence needs (*mit meinem Auto*,
+*des Mannes*, *den Kindern*, *den Herrn*) and the page shows only the article (#69), the genitive and the plural
+(#101). The n-Deklination (*der Student, den Studenten*) is the case where a wrong guess is most likely.
+
+**Decision.**
+- **Table.** `noun_declensions` (migration 028, additive): `noun` primary key, four singular cells NOT NULL, four
+  plural cells NULL together for a singular-only noun. Bare forms; the article and *mein-* are added by the frontend.
+- **Extractor** (`tools/noun-forms/declension.py`, a flag of `extract_noun_forms.py`; offline, laptop). Wiktionary
+  stores each case as a top-level form with exactly two tags and an `article`; Flexion-table rows add nothing and are
+  ignored. Cells are checked, never extended: the genitive must equal the live #101 genitive, the plural must be
+  listed, and the dative plural must pass the grammar check (a plural ending in *n, s* or a vowel other than *e*
+  stays, otherwise add *n*; 18 foreign plurals such as *Euro, Lexika* had failed the first, narrower check). Where a
+  rule does not fit, no row or no plural cells: a wrong form costs more than a missing one. Nouns made from
+  adjectives (any form with "Deklination" in `raw_tags`) get no row. Variants side by side (*Nachbarn / Nachbar*)
+  are resolved by the genitive-led rule.
+- **Output.** `data/noun_declensions.tsv`, 6,276 rows: 5,471 full and 805 singular-only. Not a row: 374 (no entry of
+  the app's gender), 5 adjectival (*EU-Außenbeauftragte, Integrationsbeauftragte, Schwangere, Alternative,
+  Gläubiger*), 4 dative-plural mismatch (*EM, Gelb, Rot, Quiz*), 2 plural not listed (*Scheck, Städtetag*), 1
+  unknown genitive, 1 mixed dative mismatch, 1 space in a form. The probe counted 6,277 of 6,658 (94.3 %); the
+  1-row gap is one more exclusion in the shipped extractor and is accepted.
+- **Loader.** `load-noun-declensions` (shared loader of #113, in both compose files, `profiles: ['manual']`).
+  `load-noun-forms` is not touched.
+- **API.** `declension` on the lookup response (`{ singular, plural }`, plural null when singular-only), noun pages
+  only, one primary-key lookup keyed like the noun forms; null where the table has no row.
+- **UI, variant B.** A "Deklination" section under the headword, closed by default. Each cell shows the definite
+  article and *mein-* forms; endings that differ from the nominative of the same column are red and bold. Open by
+  default, with an "n-Deklination" label, for masculine nouns whose accusative differs from the nominative. A second
+  plural from #101 is shown as "auch: X" (*Bank: Banken, auch Bänke*); the note under the table says *mein-* goes
+  like *kein-*/*sein-*. Impressum: "Deklinationsformen" and "Kasusformen" added to the Wiktionary sentences.
+- **Rulings recorded.** (1) Very long compounds may break between determiner and noun and hyphenate inside the noun
+  at 375 px: no sideways scroll, as for the headword. (2) The cell font is 16 px, not the mockup's 19 px.
+
+**Checks.**
+- **Probe** (2026-12-03, kaikki dump of 2026-10-30): table in the probe file; no live #101 genitive missing from
+  the dump; dump and `noun_forms` agree on every row that gets a table.
+- **Spot-check through the API, 28 headwords: 28/28 correct**, every cell: *Auto, Tisch, Mann, Frau, Kind, Herr,
+  Student, Junge, Name, Herz, Gedanke, Buchstabe, Glaube, Wort, Bank, Mutter, Zimmer, Euro, Museum, Entscheidung,
+  Frage, Nachbar, Bauer, Mensch, Kunde, Medium, Montag* (no plural cells), *Alternative* (no table). E.g. *Herr*
+  Herr/Herrn/Herrn/Herrn, Herren x4; *Herz* Herz/Herz/Herzen/Herzens; *Name* Name/Namen/Namen/Namens; *Wort* dative
+  plural *Worten*; *Mutter* Mütter, *Müttern*; *Euro* Euro x4 in the plural.
+- **Rule comparison** (one-off script, approach 2 of the spec, not committed). The eight forms derived by rule from
+  `noun_forms` and the gender (strong: genitive from the line; weak: *-(e)n* in the three oblique singular cells;
+  mixed: *-ens* genitive with *-en* accusative and dative; feminine unchanged; plural nominative = accusative =
+  genitive; dative plural by the grammar rule) against `noun_declensions`: 6,270 of 6,276 agree. The 6 that differ
+  are the same 6 the extractor refuses the plural of (*EM, Gelb, Rot, Quiz* fail the dative-plural check; *Scheck,
+  Städtetag* have no listed plural): rule limits, not extraction errors. All 6 read. The 195 feminine lab nouns
+  without a #101 row are singular-only and agree trivially. Wiktionary's cells and the independent rule agree
+  where they overlap, which is the evidence that the cells were read correctly.
+- Checks: `npm test`, `typecheck`, `test:db -w backend`, frontend lint and build, noun-forms `unittest` (56): green.
+
+**Side finding, not fixed.** The live #101 line for *Gläubiger* shows the plural *Gläubige*: that is the plural of
+*der Gläubige* (believer); the creditor's plural is *Gläubiger*. A #101 data bug (an override or an entry/gender
+check), left for its own fix. The declension table is not affected: *Gläubiger* is excluded as adjectival.
+
+**Deploy.** Copy `data/noun_declensions.tsv` to `data/` on the VM, then
+`docker compose -f compose.prod.yml --profile manual build migrate load-noun-declensions backend frontend`, then
+`docker compose -f compose.prod.yml run --rm migrate`, then
+`docker compose -f compose.prod.yml run --rm load-noun-declensions`, then
+`docker compose -f compose.prod.yml up -d`, then verify `StartedAt` of backend and frontend against the image
+build time (CLAUDE.md, failure class 1). `load-noun-forms` is **not** run.
