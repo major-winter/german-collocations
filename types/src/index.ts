@@ -93,7 +93,7 @@ export interface NounForms {
 }
 
 // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
-// the four cases, each with its article ("das Auto", "des Autos"). plural is
+// the four cases as bare noun forms ("Auto", "Autos"; the frontend adds the article). plural is
 // null for a singular-only noun.
 export interface CaseForms {
   nominativ: string;

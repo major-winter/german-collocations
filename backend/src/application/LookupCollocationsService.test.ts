@@ -248,7 +248,7 @@ test("an adjective page returns the degrees of the dominant lemma, and never ask
 test("a noun page asks for the declension by the lab lemma", async () => {
   const asked: string[] = [];
   const cases = {
-    nominativ: "das Auto", akkusativ: "das Auto", dativ: "dem Auto", genitiv: "des Autos",
+    nominativ: "Auto", akkusativ: "Auto", dativ: "Auto", genitiv: "Autos",
   };
   const declension = { singular: cases, plural: null };
   const service = new LookupCollocationsService(

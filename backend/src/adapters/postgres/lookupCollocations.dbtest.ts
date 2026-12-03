@@ -270,17 +270,17 @@ test("declension comes from noun_declensions, plural null when singular-only", a
   await seed.labPair("verschieben", "Montag");
   await seed.labPair("stellen", "Frage");
   await seed.nounDeclension("Tisch", {
-    sg: ["der Tisch", "den Tisch", "dem Tisch", "des Tisches"],
-    pl: ["die Tische", "die Tische", "den Tischen", "der Tische"],
+    sg: ["Tisch", "Tisch", "Tisch", "Tisches"],
+    pl: ["Tische", "Tische", "Tischen", "Tische"],
   });
-  await seed.nounDeclension("Montag", { sg: ["der Montag", "den Montag", "dem Montag", "des Montags"] });
+  await seed.nounDeclension("Montag", { sg: ["Montag", "Montag", "Montag", "Montags"] });
 
   assert.deepEqual((await lookup.lookup("Tisch"))!.declension, {
-    singular: { nominativ: "der Tisch", akkusativ: "den Tisch", dativ: "dem Tisch", genitiv: "des Tisches" },
-    plural: { nominativ: "die Tische", akkusativ: "die Tische", dativ: "den Tischen", genitiv: "der Tische" },
+    singular: { nominativ: "Tisch", akkusativ: "Tisch", dativ: "Tisch", genitiv: "Tisches" },
+    plural: { nominativ: "Tische", akkusativ: "Tische", dativ: "Tischen", genitiv: "Tische" },
   });
   assert.deepEqual((await lookup.lookup("Montag"))!.declension, {
-    singular: { nominativ: "der Montag", akkusativ: "den Montag", dativ: "dem Montag", genitiv: "des Montags" },
+    singular: { nominativ: "Montag", akkusativ: "Montag", dativ: "Montag", genitiv: "Montags" },
     plural: null,
   });
   assert.equal((await lookup.lookup("Frage"))!.declension, null);

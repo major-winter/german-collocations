@@ -243,7 +243,7 @@ export function seeder(pool: Pool) {
       ]);
     },
 
-    /** A noun's declension (table noun_declensions), keyed by the lab lemma; plural omitted for singular-only. */
+    /** A noun's declension (table noun_declensions), bare forms, keyed by the lab lemma; plural omitted for singular-only. */
     async nounDeclension(
       noun: string,
       row: { sg: [string, string, string, string]; pl?: [string, string, string, string] },

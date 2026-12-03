@@ -29,7 +29,7 @@ export interface CollocationStore {
   findVerbForms(lemma: string): Promise<VerbForms | null>;
   /** The noun's genitive and plural (#101), null when the table has no row. `lemma` is the lab noun. */
   findNounForms(lemma: string): Promise<NounForms | null>;
-  // Noun declension (spec docs/superpowers/specs/2026-12-03-noun-declension-design.md)
+  /** The noun's case forms, bare (noun declension, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md); null when the table has no row. `lemma` is the lab noun. */
   findNounDeclension(lemma: string): Promise<NounDeclension | null>;
   /** Nouns that end in the noun lemma (#104), most frequent first, at most `limit`; [] when none. */
   findCompounds(lemma: string, limit: number): Promise<NounCompound[]>;
