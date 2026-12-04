@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #128), and add it to the index.
+(next: #129), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -103,6 +103,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
 - [#126](#126) Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
 - [#127](#127) Adverb + verb: garbled example sentences dropped after subagents read every shown sentence
+- [#128](#128) Smoke requests subtracted from usage_counts for 2026-12-03 and 2026-12-04 (amends #110's practice)
 
 ---
 
@@ -7485,3 +7486,24 @@ adverbs, 800 of them three or more". No migration, no backend or frontend
 rebuild or restart. `/api/collocations/steuern` returns *zentral*, *gezielt*,
 *aktiv*, each with three sentences. Rollback target for the code: `e1220df`
 (the data load is not undone by it).
+
+## 128. Smoke requests subtracted from usage_counts for 2026-12-03 and 2026-12-04 (amends #110's practice)
+
+2026-12-04. Until now deploy smoke traffic was only noted in its decision and
+`usage_counts` left as it was (#110 excluded a whole day by query instead). The
+user asked to subtract the smoke requests of the last four deploys: #123 (12-03
+10:18 UTC), #124 (12-04 00:44 UTC), #126 (12-04 08:38 UTC) and #127 (12-04).
+Only counted requests were subtracted: a lookup counts as `word_page` only when
+it returns a page (the `zzzqqq` 404s did not count), and a check counts under
+its parsed relation (#72): obj and dat as `check`, obl as `check_obl`. The
+relations were confirmed by sending the same phrases to the local API.
+
+| Berlin day | word_page | check | check_obl |
+|---|---|---|---|
+| 2026-12-03 | 25 -> 23 | 23 -> 19 | 2 -> 1 |
+| 2026-12-04 | 16 -> 6 | 6 -> 3 | 2 -> 0 (row deleted) |
+
+One transaction on production that refused to run if any count would go below
+zero. Smoke traffic of earlier deploys (#111-#122, noted in their entries) is
+still in the counts.
+
