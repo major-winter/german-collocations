@@ -106,6 +106,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#128](#128) Smoke requests subtracted from usage_counts for 2026-12-03 and 2026-12-04 (amends #110's practice)
 - [#129](#129) A ✓ check card shows the matched pair's example sentences (amends #70)
 - [#130](#130) Trennbare Verben: a verb page lists the particle verbs on its base verb, from Wiktionary's split present form, table `particle_verbs` (migration 030)
+- [#131](#131) Deploy smoke requests send `X-Smoke-Test` and are not counted; #130's smoke requests subtracted (amends #72, #128)
 
 ---
 
@@ -7627,6 +7628,37 @@ built (16:40:31 and 16:40:43). Checks: `/` 200; *Entscheidung* 200 with
 *aufnehmen*, *teilnehmen*, *einnehmen*; *aufnehmen* returns base "nehmen"
 without *aufnehmen* in the list; the served bundle contains "Trennbare
 Verben"; backend log clean. Smoke requests: 6 lookups (5 returned a page and
-count as `word_page`, the `zzzqqq` 404 did not) and 1 check (`check`), not
-yet subtracted from `usage_counts` (#128). Rollback target: `2c22c62` (a
+count as `word_page`, the `zzzqqq` 404 did not) and 1 check (`check`),
+subtracted from `usage_counts` afterwards (#131). Rollback target: `2c22c62` (a
 rollback does not undo the migration or the loaded table).
+
+## 131. Deploy smoke requests send `X-Smoke-Test` and are not counted (amends #72, #128)
+
+2026-12-04. Branch `backend-feature-smoke-header`. Every deploy's checks
+(`/api/collocations/Entscheidung`, `/api/check?q=Sport%20machen`, and the
+change's own check) landed in `usage_counts`, and #128 had to subtract them by
+hand. On a day with 6 real page views, the 5 of the #130 deploy nearly doubled
+the count.
+
+**Subtracted first (production, 2026-12-04).** The #130 deploy's 5 `word_page`
+and 1 `check`, in one transaction that refused to run if a count went below zero
+or the result was not the expected one: Berlin day 2026-12-04 `word_page`
+12 -> 7, `check` 5 -> 4 (6 and 3 after #128, so one real page view and one real
+check came in since).
+
+**The header.** A request with a non-empty `X-Smoke-Test` header goes to the
+same use cases without the counting decorator (`SMOKE_HEADER` and
+`bySmokeHeader` in `adapters/http/app.ts`; the composition root passes both).
+The handlers and `CountingUseCases.ts` are unchanged. Chosen over subtracting
+after each deploy (manual, easy to forget, as #111-#122 show) and over filtering
+by IP (the deploy runs from a laptop with a changing address). Anyone can send
+the header; it only keeps their own request out of the counts, which are
+anonymous totals anyway. Caddy's `reverse_proxy` forwards request headers as
+they are. The deploy agent (`.claude/agents/deploy.md`) now sends it with every
+API smoke request.
+
+**Checked.** `app.test.ts`: with the header, the uncounted lookup and check run;
+without it, or with an empty value, the counted ones. On the dev stack, a plain
+lookup raised the day's `word_page` 249 -> 250, the same lookup with the header
+left it at 250.
+

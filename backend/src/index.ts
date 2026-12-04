@@ -24,17 +24,16 @@ pool.on("error", (error) => console.error("idle database connection lost:", erro
 
 const usage = new PgUsageCounter(pool);
 
+const lookupCollocations = new LookupCollocationsService(new PgCollocationStore(pool));
+const checkCollocation = new CheckCollocationService(new PgCollocationCheckStore(pool));
+
 const app = createHttpApp({
-  lookupCollocations: new CountingLookupCollocations(
-    new LookupCollocationsService(new PgCollocationStore(pool)),
-    usage,
-  ),
+  lookupCollocations: new CountingLookupCollocations(lookupCollocations, usage),
   searchWords: new SearchWordsService(new PgWordIndex(pool)),
   suggestLemmas: new SuggestLemmasService(new PgLemmaIndex(pool)),
-  checkCollocation: new CountingCheckCollocation(
-    new CheckCollocationService(new PgCollocationCheckStore(pool)),
-    usage,
-  ),
+  checkCollocation: new CountingCheckCollocation(checkCollocation, usage),
+  // Decision #131: requests with the smoke header are not counted.
+  uncounted: { lookupCollocations, checkCollocation },
 });
 
 app.listen(3000, () => console.log("listening on 3000"));
