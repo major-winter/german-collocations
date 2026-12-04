@@ -6,6 +6,7 @@ import { parseNounCompoundsLine } from '../nounCompoundsTsv.ts';
 import { parseNounDeclensionsLine } from '../nounDeclensionsTsv.ts';
 import { parseNounFormsLine } from '../nounFormsTsv.ts';
 import { parseVerbFormsLine } from '../verbFormsTsv.ts';
+import { particleVerbRows, type ParticleVerbCandidate } from '../particleVerbs.ts';
 import { loadableRows, parseReview } from '../wordPrepositionsReview.ts';
 import { keptPairs, parseAdverbExampleLine, parseAdverbReview, type AdverbExampleRow } from '../adverbVerbsReview.ts';
 import { linesOf } from './corpusTables.ts';
@@ -197,6 +198,56 @@ export const adverbVerbs: Source = {
        FROM (SELECT regexp_replace(verb, '^sich ', '') AS verb, count(*) AS n FROM adverb_verbs GROUP BY 1) v`,
     );
     return [`${rows[0].verbs} verbs have adverbs, ${rows[0].three} of them three or more`];
+  },
+};
+
+/**
+ * Decision #130: derived from verb_forms and the lab tables, so it runs after
+ * both and must be rerun after either is reloaded on its own. Reads no file.
+ */
+export const particleVerbs: Source = {
+  tables: ['particle_verbs'],
+  load: async (client) => {
+    const { rows: candidates } = await client.query<ParticleVerbCandidate>(
+      `WITH split AS (
+         SELECT verb, praesens FROM verb_forms WHERE praesens LIKE '% %'
+       ), freq AS (
+         SELECT regexp_replace(verb, '^sich ', '') AS verb, sum(pair_freq)::int AS frequency
+         FROM lab_verb_pairs GROUP BY 1
+       ), surfaces AS (
+         SELECT verb, jsonb_agg(jsonb_build_object('surface', surface, 'count', count)) AS surfaces
+         FROM (SELECT regexp_replace(verb, '^sich ', '') AS verb, verb_surface AS surface, count(*)::int AS count
+               FROM lab_verb_pair_examples GROUP BY 1, 2) s
+         GROUP BY verb
+       )
+       SELECT s.verb, s.praesens, coalesce(f.frequency, 0) AS frequency, coalesce(x.surfaces, '[]'::jsonb) AS surfaces
+       FROM split s
+       LEFT JOIN freq f ON f.verb = s.verb
+       LEFT JOIN surfaces x ON x.verb = s.verb`,
+    );
+    const { rows: all } = await client.query<{ verb: string }>('SELECT verb FROM verb_forms');
+    const rows = particleVerbRows(candidates, new Set(all.map((row) => row.verb)));
+    return [
+      await loadTable(client, {
+        name: 'particle_verbs (derived from verb_forms and lab_verb_pairs)',
+        table: 'particle_verbs',
+        columns: ['verb', 'base', 'particle', 'frequency'],
+        lines: rows.map((_, i) => String(i)),
+        read: (i) => {
+          const row = rows[Number(i)];
+          return [row.verb, row.base, row.particle, row.frequency];
+        },
+      }),
+    ];
+  },
+  report: async (client) => {
+    const { rows } = await client.query<{ verbs: number; bases: number }>(
+      'SELECT count(*)::int AS verbs, count(DISTINCT base)::int AS bases FROM particle_verbs',
+    );
+    return [
+      `${rows[0].verbs} particle verbs under ${rows[0].bases} base verbs`,
+      'rerun load-particle-verbs after load-verb-forms or load-lab-verb-pairs',
+    ];
   },
 };
 

@@ -59,11 +59,12 @@ const FILES: Record<string, string> = {
   "verb_preposition.tsv": "warten\tauf\tAkkusativ\t525\n",
   "adjective_attribute.tsv": "Haus\tgroß\t971\n",
   "adjective_attribute_examples.tsv": "Haus\tgroß\tDas große Haus.\tHaus\tgroße\n",
-  "lab_verb_pairs.tsv": "obl\twarten\tauf\tHaus\tauf das Haus\t85\t12\t3.2\t0.008\tAkkusativ\n",
+  "lab_verb_pairs.tsv":
+    "obl\twarten\tauf\tHaus\tauf das Haus\t85\t12\t3.2\t0.008\tAkkusativ\nobj\tabwarten\t\tHaus\tHaus\t40\t6\t2.0\t0.004\t\n",
   "lab_verb_pair_examples.tsv": "obl\twarten\tauf\tHaus\t1\tEr wartet auf das Haus.\twartet\tHaus\n",
   "lab_noun_genders.tsv": "Haus\tdas\n",
-  "lab_verb_pairs.manifest": "pairs\t1\nexamples\t1\ngenders\t1\n",
-  "verb_forms.tsv": "warten\twartet\twartete\tgewartet\thaben\n",
+  "lab_verb_pairs.manifest": "pairs\t2\nexamples\t1\ngenders\t1\n",
+  "verb_forms.tsv": "warten\twartet\twartete\tgewartet\thaben\nabwarten\twartet ab\twartete ab\tabgewartet\thaben\n",
   "noun_forms.tsv": "Haus\tHauses\tHäuser\tf\n",
   "noun_declensions.tsv":
     "Haus\tHaus\tHaus\tHaus\tHauses\tHäuser\tHäuser\tHäusern\tHäuser\nMontag\tMontag\tMontag\tMontag\tMontags\t\t\t\t\n",
@@ -114,6 +115,10 @@ test("builds a finished database and carries the usage counts over, the day unch
   ]);
   assert.deepEqual(await query(TARGET, "SELECT sentence FROM sentences JOIN collocation_examples ON sentence_id = id"), [
     { sentence: "Das ist ein groß Haus." },
+  ]);
+  // Decision #130: derived after verb_forms and the lab pairs.
+  assert.deepEqual(await query(TARGET, "SELECT verb, base, particle, frequency FROM particle_verbs"), [
+    { verb: "abwarten", base: "warten", particle: "ab", frequency: 6 },
   ]);
   const [row] = await query<{ package: string; files: Record<string, string> }>(TARGET, "SELECT package, files FROM corpus_loads");
   assert.equal(row.package, "mini");
@@ -185,6 +190,6 @@ test("a table loader reports what it replaced and which lab verbs have no forms"
   );
   const { status, stdout } = spawnSync(process.execPath, [VERB_FORMS], { env: environment(), encoding: "utf8" });
   assert.equal(status, 0);
-  assert.match(stdout, /1 rows loaded; replaced verb_forms/);
+  assert.match(stdout, /2 rows loaded; replaced verb_forms/);
   assert.match(stdout, /1 of 2 lab verbs have no forms \(e\.g\. bauen\)/);
 });

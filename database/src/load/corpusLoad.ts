@@ -16,7 +16,7 @@ import {
   type Corpus,
 } from './corpusTables.ts';
 import { assertOnePackage } from './samePackage.ts';
-import { adjectiveForms, adverbVerbs, labVerbPairs, nounCompounds, nounDeclensions, nounForms, reviewPath, verbForms, wordPrepositions } from './sourceTables.ts';
+import { adjectiveForms, adverbVerbs, labVerbPairs, nounCompounds, nounDeclensions, nounForms, particleVerbs, reviewPath, verbForms, wordPrepositions } from './sourceTables.ts';
 import type { Source } from './sourceTables.ts';
 import type { LoadCounts } from './tableLoad.ts';
 
@@ -65,6 +65,7 @@ export const CORPUS_STEPS: readonly CorpusStep[] = [
     'lab_verb_pairs.tsv', 'lab_verb_pair_examples.tsv', 'lab_noun_genders.tsv', 'lab_verb_pairs.manifest',
   ]),
   sourceStep(verbForms, ['verb_forms.tsv']),
+  sourceStep(particleVerbs, []), // derived from the two above (#130)
   sourceStep(nounForms, ['noun_forms.tsv']),
   sourceStep(nounDeclensions, ['noun_declensions.tsv']),
   sourceStep(adjectiveForms, ['adjective_forms.tsv']),
