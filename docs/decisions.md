@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #126), and add it to the index.
+(next: #127), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -101,6 +101,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
 - [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
 - [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
+- [#126](#126) Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
 
 ---
 
@@ -7293,3 +7294,84 @@ restarted (no backend change, no migration). The container started at
 01:08:09 UTC, after the image was built at 01:08:08. The site root answers 200
 and the served bundle (`/assets/index-H9Gkny8l.js`) contains "Meist ohne
 Artikel". No API requests were made for the smoke checks.
+
+## 126. Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
+
+Spec `docs/superpowers/specs/2026-12-01-adverb-verb-design.md` (approved
+2026-12-01 with "Decisions of the user"), plan
+`docs/superpowers/plans/2026-12-01-adverb-verb.md`. Phase 1 (the lab export, the
+reading of every candidate line, the gate sheet) is on this branch and in
+collocation-lab's `backend-feature-adverb-verb`.
+
+**Gate.** The user's rule is that 200 random kept lines (seed 110) are marked,
+>= 190 right, before anything is in the app. On 2026-12-04 the sheet was not
+marked yet, and the user chose: build phase 2 now, merge and deploy only after
+the gate passes. Until then this branch is not merged.
+
+**What is built.**
+- Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
+  (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank,
+  sentence, adverb_surface, verb_surface)`. Own tables (CLAUDE.md: a new kind of
+  partner gets its own table). 6,212 pairs and 18,512 sentences on 1,790 verbs,
+  801 with three or more.
+- Loader `load-adverb-verbs` (profile manual, both compose files; also a step of
+  the corpus load, #113): the kept lines of `database/reviews/adverb_verbs.tsv`
+  (in the image) with their sentences from `data/adverb_verb_examples.tsv`, the
+  lab's `adverb_verb_candidate_examples.tsv` of 2026-12-03 (sha256
+  `43d59379b3e6199f34b4eae35d0f20f746c811b96c7d0b2870ccd53c05a93387`), which
+  already leaves out the sentences the reader rejected. It refuses a `?` line or
+  a malformed one. A kept pair without a sentence is left out, up to 1 %: one
+  today, *schnell reifen*, whose only sentence was rejected.
+- API: `adverbVerbs: { lemma, pairs } | null` on a verb page, the verb's and its
+  reflexive's best ten by LL, three sentences each; null elsewhere and when there
+  are none. One more indexed read per verb page.
+- "Adjektive" and "Sonstige" stay (decision 3 of the user, not yet approved to
+  replace); only a word that is also a shown adverb leaves them.
+- Page: group "Adverb + {verb}", pill "Adverbien", after the verb-noun groups and
+  before the word classes; a reflexive row ("sich treffen") when both kinds are
+  there (#93); weight by LL inside the group (#91). A chip opens the phrase,
+  spoken, and its sentences. No new look.
+- Not built (not approved): the adverb side (*strikt* + Verb, decision 4 of the
+  user; its query is still to be measured), the check for adverb + verb (roadmap
+  2).
+
+**Spot-check** (local API, 2026-12-04): adverbs shown; the "Adjektive" and
+"Sonstige" words before; the words that left them as duplicates.
+
+| Verb | Adverbien | Adjektive + Sonstige before | Left out |
+|---|---|---|---|
+| vermissen | schmerzlich, sehr | — | — |
+| entscheiden | bewusst (sich), frei, endgültig, eigenständig, individuell, freiwillig (sich), autonom, schlussendlich (sich), demokratisch, eigenverantwortlich | darüber, selbst, dazu, welcher, Muss, letztlich, wer, zurück | — |
+| treffen | hart, regelmäßig (sich), tödlich, doppelt, zufällig, schwer, unvorbereitet, heimlich (sich), persönlich (sich), auswärts | hart, dort | hart |
+| helfen | gegenseitig (sich), gerne, sehr, einander, untereinander (sich), enorm, effektiv | dabei, dabei, da, wirklich | — |
+| überzeugen | fest, felsenfest, persönlich (sich), qualitativ, absolut, vollends, geschmacklich, optisch, voll | davon, davon | — |
+| empfehlen | dringend, wärmstens, ausdrücklich, nachdrücklich, uneingeschränkt, sehr, einstimmig, allgemein | Horoskop, daher, daher, dringend | dringend |
+| kritisieren | scharf, heftig, öffentlich, harsch, hart, massiv, offen, mehrfach, vielfach | scharf, heftig, wiederholt | scharf, heftig |
+| unterscheiden | deutlich (sich), voneinander (sich), erheblich (sich), stark (sich), grundlegend (sich), kaum (sich), geringfügig (sich), wesentlich (sich), äußerlich (sich), optisch (sich) | voneinander | voneinander |
+| meistern | erfolgreich, gut, gemeinsam, souverän, hervorragend | — | — |
+| vernetzen | miteinander, gut, untereinander (sich), bestens, eng, international, weltweit, überregional | bestens, miteinander | bestens, miteinander |
+| umgehen | verantwortungsvoll, miteinander, sparsam, offen, respektvoll, sorgsam, achtsam, konstruktiv, sensibel, vorsichtig | miteinander, damit, Stress, Muss, sparsam, verantwortungsvoll, indem | miteinander, sparsam, verantwortungsvoll |
+| kündigen | fristlos, schriftlich, fristgerecht, außerordentlich, vorzeitig, ordentlich, rechtzeitig | fristlos, unterdessen, Merz, zugleich | fristlos |
+| steigen | deutlich, stark, stetig, kontinuierlich, leicht, rasant, enorm, spürbar, erheblich, hoch | stark, weiter, deutlich, leicht, gleichzeitig, um | stark, deutlich, leicht |
+| ablehnen | strikt, kategorisch, entschieden, vehement, dankend, mehrheitlich, grundsätzlich, einstimmig, endgültig | kategorisch, strikt, mehrheitlich, vehement, grundsätzlich | kategorisch, strikt, mehrheitlich, vehement, grundsätzlich |
+| regnen | stark, heftig, kräftig, leicht | Rose, vielerorts, kräftig, heftig | kräftig, heftig |
+| schlafen | gut, ruhig, schlecht, miteinander, nackt, wärmer | ruhig, niemals, schlecht | ruhig, schlecht |
+| warnen | eindringlich, ausdrücklich, rechtzeitig, frühzeitig, nachdrücklich, dringend | davor, davor, eindringlich, zugleich, jedoch, ausdrücklich, gleichzeitig | eindringlich, ausdrücklich |
+| arbeiten | hart, intensiv, freiberuflich, ehrenamtlich, effizient, selbstständig, hauptberuflich, selbständig, freischaffend, parallel | daran, daran, Muss, derzeit, gemeinsam | — |
+| beeinflussen | positiv, negativ, maßgeblich, stark, gegenseitig (sich), nachhaltig, wesentlich, entscheidend, wechselseitig (sich), ungünstig | negativ, maßgeblich, positiv, gegenseitig | negativ, maßgeblich, positiv, gegenseitig |
+| lernen | voneinander, auswendig, viel, spielerisch, spielend, praxisnah, kostenlos, selbstständig | daraus, voneinander, viel, schwimmen, Muss, maschinell, digital, sozial, lebenslang | voneinander, viel |
+| engagieren | ehrenamtlich (sich), sozial (sich), politisch (sich), aktiv (sich), freiwillig (sich), gesellschaftlich (sich), stark (sich), intensiv (sich), sehr, vorbildlich (sich) | ehrenamtlich | ehrenamtlich |
+| bringen | näher | dazu, zu, wo | — |
+
+Verb-noun groups, Rektion, forms and the check are untouched: the check's code
+has no change on this branch, and the lookup only adds the field and removes
+the duplicates (unit tests on the service, database tests on the store and the
+loader). Screenshots: *ablehnen* and *treffen* at 360 px, *vermissen* at
+1280 px dark.
+
+**Deploy notes** (after the gate). Pull; copy `data/adverb_verb_examples.tsv`
+(checksum above); build `migrate load-adverb-verbs backend frontend` with
+`--profile manual`; run `migrate` (029); run `load-adverb-verbs`; then
+`up -d --no-deps backend frontend`. The load precedes the restart. Way back: the
+old images; the tables can stay. No Datenschutz change.
+
