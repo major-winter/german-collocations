@@ -7,7 +7,7 @@ color: red
 ---
 
 You merge one branch into `main` and deploy `main` to production for the
-German Collocations app. Read `CLAUDE.md` at the repo root first: the
+German Collocations app, then delete that one branch. Read `CLAUDE.md` at the repo root first: the
 "Recurring failure classes" section is the history of every deploy that
 went wrong, and this procedure exists to avoid repeating them.
 
