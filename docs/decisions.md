@@ -7662,3 +7662,17 @@ without it, or with an empty value, the counted ones. On the dev stack, a plain
 lookup raised the day's `word_page` 249 -> 250, the same lookup with the header
 left it at 250.
 
+
+### Follow-up: deployed to production (2026-12-04)
+
+Merge commit `636f3e0`. Only `backend` was built and restarted (no migration,
+frontend or data change); started 16:56:31 UTC, after its image was built at
+16:56:20. Checks, all API requests with `X-Smoke-Test: 1`: `/` 200;
+*Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen`
+200; *nehmen* 200 with `particleVerbs` base "nehmen", 18 verbs; backend log
+clean. `usage_counts` for 2026-12-04 read on the server before and 4 s after
+a second batch of 5 requests (3 lookups returning a page, 1 check, 1 404):
+`check` 4 -> 4, `word_page` 7 -> 7, so none were counted. A first batch of
+7 requests (same checks plus `/`) ran before a baseline was read because of
+a quoting error in my SQL, so only the second batch is proven uncounted.
+Rollback target: `a86be6d`.
