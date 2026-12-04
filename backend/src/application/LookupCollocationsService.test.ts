@@ -359,7 +359,7 @@ test("a verb page gets its adverbs, asked without sich, and loses the same words
       },
     }),
   ).lookup("ablehnen");
-  assert.deepEqual(asked, [["ablehnen", 10]]);
+  assert.deepEqual(asked, [["ablehnen", 3, 30]]);
   assert.deepEqual(result?.adverbVerbs?.lemma, "ablehnen");
   assert.deepEqual(result?.adverbVerbs?.pairs.map((p) => p.adverb), ["strikt", "kategorisch"]);
   // The verb page's "noun" adjacency section is superseded by the lab (#60); the adjectives keep "klar".

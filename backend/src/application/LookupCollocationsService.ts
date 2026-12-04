@@ -9,8 +9,10 @@ import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
 // Decision #104: a Zeit page gets 24 of its 59 compounds; under three is no section.
 export const COMPOUND_LIMIT = 24;
 export const MIN_COMPOUNDS_SHOWN = 3;
-// Decision #126: as many adverbs as a verb-noun relation has chips.
-export const ADVERB_LIMIT = 10;
+// Decision #126: two gate sheets of the reviewed list were 5.5 % wrong; a
+// verb's best three with LL >= 30 were 3.0 % wrong of the same 400 lines.
+export const ADVERB_LIMIT = 3;
+export const MIN_ADVERB_SCORE = 30;
 
 export class LookupCollocationsService implements LookupCollocations {
   #store: CollocationStore;
@@ -64,7 +66,7 @@ export class LookupCollocationsService implements LookupCollocations {
   async #findAdverbVerbs(side: PageSide | null, pairs: VerbNounPairs | null): Promise<AdverbVerbPairs | null> {
     if (side !== "verb" || pairs === null) return null;
     const lemma = pairs.lemma.replace(/^sich /, "");
-    const rows = await this.#store.findAdverbVerbs(lemma, ADVERB_LIMIT);
+    const rows = await this.#store.findAdverbVerbs(lemma, ADVERB_LIMIT, MIN_ADVERB_SCORE);
     return rows.length > 0 ? { lemma, pairs: toAdverbVerbPairs(rows) } : null;
   }
 

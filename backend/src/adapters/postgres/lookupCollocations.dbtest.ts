@@ -776,19 +776,27 @@ async function adverbPair(verb: string, adverb: string, score: number, sentences
   }
 }
 
-test("a verb page has its and its reflexive's best ten adverbs, sentences in rank order (#126)", async () => {
+test("a verb page has its and its reflexive's best three adverbs, sentences in rank order (#126)", async () => {
   await seed.word("treffen", { pos: "VERB" });
   await adverbPair("treffen", "hart", 1500, ["Eins.", "Zwei.", "Drei.", "Vier."]);
   await adverbPair("sich treffen", "regelmäßig", 480);
-  for (let i = 0; i < 10; i++) await adverbPair("treffen", `a${i}`, 100 - i);
+  for (let i = 0; i < 3; i++) await adverbPair("treffen", `a${i}`, 100 - i);
   await adverbPair("trefflich", "gut", 9999);
 
   const adverbs = (await lookup.lookup("treffen"))!.adverbVerbs!;
   assert.equal(adverbs.lemma, "treffen");
-  assert.deepEqual(adverbs.pairs.map((p) => p.adverb), ["hart", "regelmäßig", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"]);
+  assert.deepEqual(adverbs.pairs.map((p) => p.adverb), ["hart", "regelmäßig", "a0"]);
   assert.deepEqual(adverbs.pairs[0].examples.map((e) => e.sentence), ["Eins.", "Zwei.", "Drei."]);
   assert.deepEqual(adverbs.pairs[0].examples[0], { sentence: "Eins.", searchWord: "trifft", collocateWord: "hart" });
   assert.equal(adverbs.pairs[1].reflexive, true);
+});
+
+test("an adverb under LL 30 is not shown, even when it would fill the three (#126)", async () => {
+  await seed.word("vermissen", { pos: "VERB" });
+  await adverbPair("vermissen", "schmerzlich", 300);
+  await adverbPair("vermissen", "sehr", 30);
+  await adverbPair("vermissen", "kaum", 29.9);
+  assert.deepEqual((await lookup.lookup("vermissen"))!.adverbVerbs!.pairs.map((p) => p.adverb), ["schmerzlich", "sehr"]);
 });
 
 test("a noun page has no adverbs, nor a verb without any (#126)", async () => {

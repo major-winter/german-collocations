@@ -601,16 +601,16 @@ export class PgCollocationStore implements CollocationStore {
     return result.rows;
   }
 
-  // Decision #126: the verb's and its reflexive's best pairs by LL, then up to
+  // Decision #126: the verb's and its reflexive's best pairs by LL above a floor, then up to
   // three sentences each in one ordered join (both primary-key reads).
-  async findAdverbVerbs(verb: string, limit: number): Promise<AdverbVerbRow[]> {
+  async findAdverbVerbs(verb: string, limit: number, minScore: number): Promise<AdverbVerbRow[]> {
     const result = await this.#pool.query<{
       verb: string; adverb: string; phrase: string; score: number; pairFreq: number;
       sentence: string | null; adverbSurface: string | null; verbSurface: string | null;
     }>(
       `WITH best AS (
          SELECT verb, adverb, phrase, score, pair_freq FROM adverb_verbs
-         WHERE verb = $1 OR verb = 'sich ' || $1
+         WHERE (verb = $1 OR verb = 'sich ' || $1) AND score >= $3
          ORDER BY score DESC, verb, adverb LIMIT $2
        )
        SELECT b.verb, b.adverb, b.phrase, b.score, b.pair_freq AS "pairFreq",
@@ -618,7 +618,7 @@ export class PgCollocationStore implements CollocationStore {
        FROM best b
        LEFT JOIN adverb_verb_examples e ON (e.verb, e.adverb) = (b.verb, b.adverb) AND e.rank <= 3
        ORDER BY b.score DESC, b.verb, b.adverb, e.rank`,
-      [verb, limit],
+      [verb, limit, minScore],
     );
     const pairs: AdverbVerbRow[] = [];
     for (const row of result.rows) {

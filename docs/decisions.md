@@ -7330,8 +7330,28 @@ mark it: 189 right, 11 wrong, one over the limit. Four of the 11 were among the
 (98): *stärker durchblutet*, *gemeinsam anstoßen*, *offiziell scheiden*,
 *näher kommen*, *parallel geschaltet*, *sich seitlich befinden*, and asked for a
 fresh sheet: 200 lines drawn with seed 112 from the loaded pairs (rank-1
-sentence each), marks in `marks-112` of the same artifact. Whether a
-subagent's marking may pass the gate is the user's call, still open.
+sentence each), marks in `marks-112` of the same artifact.
+
+**Seed 112 failed; fewer adverbs shown; seed 113.** The user had subagents mark
+every sheet from now on, with a second subagent verifying. Seed 112: 189 right,
+11 wrong, the verifier agreeing on all 200. Both sheets were about 5.5 % wrong
+(22 of 400) with errors of no single pattern, so redrawing after drops would
+be a coin toss. The user chose to show fewer adverbs. Over the 400 marked
+lines, by the pair's rank inside its verb (verb and reflexive together) and
+its LL:
+
+| Shown | Lines | Wrong |
+|---|---|---|
+| all (up to ten) | 400 | 22 (5.5 %) |
+| best three | 227 | 10 (4.4 %) |
+| LL >= 50 | 228 | 8 (3.5 %) |
+| best three, LL >= 30 | 197 | 6 (3.0 %) |
+
+Frequency does not help (freq >= 30: 7.5 %). Chosen: best three with LL >= 30
+(`ADVERB_LIMIT` 3, `MIN_ADVERB_SCORE` 30, applied in the lookup, so the loaded
+data stays and the cut can move): 3,216 pairs on 1,616 of the 1,787 verbs. The
+samples are small; the cut is proved by a fresh sheet, seed 113, drawn from
+exactly those 3,216 pairs, marks in `marks-113`.
 
 **What is built.**
 - Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
@@ -7348,7 +7368,8 @@ subagent's marking may pass the gate is the user's call, still open.
   a malformed one. A kept pair without a sentence is left out, up to 1 %: one
   today, *schnell reifen*, whose only sentence was rejected.
 - API: `adverbVerbs: { lemma, pairs } | null` on a verb page, the verb's and its
-  reflexive's best ten by LL, three sentences each; null elsewhere and when there
+  reflexive's best three by LL among those with LL >= 30 (first ten; cut to
+  three after the seed 112 sheet, below), three sentences each; null elsewhere and when there
   are none. One more indexed read per verb page.
 - "Adjektive" and "Sonstige" stay (decision 3 of the user, not yet approved to
   replace); only a word that is also a shown adverb leaves them.
