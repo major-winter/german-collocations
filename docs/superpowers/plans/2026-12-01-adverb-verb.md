@@ -59,3 +59,39 @@ A pair without a clean sentence is not a candidate.
 ## Phase 2 (after the gate; planned in detail then)
 
 Migration 027, loader, port and API, page group and pill, acceptance 2 to 4, decision #111.
+
+## Phase 2 (planned 2026-12-04)
+
+The user chose (2026-12-04): build phase 2 on this branch now; nothing is merged
+or deployed until the gate sheet is marked and >= 190 of 200 are right.
+Decision number: **#126** (#111 was taken meanwhile). Migration: **029** (027 and
+028 were taken). Scope follows "Decisions of the user": verb side only, "Adjektive"
+and "Sonstige" stay and lose only the duplicates.
+
+**Data.** `data/adverb_verb_examples.tsv` = the lab's
+`adverb_verb_candidate_examples.tsv` (verb, adverb, rank, sentence, adverb_surface,
+verb_surface), copied from the 2026-12-03 export that leaves out the rejected
+sentences. The pairs come from the kept lines of `database/reviews/adverb_verbs.tsv`
+(in the image). A kept pair with no sentence in the file is left out and counted
+(one today: *schnell reifen*); examples of a pair that is not kept are filtered.
+
+### Task 5: tables and loader
+- `database/migrations/029_add_adverb_verbs.sql`: `adverb_verbs(verb, adverb, phrase, score real, pair_freq int)`, PK (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank smallint, sentence, adverb_surface, verb_surface)`, PK (verb, adverb, rank).
+- `database/src/adverbVerbsReview.ts`: `parseAdverbReview(text)` (6 columns, verdict keep/drop/?, numeric score and count; throws on a malformed or repeated verb+adverb line), `keptPairs(lines)` (throws on any `?` or no kept line).
+- `sourceTables.ts`: `adverbVerbs` source; `scripts/load-adverb-verbs.ts`; a `CORPUS_STEPS` entry; `load-adverb-verbs` service (profile manual) in **both** compose files.
+- Tests: parser (malformed, repeat, `?`, none kept); dbtest: load fills both tables, a kept pair without a sentence is left out, a dropped pair's sentences are filtered.
+
+### Task 6: API
+- Types: `AdverbVerbPair { adverb; phrase; reflexive; score; frequency; examples: CollocationExample[] }`; `CollocationResponse.adverbVerbs?: { lemma: string; pairs: AdverbVerbPair[] } | null` (null off verb pages and when none).
+- Port `findAdverbVerbs(verb)`: rows for `verb` and `sich verb`, best 10 by score, examples by rank. `searchWord` = verb surface, `collocateWord` = adverb surface.
+- Domain `withoutAdverbDuplicates(collocations, adverbs)`: drops "adjective"/"other" entries whose word is a shown adverb (case-insensitive). Nothing else on the page changes.
+- Tests: unit for the dedupe; dbtest for *treffen* (merges *sich treffen*, top 10, examples ranked), a noun page has null.
+
+### Task 7: page group
+- `wordPage.ts`: group `group-adverb`, label "Adverbien", heading "Adverb + {lemma}", after the verb-noun groups and before the word-class groups; chip = adverb, "sich" rows as #93 when both kinds exist; weight from score inside the group. Opens a panel with the phrase (spoken) and the sentences.
+- Tests in `wordPage.test.ts`: order, label, heading, sich rows, weights.
+
+### Task 8: acceptance
+- 20-verb before/after through the local API (spec list), verb-noun groups / Rektion / forms / check answers identical before and after.
+- Screenshots 360 and 1280 px, light and dark: *ablehnen, vermissen, treffen*.
+- Decision #126 with index; roadmap status `built`.
