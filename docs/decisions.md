@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #126), and add it to the index.
+(next: #127), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -101,6 +101,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
 - [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
 - [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
+- [#126](#126) Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
 
 ---
 
@@ -7293,3 +7294,136 @@ restarted (no backend change, no migration). The container started at
 01:08:09 UTC, after the image was built at 01:08:08. The site root answers 200
 and the served bundle (`/assets/index-H9Gkny8l.js`) contains "Meist ohne
 Artikel". No API requests were made for the smoke checks.
+
+## 126. Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
+
+Spec `docs/superpowers/specs/2026-12-01-adverb-verb-design.md` (approved
+2026-12-01 with "Decisions of the user"), plan
+`docs/superpowers/plans/2026-12-01-adverb-verb.md`. Phase 1 (the lab export, the
+reading of every candidate line, the gate sheet) is on this branch and in
+collocation-lab's `backend-feature-adverb-verb`.
+
+**Gate.** The user's rule is that 200 random kept lines (seed 110) are marked,
+>= 190 right, before anything is in the app. On 2026-12-04 the sheet was not
+marked yet, and the user chose: build phase 2 now, merge and deploy only after
+the gate passes. Until then this branch is not merged.
+
+**Pre-read and 20 drops** (2026-12-04). A subagent read the 200 sheet lines
+before the user: 187 right, 8 wrong, 5 unsure. It does not replace the user's
+marks. Its wrong lines pointed at four patterns, searched over the whole list:
+a participle as the verb lemma (2), an idiomatic particle verb split into
+adverb + verb (11 of 39 joinable pairs; the rest are free resultatives such as
+*fest binden* or show a real adverb), an adverb that modifies a number, not the
+verb (7: every *maximal* pair, *exakt betragen*), and scope adverbs in *-weit*
+(33). The user dropped the first three groups and kept the *-weit* group. Set to
+`drop` in the review file: *scharf angebraten*, *tot geborgen*; *übel nehmen*,
+*verrückt spielen*, *sich schwer tun*, *nahe kommen*, *sich bereit erklären*,
+*sich stark machen*, *gering schätzen*, *hoch schätzen*, *nahe liegen*,
+*fertig stellen*, *zufrieden stellen*; *maximal* + *betragen*, *dauern*,
+*erlauben*, *leisten*, *umfassen*, *zahlen*, *exakt betragen*. Three of them
+(35, 127, 128) and *maximal dauern* (176) are on the sheet.
+
+**Seed 111 failed; 6 more drops; seed 112.** The user's marks did not save (the
+sheet saves only when opened on claude.ai), and the user asked a subagent to
+mark it: 189 right, 11 wrong, one over the limit. Four of the 11 were among the
+20 drops above. The user dropped the other six except the kept *-weit* line
+(98): *stärker durchblutet*, *gemeinsam anstoßen*, *offiziell scheiden*,
+*näher kommen*, *parallel geschaltet*, *sich seitlich befinden*, and asked for a
+fresh sheet: 200 lines drawn with seed 112 from the loaded pairs (rank-1
+sentence each), marks in `marks-112` of the same artifact.
+
+**Seed 112 failed; fewer adverbs shown; seed 113.** The user had subagents mark
+every sheet from now on, with a second subagent verifying. Seed 112: 189 right,
+11 wrong, the verifier agreeing on all 200. Both sheets were about 5.5 % wrong
+(22 of 400) with errors of no single pattern, so redrawing after drops would
+be a coin toss. The user chose to show fewer adverbs. Over the 400 marked
+lines, by the pair's rank inside its verb (verb and reflexive together) and
+its LL:
+
+| Shown | Lines | Wrong |
+|---|---|---|
+| all (up to ten) | 400 | 22 (5.5 %) |
+| best three | 227 | 10 (4.4 %) |
+| LL >= 50 | 228 | 8 (3.5 %) |
+| best three, LL >= 30 | 197 | 6 (3.0 %) |
+
+Frequency does not help (freq >= 30: 7.5 %). Chosen: best three with LL >= 30
+(`ADVERB_LIMIT` 3, `MIN_ADVERB_SCORE` 30, applied in the lookup, so the loaded
+data stays and the cut can move): 3,216 pairs on 1,616 of the 1,787 verbs. The
+samples are small; the cut is proved by a fresh sheet, seed 113, drawn from
+exactly those 3,216 pairs, marks in `marks-113`.
+
+**Seed 113 passed** (2026-12-04): the marker 191 right, 9 wrong; the verifier
+190 right, 10 wrong (it also failed 198, *telefonisch erreichen*, for a
+sentence without subject and verb). Six of the ten wrong lines are wrong only
+for a garbled example sentence, not the pairing: dropping garbled sentences is
+the next gain. The user then asked to merge and deploy.
+
+**What is built.**
+- Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
+  (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank,
+  sentence, adverb_surface, verb_surface)`. Own tables (CLAUDE.md: a new kind of
+  partner gets its own table). 6,186 pairs and 18,434 sentences on 1,787 verbs,
+  800 with three or more (after the 26 drops below).
+- Loader `load-adverb-verbs` (profile manual, both compose files; also a step of
+  the corpus load, #113): the kept lines of `database/reviews/adverb_verbs.tsv`
+  (in the image) with their sentences from `data/adverb_verb_examples.tsv`, the
+  lab's `adverb_verb_candidate_examples.tsv` of 2026-12-03 (sha256
+  `43d59379b3e6199f34b4eae35d0f20f746c811b96c7d0b2870ccd53c05a93387`), which
+  already leaves out the sentences the reader rejected. It refuses a `?` line or
+  a malformed one. A kept pair without a sentence is left out, up to 1 %: one
+  today, *schnell reifen*, whose only sentence was rejected.
+- API: `adverbVerbs: { lemma, pairs } | null` on a verb page, the verb's and its
+  reflexive's best three by LL among those with LL >= 30 (first ten; cut to
+  three after the seed 112 sheet, below), three sentences each; null elsewhere and when there
+  are none. One more indexed read per verb page.
+- "Adjektive" and "Sonstige" stay (decision 3 of the user, not yet approved to
+  replace); only a word that is also a shown adverb leaves them.
+- Page: group "Adverb + {verb}", pill "Adverbien", after the verb-noun groups and
+  before the word classes; a reflexive row ("sich treffen") when both kinds are
+  there (#93); weight by LL inside the group (#91). A chip opens the phrase,
+  spoken, and its sentences. No new look.
+- Not built (not approved): the adverb side (*strikt* + Verb, decision 4 of the
+  user; its query is still to be measured), the check for adverb + verb (roadmap
+  2).
+
+**Spot-check** (local API, 2026-12-04): adverbs shown; the "Adjektive" and
+"Sonstige" words before; the words that left them as duplicates.
+
+| Verb | Adverbien | Adjektive + Sonstige before | Left out |
+|---|---|---|---|
+| vermissen | schmerzlich, sehr | — | — |
+| entscheiden | bewusst (sich), frei, endgültig, eigenständig, individuell, freiwillig (sich), autonom, schlussendlich (sich), demokratisch, eigenverantwortlich | darüber, selbst, dazu, welcher, Muss, letztlich, wer, zurück | — |
+| treffen | hart, regelmäßig (sich), tödlich, doppelt, zufällig, schwer, unvorbereitet, heimlich (sich), persönlich (sich), auswärts | hart, dort | hart |
+| helfen | gegenseitig (sich), gerne, sehr, einander, untereinander (sich), enorm, effektiv | dabei, dabei, da, wirklich | — |
+| überzeugen | fest, felsenfest, persönlich (sich), qualitativ, absolut, vollends, geschmacklich, optisch, voll | davon, davon | — |
+| empfehlen | dringend, wärmstens, ausdrücklich, nachdrücklich, uneingeschränkt, sehr, einstimmig, allgemein | Horoskop, daher, daher, dringend | dringend |
+| kritisieren | scharf, heftig, öffentlich, harsch, hart, massiv, offen, mehrfach, vielfach | scharf, heftig, wiederholt | scharf, heftig |
+| unterscheiden | deutlich (sich), voneinander (sich), erheblich (sich), stark (sich), grundlegend (sich), kaum (sich), geringfügig (sich), wesentlich (sich), äußerlich (sich), optisch (sich) | voneinander | voneinander |
+| meistern | erfolgreich, gut, gemeinsam, souverän, hervorragend | — | — |
+| vernetzen | miteinander, gut, untereinander (sich), bestens, eng, international, weltweit, überregional | bestens, miteinander | bestens, miteinander |
+| umgehen | verantwortungsvoll, miteinander, sparsam, offen, respektvoll, sorgsam, achtsam, konstruktiv, sensibel, vorsichtig | miteinander, damit, Stress, Muss, sparsam, verantwortungsvoll, indem | miteinander, sparsam, verantwortungsvoll |
+| kündigen | fristlos, schriftlich, fristgerecht, außerordentlich, vorzeitig, ordentlich, rechtzeitig | fristlos, unterdessen, Merz, zugleich | fristlos |
+| steigen | deutlich, stark, stetig, kontinuierlich, leicht, rasant, enorm, spürbar, erheblich, hoch | stark, weiter, deutlich, leicht, gleichzeitig, um | stark, deutlich, leicht |
+| ablehnen | strikt, kategorisch, entschieden, vehement, dankend, mehrheitlich, grundsätzlich, einstimmig, endgültig | kategorisch, strikt, mehrheitlich, vehement, grundsätzlich | kategorisch, strikt, mehrheitlich, vehement, grundsätzlich |
+| regnen | stark, heftig, kräftig, leicht | Rose, vielerorts, kräftig, heftig | kräftig, heftig |
+| schlafen | gut, ruhig, schlecht, miteinander, nackt, wärmer | ruhig, niemals, schlecht | ruhig, schlecht |
+| warnen | eindringlich, ausdrücklich, rechtzeitig, frühzeitig, nachdrücklich, dringend | davor, davor, eindringlich, zugleich, jedoch, ausdrücklich, gleichzeitig | eindringlich, ausdrücklich |
+| arbeiten | hart, intensiv, freiberuflich, ehrenamtlich, effizient, selbstständig, hauptberuflich, selbständig, freischaffend, parallel | daran, daran, Muss, derzeit, gemeinsam | — |
+| beeinflussen | positiv, negativ, maßgeblich, stark, gegenseitig (sich), nachhaltig, wesentlich, entscheidend, wechselseitig (sich), ungünstig | negativ, maßgeblich, positiv, gegenseitig | negativ, maßgeblich, positiv, gegenseitig |
+| lernen | voneinander, auswendig, viel, spielerisch, spielend, praxisnah, kostenlos, selbstständig | daraus, voneinander, viel, schwimmen, Muss, maschinell, digital, sozial, lebenslang | voneinander, viel |
+| engagieren | ehrenamtlich (sich), sozial (sich), politisch (sich), aktiv (sich), freiwillig (sich), gesellschaftlich (sich), stark (sich), intensiv (sich), sehr, vorbildlich (sich) | ehrenamtlich | ehrenamtlich |
+| bringen | näher | dazu, zu, wo | — |
+
+Verb-noun groups, Rektion, forms and the check are untouched: the check's code
+has no change on this branch, and the lookup only adds the field and removes
+the duplicates (unit tests on the service, database tests on the store and the
+loader). Screenshots: *ablehnen* and *treffen* at 360 px, *vermissen* at
+1280 px dark.
+
+**Deploy notes** (after the gate). Pull; copy `data/adverb_verb_examples.tsv`
+(checksum above); build `migrate load-adverb-verbs backend frontend` with
+`--profile manual`; run `migrate` (029); run `load-adverb-verbs`; then
+`up -d --no-deps backend frontend`. The load precedes the restart. Way back: the
+old images; the tables can stay. No Datenschutz change.
+

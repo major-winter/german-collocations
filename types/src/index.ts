@@ -120,6 +120,23 @@ export interface AdjectiveForms {
   superlativ: string;
 }
 
+// Decision #126: an adverb with a verb ("strikt ablehnen"), from the reviewed
+// list. On a verb page the examples' searchWord is the verb as written,
+// collocateWord the adverb.
+export interface AdverbVerbPair {
+  adverb: string;      // as written ("näher", "am besten")
+  phrase: string;      // "strikt ablehnen", "sich regelmäßig treffen", "fest überzeugt"
+  reflexive: boolean;  // the lab verb is "sich ..."
+  score: number;       // LL; weighs the chip inside its group only
+  frequency: number;
+  examples: CollocationExample[];
+}
+
+export interface AdverbVerbPairs {
+  lemma: string;          // the verb, without "sich"
+  pairs: AdverbVerbPair[]; // best first, at most 10
+}
+
 export interface CollocationResponse {
   word: string;
   collocations: CollocationEntry[];
@@ -141,6 +158,9 @@ export interface CollocationResponse {
   // Decisions #99, #106: the prepositions the verb, noun or adjective takes,
   // at most two; [] for a word without a clear one.
   rektion: GovernedPreposition[];
+  // Decision #126: a verb page's adverbs; null elsewhere and when it has none.
+  // Optional in the type so fixtures written earlier compile; the API always sends it.
+  adverbVerbs?: AdverbVerbPairs | null;
 }
 
 export type WordSuggestion = { word: string; frequency: number; score: number };

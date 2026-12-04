@@ -1,5 +1,6 @@
 import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
+import type { AdverbVerbRow } from "../../../domain/adverbVerbs.ts";
 import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
 
@@ -39,4 +40,6 @@ export interface CollocationStore {
   findGovernedPrepositions(verbLemmaId: number): Promise<GovernedPrepositionData>;
   /** The reviewed prepositions of a noun or adjective lemma (#106), in rank order; [] when none. */
   findWordPrepositions(wordClass: "noun" | "adjective", lemma: string): Promise<GovernedPreposition[]>;
+  /** The reviewed adverbs of a verb and of "sich" + verb (#126), best `limit` by LL among those with LL >= `minScore`, sentences in rank order; [] when none. `verb` has no "sich ". */
+  findAdverbVerbs(verb: string, limit: number, minScore: number): Promise<AdverbVerbRow[]>;
 }

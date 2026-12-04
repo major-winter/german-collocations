@@ -5,7 +5,7 @@ import { headingId, type GroupChip, type PartnerGroup as PartnerGroupData } from
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
 import { SpokenLine } from './SpokenLine.tsx';
-import type { CollocationEntry, CollocationExample, VerbNounPair } from '@collocations/types';
+import type { AdverbVerbPair, CollocationEntry, CollocationExample, VerbNounPair } from '@collocations/types';
 
 /** Decision #103 (Plakat): plain words do not look tappable the way pills did, so the first group says it once. */
 const TAP_HINT = 'Tippen Sie ein Wort an, um Beispielsätze zu sehen.';
@@ -40,6 +40,18 @@ function OpenPair({ pair }: { pair: VerbNounPair }) {
                         </span>
                     </>
                 )}
+            </SpokenLine>
+            <Examples examples={pair.examples} />
+        </ReadingPanel>
+    );
+}
+
+// Decision #126: the adverb's phrase, spoken, and its sentences.
+function OpenAdverb({ pair }: { pair: AdverbVerbPair }) {
+    return (
+        <ReadingPanel>
+            <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
+                {pair.phrase}
             </SpokenLine>
             <Examples examples={pair.examples} />
         </ReadingPanel>
@@ -112,6 +124,7 @@ export function PartnerGroup({
             >
                 {open?.kind === 'pair' && <OpenPair pair={open.pair} />}
                 {open?.kind === 'entry' && <OpenEntry word={word} entry={open.entry} />}
+                {open?.kind === 'adverb' && <OpenAdverb pair={open.pair} />}
             </PartnerChips>
         </section>
     );

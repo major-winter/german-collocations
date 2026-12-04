@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { CollocationResponse, CollocationSection, VerbNounPair, VerbNounRelation } from '@collocations/types';
+import type { AdverbVerbPair, CollocationResponse, CollocationSection, VerbNounPair, VerbNounRelation } from '@collocations/types';
 import { arrivalAnnouncement } from './arrival.ts';
 import { wordPage, type WordPage } from './wordPage.ts';
 
@@ -234,4 +234,57 @@ test('chip keys are distinct inside every group, also for a word shown twice (st
             assert.equal(new Set(keys).size, keys.length, `${response.word} ${group.id}`);
         }
     }
+});
+
+// Decision #126: a verb page's adverbs.
+const adverb = (word: string, score: number, reflexive = false): AdverbVerbPair => ({
+    adverb: word,
+    phrase: `${reflexive ? 'sich ' : ''}${word} treffen`,
+    reflexive,
+    score,
+    frequency: 10,
+    examples: [],
+});
+const withAdverbs = (response: CollocationResponse, pairs: AdverbVerbPair[]): CollocationResponse => ({
+    ...response,
+    word: 'treffen',
+    adverbVerbs: { lemma: 'treffen', pairs },
+});
+
+test('the adverbs come after the verb-noun groups and before the word classes (#126)', () => {
+    const response = withAdverbs(page('verb', [pair('obj', 3)], [entry('adjective')]), [adverb('hart', 1500), adverb('zufällig', 190)]);
+    assert.deepEqual(outline(wordPage(response)), [
+        'Objekt 1: Substantiv + x',
+        '  *x',
+        'Adverbien 2: Adverb + treffen',
+        '  hart | zufällig',
+        'Adjektive 1: Adjektive',
+        '  x',
+        '(thin)',
+    ]);
+});
+
+test('reflexive adverbs get their own row when both kinds are there (#93, #126)', () => {
+    const response = withAdverbs(page('verb', [pair('obj')]), [adverb('hart', 1500), adverb('regelmäßig', 480, true), adverb('tödlich', 250)]);
+    const [, group] = wordPage(response).groups;
+    assert.deepEqual(outline({ groups: [group], notice: null, announcedGroups: 1 }), [
+        'Adverbien 3: Adverb + treffen',
+        '  [treffen] hart | tödlich',
+        '  [sich treffen] regelmäßig',
+    ]);
+});
+
+test('a verb page with adverbs but no verb-noun pairs opens its first adverb, and adverbs count as partners (#126)', () => {
+    const result = wordPage(withAdverbs(page('verb', []), [adverb('hart', 1500), adverb('zufällig', 190)]));
+    assert.deepEqual(outline(result), ['Adverbien 2: Adverb + treffen', '  *hart | zufällig', '(thin)']);
+    assert.equal(result.announcedGroups, 1);
+});
+
+test('adverb chips are weighted by their score and open their own pair (#126)', () => {
+    const [group] = wordPage(withAdverbs(page('verb', []), [adverb('hart', 1500), adverb('zufällig', 190)])).groups;
+    assert.equal(group.kind, 'partners');
+    if (group.kind !== 'partners') return;
+    assert.ok(group.chips[0].weight > group.chips[1].weight);
+    const opens = group.chips[1].opens;
+    assert.equal(opens.kind === 'adverb' && opens.pair.phrase, 'zufällig treffen');
 });

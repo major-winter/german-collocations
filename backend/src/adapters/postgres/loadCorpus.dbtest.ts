@@ -1,5 +1,5 @@
 import { spawn, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, beforeEach, test } from "node:test";
@@ -69,13 +69,22 @@ const FILES: Record<string, string> = {
     "Haus\tHaus\tHaus\tHaus\tHauses\tHäuser\tHäuser\tHäusern\tHäuser\nMontag\tMontag\tMontag\tMontag\tMontags\t\t\t\t\n",
   "adjective_forms.tsv": "groß\tgrößer\tam größten\n",
   "noun_compounds.tsv": "Haus\tHochhaus\t12\n",
+  "adverb_verb_examples.tsv": "warten\tgeduldig\t1\tSie wartet geduldig.\tgeduldig\twartet\n",
 };
+
+// The real word_prepositions review (#106), and a one-line adverb review (#126)
+// that the mini package has a sentence for.
+const REVIEWS = path.join(import.meta.dirname, "../../../../database/reviews");
+const reviewsDir = mkdtempSync(path.join(tmpdir(), "mini-reviews-"));
+dirs.push(reviewsDir);
+copyFileSync(path.join(REVIEWS, "word_prepositions.tsv"), path.join(reviewsDir, "word_prepositions.tsv"));
+writeFileSync(path.join(reviewsDir, "adverb_verbs.tsv"), "keep\twarten\tgeduldig\tgeduldig warten\t50.5\t12\n");
 
 function environment(files: Record<string, string> = {}) {
   const dir = mkdtempSync(path.join(tmpdir(), "mini-corpus-"));
   dirs.push(dir);
   for (const [name, text] of Object.entries({ ...FILES, ...files })) writeFileSync(path.join(dir, name), text);
-  return { ...process.env, DATABASE_URL: liveUrl, DATA_DIR: dir, CORPUS_PREFIX: "mini", TARGET_DATABASE: TARGET };
+  return { ...process.env, DATABASE_URL: liveUrl, DATA_DIR: dir, REVIEWS_DIR: reviewsDir, CORPUS_PREFIX: "mini", TARGET_DATABASE: TARGET };
 }
 
 function load(files?: Record<string, string>) {
@@ -108,7 +117,7 @@ test("builds a finished database and carries the usage counts over, the day unch
   ]);
   const [row] = await query<{ package: string; files: Record<string, string> }>(TARGET, "SELECT package, files FROM corpus_loads");
   assert.equal(row.package, "mini");
-  assert.deepEqual(Object.keys(row.files).sort(), [...Object.keys(FILES), "reviews/word_prepositions.tsv"].sort());
+  assert.deepEqual(Object.keys(row.files).sort(), [...Object.keys(FILES), "reviews/word_prepositions.tsv", "reviews/adverb_verbs.tsv"].sort());
   assert.match(output, /NOTE: 1 noun_compounds .*after the swap/);
   assert.deepEqual((await db.pool.query("SELECT 1 FROM words")).rows, []);
 });
