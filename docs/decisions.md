@@ -7475,3 +7475,13 @@ change of the cut needs the same reading first.
 loader reads the sentence file), run it. No migration, no restart needed (the
 lookup reads the tables), no code change.
 
+
+### Follow-up: deployed to production (2026-12-04)
+
+Merge `04cf8f8` (branch `backend-bug-adverb-garbled-examples`). The data file
+was copied with its sha256 verified, `load-adverb-verbs` built (`--profile
+manual`) and run: "done: 6,185 + 18,423 rows loaded", "1787 verbs have
+adverbs, 800 of them three or more". No migration, no backend or frontend
+rebuild or restart. `/api/collocations/steuern` returns *zentral*, *gezielt*,
+*aktiv*, each with three sentences. Rollback target for the code: `e1220df`
+(the data load is not undone by it).
