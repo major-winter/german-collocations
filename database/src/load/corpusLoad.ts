@@ -16,7 +16,7 @@ import {
   type Corpus,
 } from './corpusTables.ts';
 import { assertOnePackage } from './samePackage.ts';
-import { adjectiveForms, labVerbPairs, nounCompounds, nounDeclensions, nounForms, reviewPath, verbForms, wordPrepositions } from './sourceTables.ts';
+import { adjectiveForms, adverbVerbs, labVerbPairs, nounCompounds, nounDeclensions, nounForms, reviewPath, verbForms, wordPrepositions } from './sourceTables.ts';
 import type { Source } from './sourceTables.ts';
 import type { LoadCounts } from './tableLoad.ts';
 
@@ -70,6 +70,7 @@ export const CORPUS_STEPS: readonly CorpusStep[] = [
   sourceStep(adjectiveForms, ['adjective_forms.tsv']),
   sourceStep(nounCompounds, ['noun_compounds.tsv']),
   sourceStep(wordPrepositions, []),
+  sourceStep(adverbVerbs, ['adverb_verb_examples.tsv']),
 ];
 
 export function databaseNameOf(url: string): string {
@@ -116,6 +117,7 @@ async function checksums(dataDir: string, prefix: string): Promise<Record<string
     for (const file of step.files(prefix)) sums[file] = await sha256(path.join(dataDir, file));
   }
   sums['reviews/word_prepositions.tsv'] = await sha256(reviewPath('word_prepositions.tsv'));
+  sums['reviews/adverb_verbs.tsv'] = await sha256(reviewPath('adverb_verbs.tsv'));
   return sums;
 }
 

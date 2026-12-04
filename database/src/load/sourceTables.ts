@@ -7,6 +7,7 @@ import { parseNounDeclensionsLine } from '../nounDeclensionsTsv.ts';
 import { parseNounFormsLine } from '../nounFormsTsv.ts';
 import { parseVerbFormsLine } from '../verbFormsTsv.ts';
 import { loadableRows, parseReview } from '../wordPrepositionsReview.ts';
+import { keptPairs, parseAdverbExampleLine, parseAdverbReview, type AdverbExampleRow } from '../adverbVerbsReview.ts';
 import { linesOf } from './corpusTables.ts';
 import { loadTable, type LoadClient, type LoadCounts, type Unloaded } from './tableLoad.ts';
 
@@ -141,7 +142,65 @@ export const wordPrepositions: Source = {
   },
 };
 
-const pairKey = (row: { relation: string; verb: string; prep: string; noun: string }) =>
+// Measured 2026-12-04: one kept pair of 6,212 lost its only sentence to the
+// rejected-sentence list (schnell reifen). More than this share is a broken copy.
+const MAX_ADVERB_PAIRS_WITHOUT_SENTENCE = 0.01;
+
+/**
+ * Decision #126: the kept adverb + verb pairs of the review file (in the
+ * image), each with its sentences from data/adverb_verb_examples.tsv. A kept
+ * pair without a sentence is left out; sentences of other pairs are filtered.
+ */
+export const adverbVerbs: Source = {
+  tables: ['adverb_verb_examples', 'adverb_verbs'],
+  load: async (client, dataDir) => {
+    const kept = keptPairs(parseAdverbReview(await readFile(reviewPath('adverb_verbs.tsv'), 'utf8')));
+    const keyOf = (row: { verb: string; adverb: string }) => `${row.verb}\t${row.adverb}`;
+    const keptKeys = new Set(kept.map(keyOf));
+    const examples: AdverbExampleRow[] = [];
+    for await (const line of linesOf(path.join(dataDir, 'adverb_verb_examples.tsv'))) {
+      if (!line.trim()) continue;
+      const row = parseAdverbExampleLine(line);
+      if (row === null) throw new Error(`adverb_verb_examples.tsv: malformed line: ${line.slice(0, 200)}`);
+      examples.push(row);
+    }
+    const withSentence = new Set(examples.map(keyOf));
+
+    const pairs = await loadTable(client, {
+      name: 'reviews/adverb_verbs.tsv',
+      table: 'adverb_verbs',
+      columns: ['verb', 'adverb', 'phrase', 'score', 'pair_freq'],
+      lines: kept.map((_, i) => String(i)),
+      maxMissingShare: MAX_ADVERB_PAIRS_WITHOUT_SENTENCE,
+      read: (i) => {
+        const row = kept[Number(i)];
+        if (!withSentence.has(keyOf(row))) return 'missing';
+        return [row.verb, row.adverb, row.phrase, row.score, row.frequency];
+      },
+    });
+    const sentences = await loadTable(client, {
+      name: 'adverb_verb_examples.tsv',
+      table: 'adverb_verb_examples',
+      columns: ['verb', 'adverb', 'rank', 'sentence', 'adverb_surface', 'verb_surface'],
+      lines: examples.map((_, i) => String(i)),
+      read: (i) => {
+        const row = examples[Number(i)];
+        if (!keptKeys.has(keyOf(row))) return 'filtered';
+        return [row.verb, row.adverb, row.rank, row.sentence, row.adverbSurface, row.verbSurface];
+      },
+    });
+    return [pairs, sentences];
+  },
+  report: async (client) => {
+    const { rows } = await client.query<{ verbs: number; three: number }>(
+      `SELECT count(*)::int AS verbs, count(*) FILTER (WHERE n >= 3)::int AS three
+       FROM (SELECT regexp_replace(verb, '^sich ', '') AS verb, count(*) AS n FROM adverb_verbs GROUP BY 1) v`,
+    );
+    return [`${rows[0].verbs} verbs have adverbs, ${rows[0].three} of them three or more`];
+  },
+};
+
+const pairKey = (row:{ relation: string; verb: string; prep: string; noun: string }) =>
   `${row.relation}\t${row.verb}\t${row.prep}\t${row.noun}`;
 
 /**
