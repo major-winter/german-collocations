@@ -1,4 +1,4 @@
-import type { AdjectiveForms, AdverbVerbPairs, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { AdjectiveForms, AdverbVerbPairs, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, ParticleVerbFamily, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { toAdverbVerbPairs, withoutAdverbDuplicates } from "../domain/adverbVerbs.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
@@ -13,6 +13,8 @@ export const MIN_COMPOUNDS_SHOWN = 3;
 // verb's best three with LL >= 30 were 3.0 % wrong of the same 400 lines.
 export const ADVERB_LIMIT = 3;
 export const MIN_ADVERB_SCORE = 30;
+// Decision #130: like the compounds (#104), 12 show and the rest fold.
+export const PARTICLE_VERB_LIMIT = 24;
 
 export class LookupCollocationsService implements LookupCollocations {
   #store: CollocationStore;
@@ -34,17 +36,18 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
-    const [nounForms, declension, adjectiveForms, compounds, wordPrepositions, adverbVerbs] = await Promise.all([
+    const [nounForms, declension, adjectiveForms, compounds, wordPrepositions, adverbVerbs, particleVerbs] = await Promise.all([
       this.#findNounForms(side, verbNounPairs),
       this.#findNounDeclension(side, verbNounPairs),
       this.#findAdjectiveForms(side, lemma),
       this.#findCompounds(side, verbNounPairs),
       this.#findWordPrepositions(side, verbNounPairs, lemma),
       this.#findAdverbVerbs(side, verbNounPairs),
+      this.#findParticleVerbs(side, verbNounPairs),
     ]);
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, declension, adjectiveForms, compounds, adverbVerbs };
+      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, declension, adjectiveForms, compounds, adverbVerbs, particleVerbs };
     }
 
     const [adjacencyEntries, attributeEntries, verbRektion] = await Promise.all([
@@ -58,7 +61,14 @@ export class LookupCollocationsService implements LookupCollocations {
       mergeSections(adjacencyEntries, attributeEntries, side),
       adverbVerbs?.pairs ?? [],
     );
-    return { word, collocations, verbNounPairs, rektion, nounForms, declension, adjectiveForms, compounds, adverbVerbs };
+    return { word, collocations, verbNounPairs, rektion, nounForms, declension, adjectiveForms, compounds, adverbVerbs, particleVerbs };
+  }
+
+  // Decision #130: only a verb page has a particle-verb family, asked by the lab
+  // lemma that matched, without "sich " (the table is keyed so).
+  async #findParticleVerbs(side: PageSide | null, pairs: VerbNounPairs | null): Promise<ParticleVerbFamily | null> {
+    if (side !== "verb" || pairs === null) return null;
+    return this.#store.findParticleVerbs(pairs.lemma.replace(/^sich /, ""), PARTICLE_VERB_LIMIT);
   }
 
   // Decision #126: only a verb page has adverbs, asked by the lab lemma that

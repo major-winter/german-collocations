@@ -137,6 +137,19 @@ export interface AdverbVerbPairs {
   pairs: AdverbVerbPair[]; // best first, at most 10
 }
 
+// Decision #130: a separable particle verb of the page's base verb
+// ("aufnehmen" = "auf" + "nehmen"). The frequency only orders the list.
+export interface ParticleVerb {
+  verb: string;
+  particle: string;
+  frequency: number;
+}
+
+export interface ParticleVerbFamily {
+  base: string;          // the headword on a base verb's page, its base verb on a particle verb's page
+  verbs: ParticleVerb[]; // most frequent first, at most 24, never the headword
+}
+
 export interface CollocationResponse {
   word: string;
   collocations: CollocationEntry[];
@@ -161,6 +174,9 @@ export interface CollocationResponse {
   // Decision #126: a verb page's adverbs; null elsewhere and when it has none.
   // Optional in the type so fixtures written earlier compile; the API always sends it.
   adverbVerbs?: AdverbVerbPairs | null;
+  // Decision #130: a verb page's particle-verb family; null elsewhere and when
+  // it has none. Optional like adverbVerbs; the API always sends it.
+  particleVerbs?: ParticleVerbFamily | null;
 }
 
 export type WordSuggestion = { word: string; frequency: number; score: number };

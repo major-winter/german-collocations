@@ -1,4 +1,4 @@
-import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounDeclension, NounForms, ParticleVerbFamily, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
 import type { AdverbVerbRow } from "../../../domain/adverbVerbs.ts";
 import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
@@ -42,4 +42,6 @@ export interface CollocationStore {
   findWordPrepositions(wordClass: "noun" | "adjective", lemma: string): Promise<GovernedPreposition[]>;
   /** The reviewed adverbs of a verb and of "sich" + verb (#126), best `limit` by LL among those with LL >= `minScore`, sentences in rank order; [] when none. `verb` has no "sich ". */
   findAdverbVerbs(verb: string, limit: number, minScore: number): Promise<AdverbVerbRow[]>;
+  /** The particle verbs sharing the verb's base (#130): its own when it is a particle verb, else the verb itself; the verb excluded, most frequent first, at most `limit`; null when none. `verb` has no "sich ". */
+  findParticleVerbs(verb: string, limit: number): Promise<ParticleVerbFamily | null>;
 }

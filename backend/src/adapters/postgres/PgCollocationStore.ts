@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounDeclension, NounForms, ParticleVerb, ParticleVerbFamily, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -603,6 +603,25 @@ export class PgCollocationStore implements CollocationStore {
 
   // Decision #126: the verb's and its reflexive's best pairs by LL above a floor, then up to
   // three sentences each in one ordered join (both primary-key reads).
+  // Decision #130: the verb's own base when it is a particle verb, else the
+  // verb itself; then everyone under that base but the verb. Two index lookups.
+  async findParticleVerbs(verb: string, limit: number): Promise<ParticleVerbFamily | null> {
+    const result = await this.#pool.query<{ base: string } & ParticleVerb>(
+      `WITH b AS (SELECT coalesce((SELECT base FROM particle_verbs WHERE verb = $1), $1) AS base)
+       SELECT b.base, p.verb, p.particle, p.frequency
+       FROM b JOIN particle_verbs p ON p.base = b.base
+       WHERE p.verb <> $1
+       ORDER BY p.frequency DESC, p.verb
+       LIMIT $2`,
+      [verb, limit],
+    );
+    if (result.rows.length === 0) return null;
+    return {
+      base: result.rows[0].base,
+      verbs: result.rows.map(({ verb, particle, frequency }) => ({ verb, particle, frequency })),
+    };
+  }
+
   async findAdverbVerbs(verb: string, limit: number, minScore: number): Promise<AdverbVerbRow[]> {
     const result = await this.#pool.query<{
       verb: string; adverb: string; phrase: string; score: number; pairFreq: number;
