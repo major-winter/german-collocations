@@ -1,4 +1,6 @@
 import type {
+    AdverbVerbPair,
+    AdverbVerbPairs,
     CollocationEntry,
     CollocationResponse,
     NounCompound,
@@ -28,7 +30,10 @@ export interface GroupChip {
     mark: string | null; // after the label: " Wendung" (#105)
     weight: number;      // 0..1, compared inside this group only (#91)
     subgroup?: string;   // the name of the row it sits in; chips of one row are adjacent
-    opens: { kind: 'pair'; pair: VerbNounPair } | { kind: 'entry'; entry: CollocationEntry };
+    opens:
+        | { kind: 'pair'; pair: VerbNounPair }
+        | { kind: 'entry'; entry: CollocationEntry }
+        | { kind: 'adverb'; pair: AdverbVerbPair }; // #126
 }
 
 export interface PartnerGroup extends GroupBase {
@@ -118,6 +123,41 @@ export function pairGroups(data: VerbNounPairs): PartnerGroup[] {
     });
 }
 
+// Decision #126: the reviewed adverbs, after the verb-noun groups. Reflexive
+// ones get their own row when both kinds are there, as in #93.
+function adverbGroup(data: AdverbVerbPairs | null | undefined, first: boolean): PartnerGroup[] {
+    if (!data || data.pairs.length === 0) return [];
+    const plain = data.pairs.filter((pair) => !pair.reflexive);
+    const reflexive = data.pairs.filter((pair) => pair.reflexive);
+    const bySich = plain.length > 0 && reflexive.length > 0;
+    const rows = bySich
+        ? [
+              { subgroup: data.lemma, pairs: plain },
+              { subgroup: `sich ${data.lemma}`, pairs: reflexive },
+          ]
+        : [{ subgroup: undefined, pairs: data.pairs }];
+    const ordered = rows.flatMap(({ subgroup, pairs }) => pairs.map((pair) => ({ subgroup, pair })));
+    const weights = chipWeights(ordered.map(({ pair }) => pair.score));
+    return [
+        {
+            kind: 'partners',
+            id: 'group-adverb',
+            label: 'Adverbien',
+            heading: ['Adverb', ` + ${data.lemma}`],
+            count: ordered.length,
+            first,
+            chips: ordered.map(({ subgroup, pair }, i) => ({
+                key: pair.phrase,
+                label: pair.adverb,
+                mark: null,
+                weight: weights[i],
+                subgroup,
+                opens: { kind: 'adverb', pair },
+            })),
+        },
+    ];
+}
+
 function sectionGroups(all: CollocationEntry[], first: boolean): PartnerGroup[] {
     const present = WORD_CLASS_ORDER.filter((section) => all.some((entry) => entry.section === section));
     return present.map((section, groupIndex) => {
@@ -170,7 +210,9 @@ function noticeFor(partners: number): WordPage['notice'] {
 
 export function wordPage(response: CollocationResponse): WordPage {
     const pairs = response.verbNounPairs ? pairGroups(response.verbNounPairs) : [];
-    const partners = [...pairs, ...sectionGroups(response.collocations, pairs.length === 0)];
+    const adverbs = adverbGroup(response.adverbVerbs, pairs.length === 0);
+    const lab = [...pairs, ...adverbs];
+    const partners = [...lab, ...sectionGroups(response.collocations, lab.length === 0)];
     const groups = [...partners, ...compoundsGroup(response)];
     return {
         groups,
