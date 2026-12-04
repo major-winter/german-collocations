@@ -23,6 +23,7 @@ import {
     checkLabel,
     correctionParts,
     caseRule,
+    articleDifference,
 } from './collocationCheck.ts';
 
 const entscheidung: CollocationCheck = {
@@ -292,4 +293,23 @@ test('caseRule names the verb, its preposition and the case', () => {
         caseRule({ ...entscheidung, verb: 'helfen', verdict: 'usual', formCorrection: { typed: 'den Mann', corrected: 'dem Mann', case: 'Dativ' } } as CollocationCheck & { parsed: true }),
         'helfen + Dativ',
     );
+});
+
+// Decision #125: a ✓ card names how the typed phrase's article differs from the common form.
+test('articleDifference: the typed phrase against the corpus form', () => {
+    assert.equal(articleDifference('das Auto fahren', 'Auto fahren'), 'without');
+    assert.equal(articleDifference('die Stellung nehmen', 'Stellung nehmen'), 'without');
+    assert.equal(articleDifference('Tochter heiraten', 'die Tochter heiraten'), 'with');
+    assert.equal(articleDifference('das Auto fahren', 'ein Auto fahren'), 'other');
+    assert.equal(articleDifference('an der Sitzung teilnehmen', 'an einer Sitzung teilnehmen'), 'other');
+    assert.equal(articleDifference('meine Tochter heiraten', 'die Tochter heiraten'), 'other');
+    // Same apart from capitals and punctuation: nothing to say.
+    assert.equal(articleDifference('Auto fahren', 'Auto fahren'), null);
+    assert.equal(articleDifference('auto fahren?', 'Auto fahren'), null);
+    // Differs in more than the article: the card says nothing about it, as before.
+    assert.equal(articleDifference('legt eine Pause ein', 'eine Pause einlegen'), null);
+    assert.equal(articleDifference('Mühe geben', 'sich Mühe geben'), null);
+    assert.equal(articleDifference('das Auto fahren', 'Autos fahren'), null);
+    // A final "sein" is the verb, not a possessive.
+    assert.equal(articleDifference('Teil sein', 'ein Teil sein'), 'with');
 });

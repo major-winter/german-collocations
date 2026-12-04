@@ -209,6 +209,36 @@ export function caseRule(check: Parsed): string | null {
     return check.relation === 'obl' ? `${verb} ${check.preposition} + ${correction.case}` : `${verb} + ${correction.case}`;
 }
 
+const DETERMINER = /^(der|die|das|den|dem|des|(ein|kein|mein|dein|sein|ihr|unser|euer|eur)(e|en|em|er|es)?)$/;
+
+/**
+ * Decision #125: how the typed phrase's article differs from the corpus's
+ * common form - 'without' when the common form has none ("das Auto fahren"
+ * -> "Auto fahren"), 'with' when only it has one, 'other' when both have
+ * different ones. Null when they are the same, or differ in more than the
+ * article (word order, "sich", the noun's form), which the card leaves as
+ * it was (#70).
+ */
+export function articleDifference(typed: string, common: string): 'without' | 'with' | 'other' | null {
+    const words = (s: string) =>
+        s
+            .toLowerCase()
+            .split(/\s+/)
+            .map((w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))
+            .filter((w) => w !== '');
+    // The last word is the verb ("Teil sein"), never an article.
+    const isDeterminer = (w: string, i: number, all: string[]) => i < all.length - 1 && DETERMINER.test(w);
+    const t = words(typed);
+    const c = words(common);
+    if (t.join(' ') === c.join(' ')) return null;
+    const rest = (all: string[]) => all.filter((w, i) => !isDeterminer(w, i, all)).join(' ');
+    if (rest(t) !== rest(c)) return null;
+    const hasDeterminer = (all: string[]) => all.some(isDeterminer);
+    if (!hasDeterminer(c)) return 'without';
+    if (!hasDeterminer(t)) return 'with';
+    return 'other';
+}
+
 export interface PhrasePart {
     text: string;
     kind: 'noun' | PartnerKind | 'plain';

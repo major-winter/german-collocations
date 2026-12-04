@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #125), and add it to the index.
+(next: #126), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -100,6 +100,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#122](#122) Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
 - [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
 - [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
+- [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
 
 ---
 
@@ -7258,3 +7259,29 @@ Wand hängen* gives null; *den Mann helfen* gives `den Mann` -> `dem Mann`
 (Dativ); the site root, `/api/collocations/Entscheidung` (contains *treffen*)
 and `/api/check?q=Sport machen` return 200, `zzzqqq` returns 404, and the served
 JS bundle contains `formCorrection`.
+
+## 125. A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
+
+**Problem** (user, 2026-12-04). A ✓ card shows the pair as the corpus most
+often writes it (#70). After #124 corrected *dem Auto fahren* to *das Auto*,
+typing *das Auto fahren* gave "✓ Üblich — Auto fahren": the article vanished
+without a word, which reads like another correction.
+
+**Rejected: show the typed phrase with the ✓.** The data cannot tell a fine
+article from a wrong one. *das Auto fahren* is right (a particular car), but
+*die Stellung nehmen*, *den Wert legen* and *die Rücksicht nehmen* are wrong,
+and support-verb phrases are mostly article-less. `lab_verb_pairs` stores only
+the most common written form, and a pair has three example sentences, too few
+to measure how often it takes an article. A ✓ on the typed wording would vouch
+for those (#109: where the data is unsure, show nothing).
+
+**Decision.** The headline stays the common form. When the two differ only in
+their articles (`articleDifference` in `frontend/src/lib/collocationCheck.ts`:
+words compared lowercased, punctuation stripped, a final word never counted as
+an article so *Teil sein* keeps its verb), one line under it says how:
+"Meist ohne Artikel", "Meist mit Artikel" or "Meist mit diesem Artikel", then
+"– Sie haben „…“ geschrieben." It neither approves nor rejects the typed
+article. A difference beyond the article (word order *legt … ein*, a missing
+*sich*, another noun form) keeps the #70 card unchanged. Frontend only; no API
+change.
+
