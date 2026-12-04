@@ -761,3 +761,40 @@ test("the same pair in both directions, seen equally often: one fixed order of i
   const examples = (await lookup.lookup("heute"))!.collocations.flatMap((c) => c.examples.map((e) => e.sentence));
   assert.deepEqual(examples, ["Immer heute.", "Heute immer."]);
 });
+
+// Decision #126: the reviewed adverbs, read by the verb and its reflexive.
+async function adverbPair(verb: string, adverb: string, score: number, sentences: string[] = [`Sie ${adverb} ${verb}.`]) {
+  await db.pool.query(
+    "INSERT INTO adverb_verbs (verb, adverb, phrase, score, pair_freq) VALUES ($1, $2, $3, $4, 10)",
+    [verb, adverb, `${adverb} ${verb}`, score],
+  );
+  for (const [i, sentence] of sentences.entries()) {
+    await db.pool.query(
+      "INSERT INTO adverb_verb_examples (verb, adverb, rank, sentence, adverb_surface, verb_surface) VALUES ($1, $2, $3, $4, $5, $6)",
+      [verb, adverb, i + 1, sentence, adverb, "trifft"],
+    );
+  }
+}
+
+test("a verb page has its and its reflexive's best ten adverbs, sentences in rank order (#126)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await adverbPair("treffen", "hart", 1500, ["Eins.", "Zwei.", "Drei.", "Vier."]);
+  await adverbPair("sich treffen", "regelmäßig", 480);
+  for (let i = 0; i < 10; i++) await adverbPair("treffen", `a${i}`, 100 - i);
+  await adverbPair("trefflich", "gut", 9999);
+
+  const adverbs = (await lookup.lookup("treffen"))!.adverbVerbs!;
+  assert.equal(adverbs.lemma, "treffen");
+  assert.deepEqual(adverbs.pairs.map((p) => p.adverb), ["hart", "regelmäßig", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7"]);
+  assert.deepEqual(adverbs.pairs[0].examples.map((e) => e.sentence), ["Eins.", "Zwei.", "Drei."]);
+  assert.deepEqual(adverbs.pairs[0].examples[0], { sentence: "Eins.", searchWord: "trifft", collocateWord: "hart" });
+  assert.equal(adverbs.pairs[1].reflexive, true);
+});
+
+test("a noun page has no adverbs, nor a verb without any (#126)", async () => {
+  await seed.word("Treffen", { pos: "NOUN" });
+  await seed.word("sein", { pos: "VERB" });
+  await adverbPair("Treffen", "hart", 10);
+  assert.equal((await lookup.lookup("Treffen"))!.adverbVerbs, null);
+  assert.equal((await lookup.lookup("sein"))!.adverbVerbs, null);
+});

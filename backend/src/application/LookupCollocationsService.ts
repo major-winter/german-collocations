@@ -1,5 +1,6 @@
-import type { AdjectiveForms, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
+import type { AdjectiveForms, AdverbVerbPairs, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
+import { toAdverbVerbPairs, withoutAdverbDuplicates } from "../domain/adverbVerbs.ts";
 import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
@@ -8,6 +9,8 @@ import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
 // Decision #104: a Zeit page gets 24 of its 59 compounds; under three is no section.
 export const COMPOUND_LIMIT = 24;
 export const MIN_COMPOUNDS_SHOWN = 3;
+// Decision #126: as many adverbs as a verb-noun relation has chips.
+export const ADVERB_LIMIT = 10;
 
 export class LookupCollocationsService implements LookupCollocations {
   #store: CollocationStore;
@@ -29,16 +32,17 @@ export class LookupCollocationsService implements LookupCollocations {
       ? await this.#findLabVerbPairs(side, word, lemma?.text ?? null)
       : null;
 
-    const [nounForms, declension, adjectiveForms, compounds, wordPrepositions] = await Promise.all([
+    const [nounForms, declension, adjectiveForms, compounds, wordPrepositions, adverbVerbs] = await Promise.all([
       this.#findNounForms(side, verbNounPairs),
       this.#findNounDeclension(side, verbNounPairs),
       this.#findAdjectiveForms(side, lemma),
       this.#findCompounds(side, verbNounPairs),
       this.#findWordPrepositions(side, verbNounPairs, lemma),
+      this.#findAdverbVerbs(side, verbNounPairs),
     ]);
 
     if (!lemma) {
-      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, declension, adjectiveForms, compounds };
+      return { word, collocations: [], verbNounPairs, rektion: wordPrepositions, nounForms, declension, adjectiveForms, compounds, adverbVerbs };
     }
 
     const [adjacencyEntries, attributeEntries, verbRektion] = await Promise.all([
@@ -48,8 +52,20 @@ export class LookupCollocationsService implements LookupCollocations {
     ]);
 
     const rektion = side === "verb" ? verbRektion : wordPrepositions;
-    const collocations = mergeSections(adjacencyEntries, attributeEntries, side);
-    return { word, collocations, verbNounPairs, rektion, nounForms, declension, adjectiveForms, compounds };
+    const collocations = withoutAdverbDuplicates(
+      mergeSections(adjacencyEntries, attributeEntries, side),
+      adverbVerbs?.pairs ?? [],
+    );
+    return { word, collocations, verbNounPairs, rektion, nounForms, declension, adjectiveForms, compounds, adverbVerbs };
+  }
+
+  // Decision #126: only a verb page has adverbs, asked by the lab lemma that
+  // matched (as its forms, #94); the store adds the reflexive.
+  async #findAdverbVerbs(side: PageSide | null, pairs: VerbNounPairs | null): Promise<AdverbVerbPairs | null> {
+    if (side !== "verb" || pairs === null) return null;
+    const lemma = pairs.lemma.replace(/^sich /, "");
+    const rows = await this.#store.findAdverbVerbs(lemma, ADVERB_LIMIT);
+    return rows.length > 0 ? { lemma, pairs: toAdverbVerbPairs(rows) } : null;
   }
 
   // Decision #104: only a noun page has compounds, keyed like the noun forms;

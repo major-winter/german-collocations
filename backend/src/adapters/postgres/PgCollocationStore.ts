@@ -5,6 +5,7 @@ import type {
   Headword,
 } from "../../application/ports/out/CollocationStore.ts";
 import type { LabVerbPair } from "../../domain/collocations.ts";
+import type { AdverbVerbRow } from "../../domain/adverbVerbs.ts";
 import type {
   GovernedPrepositionData,
   GovernedPrepositionRow,
@@ -598,5 +599,38 @@ export class PgCollocationStore implements CollocationStore {
       [wordClass, lemma],
     );
     return result.rows;
+  }
+
+  // Decision #126: the verb's and its reflexive's best pairs by LL, then up to
+  // three sentences each in one ordered join (both primary-key reads).
+  async findAdverbVerbs(verb: string, limit: number): Promise<AdverbVerbRow[]> {
+    const result = await this.#pool.query<{
+      verb: string; adverb: string; phrase: string; score: number; pairFreq: number;
+      sentence: string | null; adverbSurface: string | null; verbSurface: string | null;
+    }>(
+      `WITH best AS (
+         SELECT verb, adverb, phrase, score, pair_freq FROM adverb_verbs
+         WHERE verb = $1 OR verb = 'sich ' || $1
+         ORDER BY score DESC, verb, adverb LIMIT $2
+       )
+       SELECT b.verb, b.adverb, b.phrase, b.score, b.pair_freq AS "pairFreq",
+         e.sentence, e.adverb_surface AS "adverbSurface", e.verb_surface AS "verbSurface"
+       FROM best b
+       LEFT JOIN adverb_verb_examples e ON (e.verb, e.adverb) = (b.verb, b.adverb) AND e.rank <= 3
+       ORDER BY b.score DESC, b.verb, b.adverb, e.rank`,
+      [verb, limit],
+    );
+    const pairs: AdverbVerbRow[] = [];
+    for (const row of result.rows) {
+      let pair = pairs.at(-1);
+      if (pair === undefined || pair.verb !== row.verb || pair.adverb !== row.adverb) {
+        pair = { verb: row.verb, adverb: row.adverb, phrase: row.phrase, score: row.score, pairFreq: row.pairFreq, examples: [] };
+        pairs.push(pair);
+      }
+      if (row.sentence !== null && row.adverbSurface !== null && row.verbSurface !== null) {
+        pair.examples.push({ sentence: row.sentence, adverbSurface: row.adverbSurface, verbSurface: row.verbSurface });
+      }
+    }
+    return pairs;
   }
 }

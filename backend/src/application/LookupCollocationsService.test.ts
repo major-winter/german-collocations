@@ -22,6 +22,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findAdjectiveForms: async () => null,
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
     findWordPrepositions: async () => [],
+    findAdverbVerbs: async () => [],
     ...overrides,
   };
 }
@@ -339,4 +340,42 @@ test("a noun with no lab pairs still gets its compounds, asked by its own lemma 
   assert.deepEqual(result?.verbNounPairs?.pairs, []); // the page has a pairs object, just an empty one
   assert.deepEqual(asked, ["Kritik"]);
   assert.equal(result?.compounds?.length, 4);
+});
+
+const adverbRow = (adverb: string, verb = "ablehnen") => ({
+  verb, adverb, phrase: `${adverb} ablehnen`, score: 100, pairFreq: 20,
+  examples: [{ sentence: `Er lehnt das ${adverb} ab.`, adverbSurface: adverb, verbSurface: "lehnt" }],
+});
+
+test("a verb page gets its adverbs, asked without sich, and loses the same words from the adjacency groups (#126)", async () => {
+  const asked: unknown[][] = [];
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 3, text: "ablehnen" }, pos: "VERB" }),
+      findAdjacencyCollocations: async () => [entry("strikt", "adjective"), entry("kategorisch", "other"), entry("Antrag", "noun"), entry("klar", "adjective")],
+      findAdverbVerbs: async (...args) => {
+        asked.push(args);
+        return [adverbRow("strikt"), adverbRow("kategorisch")];
+      },
+    }),
+  ).lookup("ablehnen");
+  assert.deepEqual(asked, [["ablehnen", 10]]);
+  assert.deepEqual(result?.adverbVerbs?.lemma, "ablehnen");
+  assert.deepEqual(result?.adverbVerbs?.pairs.map((p) => p.adverb), ["strikt", "kategorisch"]);
+  // The verb page's "noun" adjacency section is superseded by the lab (#60); the adjectives keep "klar".
+  assert.deepEqual(result?.collocations.map((c) => c.word), ["klar"]);
+});
+
+test("a verb without adverbs has null, and other pages never ask (#126)", async () => {
+  const none = await new LookupCollocationsService(
+    fakeStore({ resolveHeadword: async () => ({ lemma: { id: 3, text: "sein" }, pos: "VERB" }) }),
+  ).lookup("sein");
+  assert.equal(none?.adverbVerbs, null);
+
+  const failing = { findAdverbVerbs: async () => { throw new Error("must not be called"); } };
+  const heads: Headword[] = [{ lemma: { id: 10, text: "Kritik" }, pos: "NOUN" }, { lemma: { id: 8, text: "stolz" }, pos: "ADV" }, { lemma: null, pos: "ADV" }];
+  for (const head of heads) {
+    const result = await new LookupCollocationsService(fakeStore({ ...failing, resolveHeadword: async () => head })).lookup("x");
+    assert.equal(result?.adverbVerbs, null);
+  }
 });
