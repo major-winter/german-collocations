@@ -12,6 +12,7 @@ import {
     historyStateWithoutCheck,
     preloadedCheck,
     betterWith,
+    articleDifference,
     caseRule,
     checkLabel,
     correctionParts,
@@ -225,6 +226,22 @@ function FormCorrection({ check }: { check: Parsed }) {
     );
 }
 
+const ARTICLE_NOTE = { without: 'Meist ohne Artikel', with: 'Meist mit Artikel', other: 'Meist mit diesem Artikel' };
+
+// Decision #125: the card shows the corpus's common form (#70); when only the
+// article differs from what was typed, it says so instead of changing it
+// silently. It does not say the typed article is wrong: "das Auto fahren" is
+// fine, "die Stellung nehmen" is not, and the data cannot tell them apart.
+function ArticleNote({ typed, common }: { typed: string; common: string }) {
+    const difference = articleDifference(typed, common);
+    if (difference === null) return null;
+    return (
+        <p className="text-[15px] text-muted-foreground mb-1.5 leading-snug">
+            {ARTICLE_NOTE[difference]} – Sie haben „{typed}“ geschrieben.
+        </p>
+    );
+}
+
 function Verdict({ check }: { check: Parsed }) {
     const partner = partnerKind(check);
     const corrected = check.verdict === 'usual' && formCorrectionOf(check) !== null;
@@ -251,6 +268,9 @@ function Verdict({ check }: { check: Parsed }) {
                         <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
                     )}
                 </p>
+            )}
+            {!corrected && check.verdict === 'usual' && check.matched && (
+                <ArticleNote typed={check.phrase} common={check.matched.phrase} />
             )}
             {check.verdict === 'unusual' && check.suggestions.length > 0 ? (
                 <BestCorrection check={check} partner={partner} />
