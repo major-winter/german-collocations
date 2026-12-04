@@ -1,22 +1,14 @@
 import { useState } from 'react';
-import { highlightCollocates, HIGHLIGHT } from '@/lib/highlight.tsx';
 import { phraseCaseLabel } from '@/lib/phraseCase.ts';
 import { headingId, type GroupChip, type PartnerGroup as PartnerGroupData } from '@/lib/wordPage.ts';
+import { ExampleSentences } from './ExampleSentences.tsx';
 import { PartnerChips } from './PartnerChips.tsx';
 import { ReadingPanel } from './ReadingPanel.tsx';
 import { SpokenLine } from './SpokenLine.tsx';
-import type { AdverbVerbPair, CollocationEntry, CollocationExample, VerbNounPair } from '@collocations/types';
+import type { AdverbVerbPair, CollocationEntry, VerbNounPair } from '@collocations/types';
 
 /** Decision #103 (Plakat): plain words do not look tappable the way pills did, so the first group says it once. */
 const TAP_HINT = 'Tippen Sie ein Wort an, um Beispielsätze zu sehen.';
-
-function Examples({ examples }: { examples: CollocationExample[] }) {
-    return examples.map((example, i) => (
-        <SpokenLine key={i} text={example.sentence} className="type-example">
-            {highlightCollocates(example.sentence, example.searchWord, example.collocateWord, HIGHLIGHT)}
-        </SpokenLine>
-    ));
-}
 
 // Decision #103: the open phrase is plain ink (the whole phrase is the collocation);
 // only the words inside the example sentences are signal italic.
@@ -41,7 +33,7 @@ function OpenPair({ pair }: { pair: VerbNounPair }) {
                     </>
                 )}
             </SpokenLine>
-            <Examples examples={pair.examples} />
+            <ExampleSentences examples={pair.examples} />
         </ReadingPanel>
     );
 }
@@ -53,7 +45,7 @@ function OpenAdverb({ pair }: { pair: AdverbVerbPair }) {
             <SpokenLine text={pair.phrase} className="type-reading-phrase" row>
                 {pair.phrase}
             </SpokenLine>
-            <Examples examples={pair.examples} />
+            <ExampleSentences examples={pair.examples} />
         </ReadingPanel>
     );
 }
@@ -72,7 +64,7 @@ function OpenEntry({ word, entry }: { word: string; entry: CollocationEntry }) {
     }
     return (
         <ReadingPanel>
-            <Examples examples={entry.examples} />
+            <ExampleSentences examples={entry.examples} />
         </ReadingPanel>
     );
 }
