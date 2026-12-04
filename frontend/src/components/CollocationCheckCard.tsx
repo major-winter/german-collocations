@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
-import type { CheckPhrase, CollocationCheck } from '@collocations/types';
+import type { CheckPhrase, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
 import { cn } from '@/lib/utils';
 import {
     checkMatchesPage,
@@ -14,6 +14,7 @@ import {
     betterWith,
     articleDifference,
     caseRule,
+    checkExamples,
     checkLabel,
     correctionParts,
     formCorrectionOf,
@@ -22,6 +23,8 @@ import {
     type PartnerKind,
 } from '@/lib/collocationCheck.ts';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
+import { ExampleSentences } from './ExampleSentences.tsx';
+import { ReadingPanel } from './ReadingPanel.tsx';
 import { UnparsedCheckHint } from './UnparsedCheckHint.tsx';
 import { fetchCheck } from '../api/check.ts';
 import { API_BASE_URL } from '../config.ts';
@@ -242,9 +245,14 @@ function ArticleNote({ typed, common }: { typed: string; common: string }) {
     );
 }
 
-function Verdict({ check }: { check: Parsed }) {
+type PagePairs = Pick<VerbNounPair, 'relation' | 'partner' | 'phrase' | 'phraseCase' | 'examples'>[];
+type PageEntries = Pick<CollocationEntry, 'section' | 'word' | 'examples'>[];
+
+function Verdict({ check, pairs, collocations }: { check: Parsed; pairs: PagePairs; collocations: PageEntries }) {
     const partner = partnerKind(check);
     const corrected = check.verdict === 'usual' && formCorrectionOf(check) !== null;
+    // A ✓ backed by the pair's own sentences, the ones its chip opens to.
+    const examples = checkExamples(check, pairs, collocations);
     return (
         <>
             <span
@@ -277,6 +285,11 @@ function Verdict({ check }: { check: Parsed }) {
             ) : corrected ? null : (
                 <PlainBody check={check} partner={partner} />
             )}
+            {examples.length > 0 && (
+                <ReadingPanel>
+                    <ExampleSentences examples={examples} />
+                </ReadingPanel>
+            )}
         </>
     );
 }
@@ -286,9 +299,11 @@ interface CollocationCheckCardProps {
     lemma: string;     // the lab lemma the page matched
     showHint: boolean; // the noun has object pairs, prepositional pairs or adjectives to check against
     hintExample: string | null; // a phrase the hint offers to check (#77)
+    pairs: PagePairs;           // the page's verb pairs, whose sentences a ✓ shows
+    collocations: PageEntries;  // the page's other partners (the adjectives, #74)
 }
 
-export function CollocationCheckCard({ word, lemma, showHint, hintExample }: CollocationCheckCardProps) {
+export function CollocationCheckCard({ word, lemma, showHint, hintExample, pairs, collocations }: CollocationCheckCardProps) {
     const [searchParams] = useSearchParams();
     const query = searchParams.get(PARAM);
     const location = useLocation();
@@ -358,7 +373,7 @@ export function CollocationCheckCard({ word, lemma, showHint, hintExample }: Col
         <section className="mx-auto max-w-[1100px] border-b border-rule px-[18px] py-4" aria-label="Verbindung prüfen">
             {/* Announced when a check arrives; the learner corrects the phrase in the header field. */}
             <div aria-live="polite">
-                {check && <Verdict check={check} />}
+                {check && <Verdict check={check} pairs={pairs} collocations={collocations} />}
                 {unparsed && (
                     <p className="text-sm text-muted-foreground">
                         <UnparsedCheckHint />

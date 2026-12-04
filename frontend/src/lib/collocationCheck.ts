@@ -1,4 +1,4 @@
-import type { CheckFormCorrection, CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
+import type { CheckFormCorrection, CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, CollocationExample, VerbNounPair } from '@collocations/types';
 import { CHECKABLE_RELATIONS } from './relationTraits.ts';
 
 // Decisions #70, #74, #76, #77: "Passt das zusammen?" - the pure parts of the
@@ -255,4 +255,34 @@ export function phraseParts(p: CheckPhrase, partner: PartnerKind): PhrasePart[] 
         else parts.push({ text, kind });
     }
     return parts;
+}
+
+/**
+ * The sentences a ✓ card shows: the matched pair's, from the page's own data,
+ * so a usual check is backed by real sentences without a second request. The
+ * phrase decides first; a passive pair ("von einer Kugel getroffen werden")
+ * or one with another article is then found by its verb ("sich ..." too) and
+ * preposition. Not found, or two pairs fit: nothing, never a guess.
+ */
+export function checkExamples(
+    check: Parsed,
+    pairs: Pick<VerbNounPair, 'relation' | 'partner' | 'phrase' | 'phraseCase' | 'examples'>[],
+    collocations: Pick<CollocationEntry, 'section' | 'word' | 'examples'>[],
+): CollocationExample[] {
+    if (check.verdict !== 'usual') return [];
+    if (check.relation === 'amod') {
+        const entries = collocations.filter((e) => e.section === 'adjective' && e.word === check.adjective);
+        return entries.length === 1 ? entries[0].examples : [];
+    }
+    const sameRelation = pairs.filter((p) => p.relation === check.relation);
+    const byPhrase = sameRelation.filter((p) => p.phrase === check.matched?.phrase);
+    if (byPhrase.length === 1) return byPhrase[0].examples;
+    const verb = check.verb;
+    if (verb === null) return [];
+    const byVerb = sameRelation.filter(
+        (p) =>
+            (p.partner === verb || p.partner === `sich ${verb}`) &&
+            (check.relation !== 'obl' || p.phraseCase?.preposition === check.preposition),
+    );
+    return byVerb.length === 1 ? byVerb[0].examples : [];
 }

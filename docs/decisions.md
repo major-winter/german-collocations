@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #129), and add it to the index.
+(next: #130), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -104,6 +104,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#126](#126) Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
 - [#127](#127) Adverb + verb: garbled example sentences dropped after subagents read every shown sentence
 - [#128](#128) Smoke requests subtracted from usage_counts for 2026-12-03 and 2026-12-04 (amends #110's practice)
+- [#129](#129) A ✓ check card shows the matched pair's example sentences (amends #70)
 
 ---
 
@@ -7506,4 +7507,36 @@ relations were confirmed by sending the same phrases to the local API.
 One transaction on production that refused to run if any count would go below
 zero. Smoke traffic of earlier deploys (#111-#122, noted in their entries) is
 still in the counts.
+
+## 129. A ✓ check card shows the matched pair's example sentences (amends #70)
+
+2026-12-04. Branch `frontend-feature-check-card-examples`. The user checked *ums
+Leben kommen*, got ✓ Üblich and found no example: the card gave only a verdict
+(#70), and the sentences sat behind the „ums … kommen“ chip further down the
+page. Right after a check is when a learner wants to see the phrase used.
+
+A usual check (✓, and the "Fast richtig" form correction of #124) now shows the
+matched pair's sentences under the verdict, in the same reading panel as an
+open chip: highlighted words, read-aloud, "Langsam". Frontend only: the page
+already holds every pair's sentences, so there is no new request, API field or
+data. `checkExamples` finds the pair:
+
+- verb pairs (obj, dat, obl): same relation and the same phrase as the check's
+  `matched`; failing that, the same verb (also as "sich ...") and, for obl, the
+  same preposition. Probed on 20 phrases: the phrase alone misses a passive pair
+  (*von einer Kugel getroffen werden*), the verb alone misses a reflexive one
+  (*sich Mühe geben*) and one with no case (*in Kraft treten*); both together
+  found all 19 verb pairs.
+- adjectives (amod): the page's adjective group entry for the adjective. *schwere
+  Entscheidung* is usual but *schwer* is not in Entscheidung's adjective group,
+  so it shows no sentences.
+
+Not found, or two pairs fit: no sentences, never a guess (#109). Unusual, not
+confirmed and no-data verdicts are unchanged. The sentence list moved from
+`PartnerGroup.tsx` to `ExampleSentences.tsx`, shared by both.
+
+Follow-up, not done here: the sentences are the lab's ranked ones, and some
+pairs' three read alike (*Alle 113/189/224 Insassen kamen ums Leben*). Choosing
+varied sentences is a change to the lab's ranking and needs the ~20-headword
+spot-check.
 

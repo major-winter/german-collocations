@@ -24,6 +24,7 @@ import {
     correctionParts,
     caseRule,
     articleDifference,
+    checkExamples,
 } from './collocationCheck.ts';
 
 const entscheidung: CollocationCheck = {
@@ -312,4 +313,53 @@ test('articleDifference: the typed phrase against the corpus form', () => {
     assert.equal(articleDifference('das Auto fahren', 'Autos fahren'), null);
     // A final "sein" is the verb, not a possessive.
     assert.equal(articleDifference('Teil sein', 'ein Teil sein'), 'with');
+});
+
+// A ✓ card shows the matched pair's sentences, from the page's own data.
+const ex = (sentence: string) => [{ sentence, searchWord: 'x', collocateWord: 'y' }];
+const pair = (p: Partial<VerbNounPair>) => ({ relation: 'obj', partner: '', phrase: '', phraseCase: null, examples: [], ...p }) as Pick<VerbNounPair, 'relation' | 'partner' | 'phrase' | 'phraseCase' | 'examples'>;
+const usual = (c: Partial<CollocationCheck & { parsed: true }>) => ({ ...entscheidung, verdict: 'usual', formCorrection: null, ...c }) as CollocationCheck & { parsed: true };
+
+test('checkExamples: the pair whose phrase the check matched', () => {
+    const pairs = [
+        pair({ relation: 'nsubj', partner: 'kommen', phrase: 'das Leben kommt', examples: ex('nsubj') }),
+        pair({ relation: 'obl', partner: 'kommen', phrase: 'ums Leben kommen', phraseCase: { preposition: 'um', case: 'Akkusativ' }, examples: ex('ums Leben') }),
+    ];
+    const check = usual({
+        relation: 'obl', verb: 'kommen', preposition: 'um', prepositionTyped: 'ums', otherPreposition: false,
+        matched: { phrase: 'ums Leben kommen', nounWord: 'Leben', partnerWord: 'kommen' },
+    } as never);
+    assert.deepEqual(checkExamples(check, pairs, []), ex('ums Leben'));
+});
+
+test('checkExamples: a passive or reflexive pair is found by its verb and preposition', () => {
+    const passive = pair({ relation: 'obl', partner: 'treffen', phrase: 'von einer Kugel getroffen werden', phraseCase: { preposition: 'von', case: 'Dativ' }, examples: ex('Kugel') });
+    const check = usual({
+        relation: 'obl', verb: 'treffen', preposition: 'von', prepositionTyped: 'von', otherPreposition: false,
+        matched: { phrase: 'von einer Kugel treffen', nounWord: 'Kugel', partnerWord: 'treffen' },
+    } as never);
+    assert.deepEqual(checkExamples(check, [passive], []), ex('Kugel'));
+    const reflexive = pair({ partner: 'sich geben', phrase: 'sich große Mühe geben', examples: ex('Mühe') });
+    assert.deepEqual(checkExamples(usual({ verb: 'geben', matched: { phrase: 'sich Mühe geben', nounWord: 'Mühe', partnerWord: 'geben' } }), [reflexive], []), ex('Mühe'));
+});
+
+test('checkExamples: an adjective from the page\'s adjective group', () => {
+    const entries = [
+        { section: 'verb', word: 'stark', examples: ex('verb') },
+        { section: 'adjective', word: 'stark', examples: ex('starker Regen') },
+    ] as Pick<CollocationEntry, 'section' | 'word' | 'examples'>[];
+    const check = { ...regen, adjective: 'stark', verdict: 'usual', matched: { phrase: 'starker Regen', nounWord: 'Regen', partnerWord: 'starker' } } as CollocationCheck & { parsed: true };
+    assert.deepEqual(checkExamples(check, [], entries), ex('starker Regen'));
+});
+
+test('checkExamples: nothing unless usual, found, and only one pair', () => {
+    const treffen = pair({ partner: 'treffen', phrase: 'Entscheidungen treffen', examples: ex('treffen') });
+    const matched = { phrase: 'Entscheidungen treffen', nounWord: 'Entscheidungen', partnerWord: 'treffen' };
+    assert.deepEqual(checkExamples(usual({ verdict: 'notConfirmed', verb: 'treffen', matched }), [treffen], []), []);
+    assert.deepEqual(checkExamples(usual({ verb: 'fällen', matched: { ...matched, phrase: 'Entscheidungen fällen' } }), [treffen], []), []);
+    // A dative pair with the same verb is another relation.
+    assert.deepEqual(checkExamples(usual({ relation: 'dat', verb: 'treffen', matched: { ...matched, phrase: 'der Entscheidung treffen' } }), [treffen], []), []);
+    // Two pairs fit the verb and no phrase decides: unsure, so nothing.
+    const two = [treffen, pair({ partner: 'sich treffen', phrase: 'sich Entscheidungen treffen', examples: ex('sich') })];
+    assert.deepEqual(checkExamples(usual({ verb: 'treffen', matched: { ...matched, phrase: 'eine Entscheidung treffen' } }), two, []), []);
 });

@@ -290,6 +290,8 @@ function WordPage({
                     lemma={data.verbNounPairs.lemma}
                     showHint={offersCheck(data.verbNounPairs.pairs, data.collocations)}
                     hintExample={checkHintExample(data.verbNounPairs.pairs)}
+                    pairs={data.verbNounPairs.pairs}
+                    collocations={data.collocations}
                 />
             )}
             {page.notice === "empty" && (
