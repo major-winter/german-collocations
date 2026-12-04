@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #127), and add it to the index.
+(next: #128), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -102,6 +102,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
 - [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
 - [#126](#126) Adverb + verb: an "Adverbien" group on verb pages from the reviewed list; built, not shipped until the user gate passes
+- [#127](#127) Adverb + verb: garbled example sentences dropped after subagents read every shown sentence
 
 ---
 
@@ -7443,3 +7444,34 @@ restarted (08:38:54 UTC, after their images were built at 08:38:14 and
 *ablehnen* returns strikt, kategorisch, entschieden; *treffen* returns hart,
 sich regelmäßig, tödlich; the served bundle contains `adverbVerbs`. Backend
 log clean. Smoke requests: 7 lookups and 1 check.
+
+## 127. Adverb + verb: garbled example sentences dropped after subagents read every shown sentence
+
+2026-12-04. The passed seed-113 gate (#126) had ten wrong lines, six of them
+only for a garbled example sentence (a fragment, leftover page text, a missing
+word), not the pairing. The user asked to drop the garbled sentences.
+
+**How.** Twelve subagents read all 9,612 sentences a verb page showed (3,216
+pairs, best three with LL >= 30, up to three sentences each), about 800 each,
+and flagged 323. A second subagent read every flag and confirmed 317 (the six
+others intact German). They went to `database/reviews/adverb_verb_bad_examples.tsv`
+(the reader's rejected list, #126), and collocation-lab's `export-adverb-verbs`
+was run again: it skips a listed sentence and takes the pair's next best. The
+new sentences on shown pairs were read and verified the same way, round by
+round, until none was garbled: 307 new (19 dropped), 19 (5), 5 (3; one by the
+verifier against the reader, as dropping a good sentence costs little), 2
+(none). The list went from 68 to 412 lines.
+
+**Result.** All 9,601 sentences now shown were read; none is on the list. One
+pair, *redaktionell aufgreifen*, has no sentence left and is left out by the
+loader (6,185 pairs, 18,423 sentences). The export also proposed 8 new pairs
+(unread `?`); the review file is unchanged, so they are not in the app.
+Sentences of pairs that are not shown (rank > 3 or LL < 30) were not read: a
+change of the cut needs the same reading first.
+
+**Deploy.** Copy the new `data/adverb_verb_examples.tsv` (sha256
+`2ea8b3d75dc3a6799c4e94b086e01a3f1e86cd3a281383910875054a8bdf5fb6`), build
+`load-adverb-verbs` (the rejected list is in the image only for the record; the
+loader reads the sentence file), run it. No migration, no restart needed (the
+lookup reads the tables), no code change.
+
