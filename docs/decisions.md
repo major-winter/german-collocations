@@ -7247,3 +7247,14 @@ Wasser springen*.
 **Not done.** A missing article (*zu Arzt gehen*) passes unremarked; adjective
 endings (*starke Regen*, #74) and an adjective inside the noun phrase are not
 corrected.
+
+### Deploy follow-up (2026-12-04)
+
+Deployed to production as merge 1fccdbc (backend and frontend rebuilt and
+restarted at 00:44:17Z, no migration). `verb_prepositions` holds 99547 rows, so
+governed two-way corrections are live. Live checks: *auf der Antwort warten*
+gives formCorrection `auf der Antwort` -> `auf die Antwort` (Akkusativ); *an die
+Wand hängen* gives null; *den Mann helfen* gives `den Mann` -> `dem Mann`
+(Dativ); the site root, `/api/collocations/Entscheidung` (contains *treffen*)
+and `/api/check?q=Sport machen` return 200, `zzzqqq` returns 404, and the served
+JS bundle contains `formCorrection`.
