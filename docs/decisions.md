@@ -7427,3 +7427,19 @@ loader). Screenshots: *ablehnen* and *treffen* at 360 px, *vermissen* at
 `up -d --no-deps backend frontend`. The load precedes the restart. Way back: the
 old images; the tables can stay. No Datenschutz change.
 
+
+
+### Follow-up: deployed to production (2026-12-04)
+
+Merged as e1220df (branch `backend-feature-adverb-verb`) and deployed. The
+server was at 6209811 and fast-forwarded. `data/adverb_verb_examples.tsv` was
+copied (sha256 43d59379...3387 verified on the server). Built `migrate
+load-adverb-verbs backend frontend` at 08:38 UTC; migration 029 applied;
+`load-adverb-verbs` printed "6,186 + 18,434 rows loaded" and "1787 verbs have
+adverbs, 800 of them three or more"; then `backend` and `frontend` were
+restarted (08:38:54 UTC, after their images were built at 08:38:14 and
+08:38:25). Checks: `/` 200; `Entscheidung` 200 with `treffen` and
+`adverbVerbs` null; `zzzqqq` 404; `/api/check?q=Sport machen` 200;
+*ablehnen* returns strikt, kategorisch, entschieden; *treffen* returns hart,
+sich regelmäßig, tödlich; the served bundle contains `adverbVerbs`. Backend
+log clean. Smoke requests: 7 lookups and 1 check.
