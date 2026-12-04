@@ -7285,3 +7285,11 @@ article. A difference beyond the article (word order *legt … ein*, a missing
 *sich*, another noun form) keeps the #70 card unchanged. Frontend only; no API
 change.
 
+
+### Deploy follow-up (2026-12-04)
+
+Merged as 6209811 and deployed to production: only `frontend` was rebuilt and
+restarted (no backend change, no migration). The container started at
+01:08:09 UTC, after the image was built at 01:08:08. The site root answers 200
+and the served bundle (`/assets/index-H9Gkny8l.js`) contains "Meist ohne
+Artikel". No API requests were made for the smoke checks.
