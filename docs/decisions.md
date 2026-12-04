@@ -7613,3 +7613,20 @@ verb. Two primary-key/index lookups, 21 shared buffers (`EXPLAIN (ANALYZE,
 BUFFERS)` for *aufnehmen*). Response field `particleVerbs` (`{ base, verbs }`,
 null when none), only on verb pages, asked by the lab lemma without "sich ".
 
+
+### Follow-up: deployed to production (2026-12-04)
+
+Merge commit `a86be6d`. Built `backend`, `frontend` and `migrate`; migration
+`030_add_particle_verbs.sql` applied (the only one), then
+`load-particle-verbs` (built explicitly, manual profile) loaded 1,109 rows
+under 395 base verbs, the same as the dev database. Restarted `backend`
+(16:41:11 UTC) and `frontend` (16:41:11 UTC), both after their images were
+built (16:40:31 and 16:40:43). Checks: `/` 200; *Entscheidung* 200 with
+`treffen` and `particleVerbs` null; `zzzqqq` 404; `/api/check?q=Sport machen`
+200; *nehmen* returns `particleVerbs.base` "nehmen" with 18 verbs starting
+*aufnehmen*, *teilnehmen*, *einnehmen*; *aufnehmen* returns base "nehmen"
+without *aufnehmen* in the list; the served bundle contains "Trennbare
+Verben"; backend log clean. Smoke requests: 6 lookups (5 returned a page and
+count as `word_page`, the `zzzqqq` 404 did not) and 1 check (`check`), not
+yet subtracted from `usage_counts` (#128). Rollback target: `2c22c62` (a
+rollback does not undo the migration or the loaded table).
