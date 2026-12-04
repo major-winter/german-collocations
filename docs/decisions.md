@@ -7323,12 +7323,22 @@ verb (7: every *maximal* pair, *exakt betragen*), and scope adverbs in *-weit*
 *erlauben*, *leisten*, *umfassen*, *zahlen*, *exakt betragen*. Three of them
 (35, 127, 128) and *maximal dauern* (176) are on the sheet.
 
+**Seed 111 failed; 6 more drops; seed 112.** The user's marks did not save (the
+sheet saves only when opened on claude.ai), and the user asked a subagent to
+mark it: 189 right, 11 wrong, one over the limit. Four of the 11 were among the
+20 drops above. The user dropped the other six except the kept *-weit* line
+(98): *stärker durchblutet*, *gemeinsam anstoßen*, *offiziell scheiden*,
+*näher kommen*, *parallel geschaltet*, *sich seitlich befinden*, and asked for a
+fresh sheet: 200 lines drawn with seed 112 from the loaded pairs (rank-1
+sentence each), marks in `marks-112` of the same artifact. Whether a
+subagent's marking may pass the gate is the user's call, still open.
+
 **What is built.**
 - Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
   (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank,
   sentence, adverb_surface, verb_surface)`. Own tables (CLAUDE.md: a new kind of
-  partner gets its own table). 6,192 pairs and 18,452 sentences on 1,787 verbs,
-  800 with three or more (after the 20 drops below).
+  partner gets its own table). 6,186 pairs and 18,434 sentences on 1,787 verbs,
+  800 with three or more (after the 26 drops below).
 - Loader `load-adverb-verbs` (profile manual, both compose files; also a step of
   the corpus load, #113): the kept lines of `database/reviews/adverb_verbs.tsv`
   (in the image) with their sentences from `data/adverb_verb_examples.tsv`, the

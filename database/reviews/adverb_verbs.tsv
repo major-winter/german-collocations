@@ -444,7 +444,7 @@ keep	ansteigen	kontinuierlich	kontinuierlich ansteigen	372.55	59
 keep	beschäftigen	sozialversicherungspflichtig	sozialversicherungspflichtig beschäftigt	372.52	27
 keep	unterstützen	bestmöglich	bestmöglich unterstützen	372.46	67
 keep	entsprechen	weitgehend	weitgehend entsprechen	371.56	66
-keep	kommen	näher	näher kommen	371.39	167
+drop	kommen	näher	näher kommen	371.39	167
 keep	sich befassen	intensiv	sich intensiv befassen	371.38	52
 keep	suchen	dringend	dringend suchen	370.56	75
 keep	kooperieren	eng	eng kooperieren	370.42	47
@@ -4435,7 +4435,7 @@ keep	sich geben	entspannt	sich entspannt geben	42.27	7
 keep	einstellen	manuell	manuell einstellen	42.26	9
 keep	messen	präzise	präzise messen	42.23	6
 keep	unterdrücken	gewaltsam	gewaltsam unterdrücken	42.22	5
-keep	durchbluten	stärker	stärker durchblutet	42.18	7
+drop	durchbluten	stärker	stärker durchblutet	42.18	7
 keep	untersagen	gerichtlich	gerichtlich untersagen	42.17	5
 keep	bestimmen	näher	näher bestimmen	42.16	15
 keep	fordern	nachdrücklich	nachdrücklich fordern	42.14	7
@@ -5705,7 +5705,7 @@ keep	steigern	stetig	stetig steigern	27.39	7
 keep	deuten	unterschiedlich	unterschiedlich gedeutet	27.38	5
 keep	streamen	direkt	direkt streamen	27.37	9
 keep	verschließen	vollständig	vollständig verschließen	27.36	7
-keep	scheiden	offiziell	offiziell scheiden	27.35	6
+drop	scheiden	offiziell	offiziell scheiden	27.35	6
 keep	fertigstellen	komplett	komplett fertiggestellt	27.34	8
 keep	rühren	sehr	sehr rühren	27.34	8
 keep	erzählen	offen	offen erzählen	27.33	11
@@ -5768,7 +5768,7 @@ keep	sich erholen	leicht	sich leicht erholen	26.67	12
 keep	impfen	doppelt	doppelt geimpft	26.65	5
 keep	klären	hinreichend	hinreichend geklärt	26.64	5
 drop	abstürzen	kurz	kurz abstürzen	26.64	8
-keep	schalten	parallel	parallel geschaltet	26.64	6
+drop	schalten	parallel	parallel geschaltet	26.64	6
 keep	herstellen	speziell	speziell hergestellt	26.63	10
 keep	besuchen	kostenlos	kostenlos besuchen	26.61	13
 keep	wiederholen	freiwillig	freiwillig wiederholen	26.60	6
@@ -6046,7 +6046,7 @@ keep	überliefern	schriftlich	schriftlich überliefert	23.62	5
 keep	fordern	explizit	explizit fordern	23.61	8
 keep	weitergeben	gern	gern weitergeben	23.59	8
 keep	checken	regelmäßig	regelmäßig checken	23.56	6
-keep	anstoßen	gemeinsam	gemeinsam anstoßen	23.55	9
+drop	anstoßen	gemeinsam	gemeinsam anstoßen	23.55	9
 keep	sich identifizieren	sehr	sich sehr identifizieren	23.55	6
 keep	erzählen	spannend	spannend erzählen	23.55	6
 drop	flüchten	unmittelbar	unmittelbar flüchten	23.54	7
@@ -6083,7 +6083,7 @@ keep	hervortreten	stärker	stärker hervortreten	23.17	8
 keep	loben	sehr	sehr loben	23.14	10
 keep	feststellen	ausdrücklich	ausdrücklich feststellen	23.13	11
 keep	warten	jahrelang	jahrelang warten	23.13	8
-keep	sich befinden	seitlich	sich seitlich befinden	23.13	10
+drop	sich befinden	seitlich	sich seitlich befinden	23.13	10
 keep	anlegen	barrierefrei	barrierefrei angelegt	23.12	5
 keep	anfordern	online	online anfordern	23.09	6
 keep	benennen	eindeutig	eindeutig benennen	23.07	6
