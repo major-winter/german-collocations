@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import type { CollocationStore, Headword } from "./ports/out/CollocationStore.ts";
 import type { CollocationEntry } from "@collocations/types";
 import type { LabVerbPair } from "../domain/collocations.ts";
-import { LookupCollocationsService } from "./LookupCollocationsService.ts";
+import { LookupCollocationsService, PARTICLE_VERB_LIMIT } from "./LookupCollocationsService.ts";
 
 // The use case runs against an in-memory adapter - no database needed.
 function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore {
@@ -23,6 +23,7 @@ function fakeStore(overrides: Partial<CollocationStore> = {}): CollocationStore 
     findGovernedPrepositions: async () => ({ rows: [], globalTotal: 0 }),
     findWordPrepositions: async () => [],
     findAdverbVerbs: async () => [],
+    findParticleVerbs: async () => null,
     ...overrides,
   };
 }
@@ -377,5 +378,36 @@ test("a verb without adverbs has null, and other pages never ask (#126)", async 
   for (const head of heads) {
     const result = await new LookupCollocationsService(fakeStore({ ...failing, resolveHeadword: async () => head })).lookup("x");
     assert.equal(result?.adverbVerbs, null);
+  }
+});
+
+test("a verb page gets its particle-verb family, asked by the page's verb (#130)", async () => {
+  const asked: unknown[][] = [];
+  const family = { base: "stellen", verbs: [{ verb: "darstellen", particle: "dar", frequency: 4544 }] };
+  const result = await new LookupCollocationsService(
+    fakeStore({
+      resolveHeadword: async () => ({ lemma: { id: 3, text: "vorstellen" }, pos: "VERB" }),
+      findParticleVerbs: async (...args) => {
+        asked.push(args);
+        return family;
+      },
+    }),
+  ).lookup("vorstellen");
+  assert.deepEqual(asked, [["vorstellen", PARTICLE_VERB_LIMIT]]);
+  assert.equal(PARTICLE_VERB_LIMIT, 24);
+  assert.deepEqual(result?.particleVerbs, family);
+});
+
+test("a verb without a family has null, and other pages never ask (#130)", async () => {
+  const none = await new LookupCollocationsService(
+    fakeStore({ resolveHeadword: async () => ({ lemma: { id: 3, text: "sein" }, pos: "VERB" }) }),
+  ).lookup("sein");
+  assert.equal(none?.particleVerbs, null);
+
+  const failing = { findParticleVerbs: async () => { throw new Error("must not be called"); } };
+  const heads: Headword[] = [{ lemma: { id: 10, text: "Kritik" }, pos: "NOUN" }, { lemma: { id: 8, text: "stolz" }, pos: "ADV" }, { lemma: null, pos: "ADV" }];
+  for (const head of heads) {
+    const result = await new LookupCollocationsService(fakeStore({ ...failing, resolveHeadword: async () => head })).lookup("x");
+    assert.equal(result?.particleVerbs, null);
   }
 });

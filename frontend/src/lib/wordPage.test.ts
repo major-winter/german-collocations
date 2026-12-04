@@ -21,6 +21,10 @@ function outline(page: WordPage): string[] {
             lines.push(`  -${group.headword}: ${group.compounds.map((c) => c.lemma).join(', ')}`);
             continue;
         }
+        if (group.kind === 'particleVerbs') {
+            lines.push(`  ${group.base}: ${group.verbs.map((v) => v.verb).join(', ')}`);
+            continue;
+        }
         let row: string | undefined;
         group.chips.forEach((chip, i) => {
             const shown = `${group.first && i === 0 ? '*' : ''}${text(chip.label)}${chip.mark ?? ''}`;
@@ -146,7 +150,7 @@ test('group ids are distinct, so each can be a scroll target', () => {
 });
 
 const weights = (response: CollocationResponse) =>
-    wordPage(response).groups.map((group) => (group.kind === 'compounds' ? [] : group.chips.map((chip) => chip.weight)));
+    wordPage(response).groups.map((group) => (group.kind !== 'partners' ? [] : group.chips.map((chip) => chip.weight)));
 
 test('weights compare inside one group only (#91)', () => {
     assert.deepEqual(weights(page('noun', [pair('obj', 100), pair('obj', 10), pair('nsubj', 10)])), [[1, 0.5], [1]]);
@@ -287,4 +291,41 @@ test('adverb chips are weighted by their score and open their own pair (#126)', 
     assert.ok(group.chips[0].weight > group.chips[1].weight);
     const opens = group.chips[1].opens;
     assert.equal(opens.kind === 'adverb' && opens.pair.phrase, 'zufällig treffen');
+});
+
+// Decision #130: the particle-verb family of a verb page.
+const family = (base: string, ...verbs: string[]) => ({ base, verbs: verbs.map((verb, i) => ({ verb, particle: verb.slice(0, 3), frequency: 100 - i })) });
+
+test('a verb page lists its particle verbs after the partners, and they are no partners', () => {
+    const response = { ...page('verb', [pair('obj')]), particleVerbs: family('nehmen', 'aufnehmen', 'teilnehmen') };
+    response.verbNounPairs!.lemma = 'nehmen';
+    const result = wordPage(response);
+    assert.deepEqual(outline(result).slice(-3), ['Trennbare Verben 2: Trennbare Verben', '  nehmen: aufnehmen, teilnehmen', '(thin)']);
+    const group = result.groups.at(-1)!;
+    assert.ok(group.kind === 'particleVerbs');
+    assert.equal(group.id, 'group-particle-verbs');
+    assert.equal(group.headword, 'nehmen');
+    assert.equal(result.notice, 'thin');
+    assert.equal(result.announcedGroups, 2);
+});
+
+test("a particle verb's page keeps its own headword beside the base", () => {
+    const response = { ...page('verb', [pair('obj')]), particleVerbs: family('nehmen', 'teilnehmen') };
+    response.verbNounPairs!.lemma = 'sich aufnehmen';
+    const group = wordPage(response).groups.at(-1)!;
+    assert.ok(group.kind === 'particleVerbs');
+    assert.deepEqual([group.base, group.headword], ['nehmen', 'aufnehmen']);
+});
+
+test('no family, an empty one, or a page that is no verb page: no group', () => {
+    for (const particleVerbs of [null, undefined, family('nehmen')]) {
+        assert.deepEqual(wordPage({ ...page('verb', [pair('obj')]), particleVerbs }).groups.map((g) => g.kind), ['partners']);
+    }
+    const noun = { ...page('noun', [pair('obj')]), particleVerbs: family('nehmen', 'aufnehmen') };
+    assert.deepEqual(wordPage(noun).groups.map((g) => g.kind), ['partners']);
+});
+
+test('particle verbs alone are not announced as partners', () => {
+    const response = { ...page('verb', []), particleVerbs: family('nehmen', 'aufnehmen') };
+    assert.deepEqual([wordPage(response).notice, wordPage(response).announcedGroups], ['empty', 0]);
 });

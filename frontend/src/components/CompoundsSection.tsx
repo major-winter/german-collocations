@@ -1,10 +1,10 @@
 import { Link } from 'react-router';
-import type { NounCompound } from '@collocations/types';
 import { headingId, type CompoundsGroup } from '@/lib/wordPage.ts';
 import { compoundParts, compoundsSplit, moreCompoundsLabel } from '@/lib/compounds.ts';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
 
-function CompoundLinks({ items, headword }: { items: NounCompound[]; headword: string }) {
+/** Words that end in the headword, as links; the headword part in the highlight. Also the particle verbs (#130). */
+export function EndingLinks({ items, headword }: { items: { lemma: string }[]; headword: string }) {
     return (
         <ul lang="de" className="cloud-links cloud-links-compounds m-0 flex list-none flex-wrap p-0 font-serif">
             {items.map((item) => {
@@ -42,13 +42,13 @@ export function CompoundsSection({ group }: { group: CompoundsGroup }) {
             <p className="sect-hint">
                 Wörter, die auf <i>-{headword.toLowerCase()}</i> enden.
             </p>
-            <CompoundLinks items={shown} headword={headword} />
+            <EndingLinks items={shown} headword={headword} />
             {rest.length > 0 && (
                 <details>
                     <summary className="inline-flex min-h-11 cursor-pointer items-center text-sm text-muted-foreground underline underline-offset-4 marker:content-none [&::-webkit-details-marker]:hidden">
                         {moreCompoundsLabel(rest.length)}
                     </summary>
-                    <CompoundLinks items={rest} headword={headword} />
+                    <EndingLinks items={rest} headword={headword} />
                 </details>
             )}
         </section>

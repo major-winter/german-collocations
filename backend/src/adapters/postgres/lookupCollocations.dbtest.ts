@@ -806,3 +806,42 @@ test("a noun page has no adverbs, nor a verb without any (#126)", async () => {
   assert.equal((await lookup.lookup("Treffen"))!.adverbVerbs, null);
   assert.equal((await lookup.lookup("sein"))!.adverbVerbs, null);
 });
+
+// Decision #130: the particle verbs that share the page's base verb.
+async function particleVerb(verb: string, base: string, particle: string, frequency: number) {
+  await db.pool.query("INSERT INTO particle_verbs (verb, base, particle, frequency) VALUES ($1, $2, $3, $4)", [verb, base, particle, frequency]);
+}
+
+test("a base verb's page lists its particle verbs, most frequent first (#130)", async () => {
+  await seed.word("nehmen", { pos: "VERB" });
+  await particleVerb("teilnehmen", "nehmen", "teil", 5296);
+  await particleVerb("aufnehmen", "nehmen", "auf", 6588);
+  await particleVerb("ansehen", "sehen", "an", 161);
+
+  assert.deepEqual((await lookup.lookup("nehmen"))!.particleVerbs, {
+    base: "nehmen",
+    verbs: [
+      { verb: "aufnehmen", particle: "auf", frequency: 6588 },
+      { verb: "teilnehmen", particle: "teil", frequency: 5296 },
+    ],
+  });
+});
+
+test("a particle verb's page lists its siblings under its base, not itself (#130)", async () => {
+  await seed.word("aufnehmen", { pos: "VERB" });
+  await particleVerb("teilnehmen", "nehmen", "teil", 5296);
+  await particleVerb("aufnehmen", "nehmen", "auf", 6588);
+
+  assert.deepEqual((await lookup.lookup("aufnehmen"))!.particleVerbs, {
+    base: "nehmen",
+    verbs: [{ verb: "teilnehmen", particle: "teil", frequency: 5296 }],
+  });
+});
+
+test("a verb without particle verbs, or the only one of its base, has none (#130)", async () => {
+  await seed.word("treffen", { pos: "VERB" });
+  await seed.word("kennenlernen", { pos: "VERB" });
+  await particleVerb("kennenlernen", "lernen", "kennen", 438);
+  assert.equal((await lookup.lookup("treffen"))!.particleVerbs, null);
+  assert.equal((await lookup.lookup("kennenlernen"))!.particleVerbs, null);
+});

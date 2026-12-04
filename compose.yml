@@ -202,6 +202,18 @@ services:
     command: ['node', 'scripts/load-adverb-verbs.ts']   # also reads the image's database/reviews/ (#126)
     profiles: ['manual']       # keeps it from running on every `up`
 
+  load-particle-verbs:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    command: ['node', 'scripts/load-particle-verbs.ts']   # derived from verb_forms + lab pairs; rerun after either (#130)
+    profiles: ['manual']       # keeps it from running on every `up`
+
   load-adjective-forms:
     build:
       context: .

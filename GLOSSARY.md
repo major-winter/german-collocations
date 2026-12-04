@@ -20,6 +20,12 @@ _Avoid_: pair type, link type
 A word that typically goes with the headword. A compound of the headword is not a partner.
 _Avoid_: collocate, result
 
+**Particle verb**:
+A separable verb made of a particle and a base verb (*aufnehmen* = *auf* + *nehmen*). A verb
+page lists the particle verbs on its base verb under "Trennbare Verben" (#130). They are not
+partners.
+_Avoid_: phrasal verb, compound verb
+
 **Group**:
 A set of entries shown together on a word page under one heading and listed in the jump
 strip. Every group is counted when the page is announced, the compounds included.

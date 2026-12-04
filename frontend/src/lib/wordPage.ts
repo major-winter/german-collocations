@@ -4,12 +4,14 @@ import type {
     CollocationEntry,
     CollocationResponse,
     NounCompound,
+    ParticleVerb,
     VerbNounPair,
     VerbNounPairs,
 } from '@collocations/types';
 import { chipParts, noBreakBeforeEllipsis } from './chipParts.ts';
 import { chipWeights } from './chipWeight.ts';
 import { COMPOUNDS_LABEL } from './compounds.ts';
+import { PARTICLE_VERBS_LABEL } from './particleVerbs.ts';
 import { RELATION_ORDER, RELATION_TRAITS } from './relationTraits.ts';
 import { WORD_CLASS_ORDER, wordClassStyle } from './wordClass.ts';
 
@@ -49,8 +51,16 @@ export interface CompoundsGroup extends GroupBase {
     compounds: NounCompound[];
 }
 
+// Decision #130: the separable verbs on the same base verb, as links.
+export interface ParticleVerbsGroup extends GroupBase {
+    kind: 'particleVerbs';
+    base: string;     // "nehmen"
+    headword: string; // the page's verb without "sich": the base itself, or one of its particle verbs
+    verbs: ParticleVerb[];
+}
+
 export interface WordPage {
-    groups: (PartnerGroup | CompoundsGroup)[];
+    groups: (PartnerGroup | ParticleVerbsGroup | CompoundsGroup)[];
     /** empty: no partners. thin: some, but few enough that the page says so. */
     notice: 'empty' | 'thin' | null;
     /** What the arrival announcement says; 0 reads "keine Partner gefunden". */
@@ -199,6 +209,23 @@ function compoundsGroup({ compounds, verbNounPairs }: CollocationResponse): Comp
     ];
 }
 
+// Decision #130: a verb page's particle-verb family, after the partners.
+function particleVerbsGroup({ particleVerbs, verbNounPairs }: CollocationResponse): ParticleVerbsGroup[] {
+    if (!particleVerbs || particleVerbs.verbs.length === 0 || verbNounPairs?.side !== 'verb') return [];
+    return [
+        {
+            kind: 'particleVerbs',
+            id: 'group-particle-verbs',
+            label: PARTICLE_VERBS_LABEL,
+            heading: PARTICLE_VERBS_LABEL,
+            count: particleVerbs.verbs.length,
+            base: particleVerbs.base,
+            headword: verbNounPairs.lemma.replace(/^sich /, ''),
+            verbs: particleVerbs.verbs,
+        },
+    ];
+}
+
 // Decision #79 keeps only pairs from 3+ sentences, so a rare word's page can
 // shrink to a handful of partners. Below this many, the page says so.
 const THIN_PAGE_MAX = 5;
@@ -213,10 +240,10 @@ export function wordPage(response: CollocationResponse): WordPage {
     const adverbs = adverbGroup(response.adverbVerbs, pairs.length === 0);
     const lab = [...pairs, ...adverbs];
     const partners = [...lab, ...sectionGroups(response.collocations, lab.length === 0)];
-    const groups = [...partners, ...compoundsGroup(response)];
+    const groups = [...partners, ...particleVerbsGroup(response), ...compoundsGroup(response)];
     return {
         groups,
-        // A compound is not a partner (GLOSSARY.md).
+        // A compound or a particle verb is not a partner (GLOSSARY.md).
         notice: noticeFor(partners.reduce((sum, group) => sum + group.count, 0)),
         announcedGroups: partners.length > 0 ? groups.length : 0,
     };

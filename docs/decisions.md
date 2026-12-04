@@ -105,6 +105,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#127](#127) Adverb + verb: garbled example sentences dropped after subagents read every shown sentence
 - [#128](#128) Smoke requests subtracted from usage_counts for 2026-12-03 and 2026-12-04 (amends #110's practice)
 - [#129](#129) A ✓ check card shows the matched pair's example sentences (amends #70)
+- [#130](#130) Trennbare Verben: a verb page lists the particle verbs on its base verb, from Wiktionary's split present form, table `particle_verbs` (migration 030)
 
 ---
 
@@ -7549,3 +7550,66 @@ migration or data change); started 09:35:13 UTC, after its image was built at
 `phraseCase?.preposition===` match from `checkExamples` (the previous bundle
 did not). No lookup or check API requests were made, so nothing to subtract
 from `usage_counts`. Rollback target: `04cf8f8`.
+
+## 130. Trennbare Verben: a verb page lists the particle verbs on its base verb
+
+2026-12-04. Branch `backend-feature-particle-verb-family`. Plan
+`docs/superpowers/plans/2026-12-04-particle-verb-family.md`. The user asked
+whether the app can show "phrasal verbs". German has three things close to
+that: verb + preposition (shown since #99), noun + verb phrases (the lab pairs
+of #60) and separable particle verbs. The particle verbs were there as lemmas
+of their own (*aufnehmen* has its page), but nothing led from *nehmen* to
+*aufnehmen, teilnehmen, annehmen*, and a learner has to learn those as a family,
+because the particle changes the meaning.
+
+**What the page shows.** A "Trennbare Verben" group after the partners on a
+verb page: the particle verbs that share the page's base verb, most frequent
+first, at most 24; 12 show and the rest fold, laid out like the compounds
+(#104): links, the base part in the highlight, the frequency not shown. Hint:
+"Partikel + *nehmen*. Im Hauptsatz steht die Partikel am Ende." On a particle
+verb's page (*aufnehmen*) the group lists its siblings under the same base and
+the hint links the base. Not partners (GLOSSARY): the notice and "keine Partner
+gefunden" ignore it, the announcement counts it like the compounds.
+
+**Which verbs.** Derived, no hand-made list:
+
+- *Separable:* `verb_forms.praesens` has a space ("nimmt auf", #94). Its last
+  word is the particle, the verb starts with it, and the rest is the base. 6,450
+  of the 6,468 split verbs match; the 18 others are double particles
+  (*wiederaufnehmen*, "nimmt wieder auf") and are left out. The base must be a
+  `verb_forms` verb (drops *umtopfen* → *topfen*).
+- *Two-way prefixes* (`durch über um unter wider wieder hinter voll`): Wiktionary
+  lists *umgeben* and *überlegen* as separable too, but the corpus uses them
+  inseparably. Such a verb is kept only when ≥ 10 % of its lab example surfaces
+  are split (the surface does not start with the particle: "setzt" for
+  *umsetzen*). Measured: *umgeben* 0/123, *überlegen* 0/3, *sich unterhalten* 0/12
+  (left out); *umsetzen* 65/384, *übergehen* 98/123, *durchsetzen* 9/61 (kept).
+- *Frequency* is the lab pair frequency of the verb and "sich " + verb, so that
+  *sich auseinandersetzen* (625) and *sich vorstellen* (2,808) count. Kept at ≥ 5:
+  below that the verb's own page has almost nothing to show.
+
+Result on the dev database: 1,109 particle verbs under 395 base verbs, 208 kB.
+
+**Spot-check** (20 base verbs: nehmen, geben, gehen, kommen, stellen, setzen,
+legen, halten, machen, sehen, fallen, bringen, sprechen, schreiben, fahren, lesen,
+arbeiten, treffen, führen, ziehen; the shown twelve each): no member is not a
+separable verb of its base. Known gaps, all "missing" rather than "wrong":
+*umgehen* (Wiktionary's row is the inseparable "umgeht"), *sich umsehen* (3
+sentences, none split), *weitermachen* and other verbs without noun pairs
+(frequency 0). Ordering oddity: *abkommen* (745) heads *kommen*, likely raised by
+the noun *Abkommen* in the lab's parses; it only orders the list.
+
+**Where it is built.** Table `particle_verbs (verb PK, base, particle,
+frequency)`, index on `base` (migration 030, additive). Filled by the
+`particleVerbs` source in `src/load/sourceTables.ts` from `verb_forms` and the
+lab tables (rule in `src/particleVerbs.ts`): a corpus-load step right after
+`verbForms`, and `load-particle-verbs` in both compose files. It reads no file.
+**Rerun `load-particle-verbs` after `load-verb-forms` or
+`load-lab-verb-pairs`**; the loader prints that reminder.
+
+**Serving.** `CollocationStore.findParticleVerbs(verb, limit)`: the verb's base
+when it is a particle verb, else the verb; then that base's members without the
+verb. Two primary-key/index lookups, 21 shared buffers (`EXPLAIN (ANALYZE,
+BUFFERS)` for *aufnehmen*). Response field `particleVerbs` (`{ base, verbs }`,
+null when none), only on verb pages, asked by the lab lemma without "sich ".
+
