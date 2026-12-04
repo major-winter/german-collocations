@@ -7353,6 +7353,12 @@ data stays and the cut can move): 3,216 pairs on 1,616 of the 1,787 verbs. The
 samples are small; the cut is proved by a fresh sheet, seed 113, drawn from
 exactly those 3,216 pairs, marks in `marks-113`.
 
+**Seed 113 passed** (2026-12-04): the marker 191 right, 9 wrong; the verifier
+190 right, 10 wrong (it also failed 198, *telefonisch erreichen*, for a
+sentence without subject and verb). Six of the ten wrong lines are wrong only
+for a garbled example sentence, not the pairing: dropping garbled sentences is
+the next gain. The user then asked to merge and deploy.
+
 **What is built.**
 - Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
   (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank,
