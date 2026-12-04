@@ -102,7 +102,9 @@ On the server, in `/root/german-collocations`:
    `docker inspect <container> --format '{{.State.StartedAt}}'` is later
    than its image's build time (`docker image inspect <image> --format '{{.Created}}'`).
 2. `dc logs --since 5m backend` has no errors.
-3. From your machine, against the public site:
+3. From your machine, against the public site. Send every API request
+   with `-H 'X-Smoke-Test: 1'` (decision #131), so it is not counted in
+   `usage_counts`:
    - `/` is 200;
    - `/api/collocations/Entscheidung` is 200 and contains `treffen`;
    - `/api/collocations/zzzqqq` is 404;
@@ -118,9 +120,10 @@ user to decide on (`git checkout PREV`, `dc build …`, `dc up -d --no-deps …`
 Note in that report whether a migration ran, since a rollback does not
 undo one.
 
-Note: your own smoke requests are recorded in `usage_counts` (decision
-#72). Say how many lookups and checks you made, so the user can subtract
-them.
+Note: an API request without the `X-Smoke-Test` header is recorded in
+`usage_counts` (decisions #72, #131). Until this deploy's backend is live
+the header has no effect, and any request you sent without it counts: say
+how many lookups and checks counted, so the user can subtract them.
 
 ## Step 6: record and report
 
