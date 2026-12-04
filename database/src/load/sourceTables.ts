@@ -142,7 +142,7 @@ export const wordPrepositions: Source = {
   },
 };
 
-// Measured 2026-12-04: one kept pair of 6,212 lost its only sentence to the
+// Measured 2026-12-04: one kept pair of 6,212 (6,193 after the drops of 2026-12-04) lost its only sentence to the
 // rejected-sentence list (schnell reifen). More than this share is a broken copy.
 const MAX_ADVERB_PAIRS_WITHOUT_SENTENCE = 0.01;
 

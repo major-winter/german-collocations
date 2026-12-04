@@ -7308,12 +7308,27 @@ collocation-lab's `backend-feature-adverb-verb`.
 marked yet, and the user chose: build phase 2 now, merge and deploy only after
 the gate passes. Until then this branch is not merged.
 
+**Pre-read and 20 drops** (2026-12-04). A subagent read the 200 sheet lines
+before the user: 187 right, 8 wrong, 5 unsure. It does not replace the user's
+marks. Its wrong lines pointed at four patterns, searched over the whole list:
+a participle as the verb lemma (2), an idiomatic particle verb split into
+adverb + verb (11 of 39 joinable pairs; the rest are free resultatives such as
+*fest binden* or show a real adverb), an adverb that modifies a number, not the
+verb (7: every *maximal* pair, *exakt betragen*), and scope adverbs in *-weit*
+(33). The user dropped the first three groups and kept the *-weit* group. Set to
+`drop` in the review file: *scharf angebraten*, *tot geborgen*; *übel nehmen*,
+*verrückt spielen*, *sich schwer tun*, *nahe kommen*, *sich bereit erklären*,
+*sich stark machen*, *gering schätzen*, *hoch schätzen*, *nahe liegen*,
+*fertig stellen*, *zufrieden stellen*; *maximal* + *betragen*, *dauern*,
+*erlauben*, *leisten*, *umfassen*, *zahlen*, *exakt betragen*. Three of them
+(35, 127, 128) and *maximal dauern* (176) are on the sheet.
+
 **What is built.**
 - Migration 029: `adverb_verbs(verb, adverb, phrase, score, pair_freq)`, PK
   (verb, adverb), index on adverb; `adverb_verb_examples(verb, adverb, rank,
   sentence, adverb_surface, verb_surface)`. Own tables (CLAUDE.md: a new kind of
-  partner gets its own table). 6,212 pairs and 18,512 sentences on 1,790 verbs,
-  801 with three or more.
+  partner gets its own table). 6,192 pairs and 18,452 sentences on 1,787 verbs,
+  800 with three or more (after the 20 drops below).
 - Loader `load-adverb-verbs` (profile manual, both compose files; also a step of
   the corpus load, #113): the kept lines of `database/reviews/adverb_verbs.tsv`
   (in the image) with their sentences from `data/adverb_verb_examples.tsv`, the

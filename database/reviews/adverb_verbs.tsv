@@ -30,7 +30,7 @@ keep	machen	deutlich	deutlich machen	1840.43	667
 keep	sich auswirken	positiv	sich positiv auswirken	1836.75	224
 keep	übertragen	live	live übertragen	1802.05	201
 keep	ausfallen	hoch	hoch ausfallen	1782.08	277
-keep	sich tun	schwer	sich schwer tun	1781.94	220
+drop	sich tun	schwer	sich schwer tun	1781.94	220
 keep	abstimmen	aufeinander	aufeinander abstimmen	1780.29	160
 keep	sich gestalten	schwierig	sich schwierig gestalten	1748.68	155
 keep	liegen	höher	höher liegen	1709.14	414
@@ -56,7 +56,7 @@ keep	verankern	fest	fest verankern	1446.02	148
 keep	verschwinden	spurlos	spurlos verschwinden	1445.04	117
 keep	erleben	hautnah	hautnah erleben	1443.89	138
 keep	ausfallen	geringer	geringer ausfallen	1443.50	159
-keep	sich erklären	bereit	sich bereit erklären	1442.02	113
+drop	sich erklären	bereit	sich bereit erklären	1442.02	113
 keep	sich bedanken	herzlich	sich herzlich bedanken	1429.40	127
 keep	brauchen	dringend	dringend brauchen	1418.95	210
 keep	passen	perfekt	perfekt passen	1416.02	160
@@ -459,7 +459,7 @@ keep	beleben	neu	neu beleben	363.11	47
 keep	sich fühlen	pudelwohl	sich pudelwohl fühlen	362.09	29
 keep	schmecken	lecker	lecker schmecken	361.07	29
 keep	beitragen	erheblich	erheblich beitragen	359.94	69
-keep	stellen	fertig	fertig stellen	359.27	66
+drop	stellen	fertig	fertig stellen	359.27	66
 keep	teilnehmen	aktiv	aktiv teilnehmen	358.71	88
 keep	ausspielen	gegeneinander	gegeneinander ausspielen	358.21	35
 keep	vermissen	schmerzlich	schmerzlich vermissen	358.08	25
@@ -573,7 +573,7 @@ keep	entdecken	zufällig	zufällig entdecken	309.17	46
 keep	sich machen	selbstständig	sich selbstständig machen	307.62	54
 keep	absetzen	steuerlich	steuerlich absetzen	306.95	25
 keep	beigeben	klein	klein beigeben	306.33	23
-keep	sich machen	stark	sich stark machen	305.79	123
+drop	sich machen	stark	sich stark machen	305.79	123
 keep	arbeiten	ehrenamtlich	ehrenamtlich arbeiten	305.07	66
 keep	miterleben	live	live miterleben	304.97	32
 keep	schließen	vorübergehend	vorübergehend schließen	304.32	52
@@ -696,7 +696,7 @@ keep	sanieren	energetisch	energetisch sanieren	262.83	20
 keep	beeinträchtigen	stark	stark beeinträchtigen	262.39	59
 keep	umgehen	miteinander	miteinander umgehen	262.12	66
 keep	aktualisieren	fortlaufend	fortlaufend aktualisiert	261.93	27
-keep	geborgen	tot	tot geborgen	261.91	24
+drop	geborgen	tot	tot geborgen	261.91	24
 keep	steigen	kontinuierlich	kontinuierlich steigen	261.76	59
 keep	sich anziehen	warm	sich warm anziehen	261.28	20
 keep	kaufen	online	online kaufen	260.73	58
@@ -744,7 +744,7 @@ keep	belangen	strafrechtlich	strafrechtlich belangen	248.26	17
 keep	behaaren	filzig	filzig behaart	248.12	15
 keep	ähneln	stark	stark ähneln	246.17	46
 keep	ausprägen	unterschiedlich	unterschiedlich ausgeprägt	246.15	31
-keep	liegen	nahe	nahe liegen	245.56	57
+drop	liegen	nahe	nahe liegen	245.56	57
 keep	schlagen	höher	höher schlagen	245.24	51
 keep	überzeugen	fest	fest überzeugt	244.98	45
 keep	beschäftigen	weltweit	weltweit beschäftigen	244.97	56
@@ -1026,7 +1026,7 @@ keep	reflektieren	kritisch	kritisch reflektieren	188.29	24
 keep	auftreten	gelegentlich	gelegentlich auftreten	188.26	48
 keep	verankern	strukturell	strukturell verankern	188.25	18
 keep	verdienen	brutto	brutto verdienen	188.21	19
-keep	nehmen	übel	übel nehmen	188.21	26
+drop	nehmen	übel	übel nehmen	188.21	26
 keep	aufrollen	neu	neu aufrollen	188.15	25
 keep	anbieten	kostenlos	kostenlos anbieten	188.01	56
 keep	erhöhen	massiv	massiv erhöhen	187.68	37
@@ -1397,7 +1397,7 @@ keep	sich bedanken	ausdrücklich	sich ausdrücklich bedanken	144.76	22
 keep	löschen	rasch	rasch löschen	144.74	28
 keep	durchatmen	tief	tief durchatmen	144.74	16
 keep	sich ändern	kurzfristig	sich kurzfristig ändern	144.59	30
-keep	schätzen	hoch	hoch schätzen	144.54	31
+drop	schätzen	hoch	hoch schätzen	144.54	31
 keep	festlegen	gesetzlich	gesetzlich festgelegt	144.47	24
 keep	besetzen	dicht	dicht besetzt	144.32	22
 keep	auflösen	vorzeitig	vorzeitig auflösen	144.31	21
@@ -1733,7 +1733,7 @@ keep	finden	untenstehend	untenstehend finden	119.83	16
 drop	legen	wert	wert legen	119.76	12
 keep	telefonieren	miteinander	miteinander telefonieren	119.74	19
 keep	betrachten	isoliert	isoliert betrachten	119.69	14
-keep	spielen	verrückt	verrückt spielen	119.63	18
+drop	spielen	verrückt	verrückt spielen	119.63	18
 keep	steigern	nachhaltig	nachhaltig steigern	119.61	23
 keep	alarmieren	umgehend	umgehend alarmieren	119.55	16
 keep	einführen	flächendeckend	flächendeckend einführen	119.47	17
@@ -2203,7 +2203,7 @@ keep	sterben	unverheiratet	unverheiratet sterben	94.32	10
 keep	eingehen	ausführlich	ausführlich eingehen	94.29	18
 keep	mitbestimmen	maßgeblich	maßgeblich mitbestimmen	94.22	11
 keep	sich registrieren	einmalig	sich einmalig registrieren	94.16	10
-keep	stellen	zufrieden	zufrieden stellen	94.15	24
+drop	stellen	zufrieden	zufrieden stellen	94.15	24
 keep	sterben	qualvoll	qualvoll sterben	94.12	9
 keep	machen	neugierig	neugierig machen	94.06	23
 keep	klagen	erfolgreich	erfolgreich klagen	93.96	18
@@ -2262,7 +2262,7 @@ keep	funktionieren	richtig	richtig funktionieren	91.84	42
 keep	begrüßen	grundsätzlich	grundsätzlich begrüßen	91.78	26
 keep	auflisten	übersichtlich	übersichtlich auflisten	91.78	9
 drop	aufnehmen	telefonisch	telefonisch aufnehmen	91.67	27
-keep	kommen	nahe	nahe kommen	91.66	38
+drop	kommen	nahe	nahe kommen	91.66	38
 keep	auftreten	live	live auftreten	91.64	30
 keep	stärken	langfristig	langfristig stärken	91.61	21
 keep	trennen	strikt	strikt trennen	91.57	12
@@ -2528,7 +2528,7 @@ keep	ausbauen	deutlich	deutlich ausbauen	81.77	44
 keep	erledigen	schnell	schnell erledigen	81.76	34
 keep	abgrenzen	scharf	scharf abgegrenzt	81.67	10
 keep	entfernen	umgehend	umgehend entfernen	81.66	22
-keep	betragen	maximal	maximal betragen	81.63	14
+drop	betragen	maximal	maximal betragen	81.63	14
 drop	ansehen	allgemein	allgemein angesehen	81.51	17
 keep	abholen	persönlich	persönlich abholen	81.50	16
 keep	befragen	online	online befragen	81.50	17
@@ -3603,7 +3603,7 @@ keep	handeln	vorausschauend	vorausschauend handeln	55.90	7
 keep	siegen	überlegen	überlegen siegen	55.89	5
 keep	aufmauern	neu	neu aufgemauert	55.87	7
 keep	umwerben	heftig	heftig umwerben	55.84	5
-keep	angebraten	scharf	scharf angebraten	55.84	5
+drop	angebraten	scharf	scharf angebraten	55.84	5
 keep	sich weiterbilden	berufsbegleitend	sich berufsbegleitend weiterbilden	55.83	5
 drop	sich verbergen	genau	sich genau verbergen	55.82	13
 keep	stören	erheblich	erheblich stören	55.79	12
@@ -4939,7 +4939,7 @@ keep	festlegen	einheitlich	einheitlich festgelegt	36.16	7
 keep	verringern	erheblich	erheblich verringern	36.14	8
 keep	festhalten	vertraglich	vertraglich festgehalten	36.13	6
 keep	orientieren	wissenschaftlich	wissenschaftlich orientiert	36.13	5
-keep	schätzen	gering	gering schätzen	36.11	7
+drop	schätzen	gering	gering schätzen	36.11	7
 keep	warnen	frühzeitig	frühzeitig warnen	36.10	11
 keep	abbauen	massiv	massiv abbauen	36.10	8
 keep	besiegen	überraschend	überraschend besiegen	36.07	7
@@ -5073,7 +5073,7 @@ keep	überarbeiten	leicht	leicht überarbeitet	34.58	13
 keep	einbüßen	deutlich	deutlich einbüßen	34.58	9
 keep	verwüsten	völlig	völlig verwüsten	34.54	5
 keep	anbringen	seitlich	seitlich angebracht	34.54	6
-keep	umfassen	maximal	maximal umfassen	34.53	7
+drop	umfassen	maximal	maximal umfassen	34.53	7
 keep	belegen	durchgehend	durchgehend belegen	34.51	8
 keep	einbrechen	gewaltsam	gewaltsam einbrechen	34.48	5
 keep	dementieren	umgehend	umgehend dementieren	34.48	5
@@ -5263,7 +5263,7 @@ keep	angehen	gemütlich	gemütlich angehen	32.33	5
 drop	begegnen	kompetent	kompetent begegnen	32.33	5
 keep	beibehalten	unverändert	unverändert beibehalten	32.32	5
 keep	überprüfen	gründlich	gründlich überprüfen	32.30	7
-keep	dauern	maximal	maximal dauern	32.28	8
+drop	dauern	maximal	maximal dauern	32.28	8
 keep	ausschildern	gut	gut ausgeschildert	32.27	9
 keep	zusichern	schriftlich	schriftlich zusichern	32.26	5
 keep	erforschen	intensiv	intensiv erforschen	32.24	8
@@ -5515,7 +5515,7 @@ keep	mitteilen	telefonisch	telefonisch mitteilen	29.32	12
 keep	abschließen	eiskalt	eiskalt abschließen	29.30	5
 keep	bereitstellen	zentral	zentral bereitstellen	29.29	6
 keep	sich gewöhnen	sehr	sich sehr gewöhnen	29.26	9
-keep	leisten	maximal	maximal leisten	29.25	7
+drop	leisten	maximal	maximal leisten	29.25	7
 keep	vorantreiben	intensiv	intensiv vorantreiben	29.24	8
 keep	gestatten	ausdrücklich	ausdrücklich gestattet	29.24	6
 keep	kosten	viel	viel kosten	29.23	9
@@ -5669,7 +5669,7 @@ keep	streichen	frisch	frisch streichen	27.73	5
 keep	überraschen	sichtlich	sichtlich überrascht	27.72	5
 keep	umgestalten	mehrfach	mehrfach umgestaltet	27.71	7
 keep	vermessen	genau	genau vermessen	27.70	6
-keep	erlauben	maximal	maximal erlaubt	27.70	6
+drop	erlauben	maximal	maximal erlaubt	27.70	6
 drop	beantworten	schwierig	schwierig beantworten	27.69	8
 keep	widersprechen	deutlich	deutlich widersprechen	27.68	12
 keep	abfragen	online	online abfragen	27.68	6
@@ -5867,7 +5867,7 @@ keep	fragen	neugierig	neugierig fragen	25.67	5
 keep	aufklären	ausreichend	ausreichend aufklären	25.67	6
 keep	schießen	gezielt	gezielt schießen	25.67	9
 keep	aufsteigen	rasch	rasch aufsteigen	25.66	7
-keep	betragen	exakt	exakt betragen	25.65	6
+drop	betragen	exakt	exakt betragen	25.65	6
 keep	zurückführen	maßgeblich	maßgeblich zurückführen	25.63	6
 keep	unterliegen	selbstverständlich	selbstverständlich unterliegen	25.63	7
 keep	erwarten	allgemein	allgemein erwartet	25.61	10
@@ -6176,7 +6176,7 @@ keep	sich widmen	speziell	sich speziell widmen	22.07	7
 keep	erlangen	zunehmend	zunehmend erlangen	22.07	8
 keep	verschwinden	praktisch	praktisch verschwinden	22.06	8
 keep	bekämpfen	gezielt	gezielt bekämpfen	22.04	6
-keep	zahlen	maximal	maximal zahlen	22.03	6
+drop	zahlen	maximal	maximal zahlen	22.03	6
 keep	steuern	automatisch	automatisch steuern	22.02	8
 keep	vereinfachen	sehr	sehr vereinfachen	22.00	7
 keep	erledigen	lieber	lieber erledigen	22.00	8
