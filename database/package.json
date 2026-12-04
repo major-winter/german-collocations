@@ -6,7 +6,7 @@
   "main": "index.js",
   "scripts": {
     "migrate": "node --env-file-if-exists=.env src/migrate.ts",
-    "load-data": "node  --env-file-if-exists=.env scripts/load-data.ts",
+    "load-corpus": "node --env-file-if-exists=.env scripts/load-corpus.ts",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [],

@@ -97,6 +97,22 @@ class NounTests(unittest.TestCase):
         counts = {"Praktiken": 300, "Praxen": 60}
         self.assertEqual(x.choose_noun("Praxis", "die", praxis, counts, 4000), (None, "Praxen", False))
 
+    def test_glaeubiger_and_latte_overrides(self):
+        # Real shapes and counts (2026-10 dump, 1M corpus): a second entry of
+        # each word carries another lexeme's plural, and the corpus picks it.
+        glaeubiger = nouns(
+            noun_entry("Gläubiger", "masculine", plural=["Gläubiger"], genitive=["Gläubigers"]),
+            noun_entry("Gläubiger", "masculine", plural=["Gläubige"]),
+        )
+        counts = {"Gläubiger": 104, "Gläubige": 65, "Gläubigers": 2}
+        self.assertEqual(x.choose_noun("Gläubiger", "der", glaeubiger, counts, 150), ("Gläubigers", "Gläubiger", False))
+        latte = nouns(
+            noun_entry("Latte", "feminine", plural=["Latten"], genitive=["Latte"]),
+            noun_entry("Latte", "feminine", plural=["Latte"], genitive=["Latte"]),
+        )
+        counts = {"Latte": 128, "Latten": 4}
+        self.assertEqual(x.choose_noun("Latte", "die", latte, counts, 140), (None, "Latten", False))
+
     def test_months_and_weekdays_have_no_plural_but_a_genitive(self):
         juni = nouns(noun_entry("Juni", "masculine", plural=["Junis"], genitive=["Juni", "Junis"]))
         counts = {"Junis": 34, "Juni": 9000}
@@ -140,9 +156,9 @@ class NounTests(unittest.TestCase):
         self.assertEqual(x.choose_noun("Schwangere", "die", entries, {}, 100), (None, None, False))
 
     def test_the_override_lists_keep_their_size(self):
-        self.assertEqual(len(x.NOUN_OVERRIDES), 21)  # Medium, Praxis, 12 months, 7 weekdays
+        self.assertEqual(len(x.NOUN_OVERRIDES), 23)  # Medium, Praxis, Gläubiger, Latte, 12 months, 7 weekdays
         self.assertEqual(len(x.ADJECTIVE_OVERRIDES), 5)
-        for word in ["Medium", "Praxis", "Januar", "März", "Dezember", "Montag", "Sonntag"]:
+        for word in ["Medium", "Praxis", "Gläubiger", "Latte", "Januar", "März", "Dezember", "Montag", "Sonntag"]:
             self.assertIn(word, x.NOUN_OVERRIDES)
         for word in ["viel", "wenig", "gern", "bald", "oft"]:
             self.assertIn(word, x.ADJECTIVE_OVERRIDES)

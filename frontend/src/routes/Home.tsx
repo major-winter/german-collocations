@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { Link } from 'react-router';
 import { HOME_SAMPLE } from '@/lib/homeSample.ts';
-import { VerbNounPairs } from '@/components/VerbNounPairs.tsx';
+import { pairGroups } from '@/lib/wordPage.ts';
+import { PartnerGroup } from '@/components/PartnerGroup.tsx';
 
 // Words with plenty of verb-noun pairs, checked against the live data.
 const EXAMPLE_WORDS = ['Rolle', 'Entscheidung', 'Kritik', 'Frage', 'Verantwortung', 'Ziel', 'treffen', 'stellen'];
@@ -31,7 +32,9 @@ export function Home() {
                 </span>
             </p>
             {/* A static sample of the real result, so the page shows what a lookup gives. */}
-            <VerbNounPairs data={HOME_SAMPLE} />
+            {pairGroups(HOME_SAMPLE).map((group) => (
+                <PartnerGroup key={group.id} word={HOME_SAMPLE.lemma} group={group} startsOpen={group.first} />
+            ))}
             <section className="sect" aria-label="Zum Beispiel">
                 <p aria-hidden="true" className="sect-label text-muted-foreground">Zum Beispiel</p>
                 <ul className="cloud-links m-0 flex list-none flex-wrap p-0 font-serif">

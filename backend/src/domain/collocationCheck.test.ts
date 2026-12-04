@@ -50,7 +50,11 @@ test('pickVerbLemma strips sich, prefers a typed lemma, and gives up on nothing'
 
 function pair(verb: string, score: number, extra: Partial<CheckPair> = {}): CheckPair {
   const noun = extra.noun ?? 'Entscheidung';
-  return { verb, noun, phraseNoun: noun, score, subjectScore: null, verbObjectShare: null, ...extra };
+  // #123: a well-bound pair by default (PMI 5); the noun total is 1,000.
+  return {
+    verb, noun, phraseNoun: noun, score, pairFreq: 100, nounShare: 0.1, pmi: 5, phraseCase: null,
+    subjectScore: null, verbObjectShare: null, ...extra,
+  };
 }
 const phrases = (ps: CheckPhrase[]) => ps.map((p) => p.phrase);
 
@@ -87,18 +91,66 @@ test('judge: a typed sich matches only the sich pair', () => {
 
 test('judge: a subject misread as object is ignored only for a mostly intransitive verb', () => {
   const fallen = pair('fallen', 627, { subjectScore: 1987, verbObjectShare: 0.15 });
-  const result = judge('fallen', false, [pair('treffen', 900), fallen]);
+  // #123: chance predicts 10 uses (noun total 1,000 x share 0.01), so missing is wrong.
+  const result = judge('fallen', false, [pair('treffen', 900), fallen], false, 'obj', 0.01);
   assert.equal(result.verdict, 'unusual');
-  assert.deepEqual(phrases(result.suggestions), ['Entscheidung treffen']);
+  // #123: "treffen" does not mean "fallen": no correction, the page lists the verbs.
+  assert.deepEqual(phrases(result.suggestions), []);
 
   const bus = pair('fahren', 117, { noun: 'Bus', subjectScore: 987, verbObjectShare: 0.41 });
   assert.equal(judge('fahren', false, [bus]).verdict, 'usual');
 });
 
-test('judge: no object pairs, or none left after the filter, is noData; an unknown verb is unusual', () => {
+test('judge: no object pairs, or none left after the filter, is noData; an unknown verb is not confirmed', () => {
   assert.equal(judge('treffen', false, []).verdict, 'noData');
   assert.equal(judge('fallen', false, [pair('fallen', 627, { subjectScore: 1987, verbObjectShare: 0.15 })]).verdict, 'noData');
-  assert.equal(judge(null, false, [pair('treffen', 900)]).verdict, 'unusual');
+  // #123: a verb form the lab has no lemma for says nothing about the pair.
+  assert.equal(judge(null, false, [pair('treffen', 900)]).verdict, 'notConfirmed');
+});
+
+// Decision #123, with the local numbers of 2026-12-03.
+test('judge: a listed pair at chance level is not confirmed, with the common partners', () => {
+  const sport = [
+    pair('treiben', 1233, { noun: 'Sport', pmi: 8.77 }),
+    pair('machen', 284, { noun: 'Sport', pmi: 3.5 }),
+    pair('spielen', 1.4, { noun: 'Sport', pmi: 0.82 }),
+  ];
+  const result = judge('spielen', false, sport, false, 'obj', 0.0055);
+  assert.equal(result.verdict, 'notConfirmed');
+  assert.equal(result.matched, null);
+  assert.deepEqual(phrases(result.suggestions), ['Sport treiben', 'Sport machen']);
+  assert.equal(judge('machen', false, sport).verdict, 'usual');
+});
+
+test('judge: a missing pair is wrong only when chance predicts it or the verb is a support verb', () => {
+  const titel = [pair('beantragen', 300, { noun: 'Aufenthaltstitel', pairFreq: 20, nounShare: 0.317 })]; // noun total 63
+  const notConfirmed = judge('verlängern', false, titel, false, 'obj', 0.0019); // 0.1 uses expected
+  assert.equal(notConfirmed.verdict, 'notConfirmed');
+  assert.deepEqual(phrases(notConfirmed.suggestions), ['Aufenthaltstitel beantragen']);
+
+  const kritik = [pair('üben', 900, { noun: 'Kritik' }), pair('äußern', 500, { noun: 'Kritik' })];
+  assert.equal(judge('machen', false, kritik, false, 'obj', null).verdict, 'unusual');
+  const frage = [pair('stellen', 900, { noun: 'Frage' }), pair('beantworten', 500, { noun: 'Frage' })];
+  const fragen = judge('fragen', false, frage, false, 'obj', 0.001); // 1 use expected, but the noun's own verb
+  assert.equal(fragen.verdict, 'notConfirmed');
+  assert.equal(judge('fragen', false, frage, false, 'obj', 0.006).verdict, 'unusual'); // 6 expected
+});
+
+test('judge: corrections keep the typed meaning', () => {
+  const vertrag = [
+    pair('verlängern', 4592, { noun: 'Vertrag' }),
+    pair('abschließen', 848, { noun: 'Vertrag' }),
+    pair('schließen', 757, { noun: 'Vertrag' }),
+  ];
+  const usual = judge('schließen', false, vertrag);
+  assert.equal(usual.verdict, 'usual');
+  assert.deepEqual(phrases(usual.suggestions), []);
+  const machen = judge('machen', false, [pair('treiben', 900, { noun: 'Sport' }), pair('machen', 300, { noun: 'Sport' })]);
+  assert.deepEqual(phrases(machen.suggestions), ['Sport treiben']); // a support verb takes any stronger partner
+
+  const unusual = judge('unterschreiben', false, vertrag, false, 'obj', 0.01);
+  assert.equal(unusual.verdict, 'unusual');
+  assert.deepEqual(unusual.suggestions, []);
 });
 
 test('splitPhrase and normalisePhrase ignore punctuation around words (final review I2)', () => {
@@ -203,7 +255,7 @@ test('splitPhrase marks a dropped agreeing reflexive', () => {
 test('judge: a dropped reflexive matches its sich pair at any rank', () => {
   const others = Array.from({ length: 11 }, (_, i) => pair(`verb${i}`, 1000 - i, { noun: 'Unterstützung' }));
   const pairs = [...others, pair('sich holen', 7, { noun: 'Unterstützung' })];
-  assert.equal(judge('holen', false, pairs).verdict, 'unusual');
+  assert.equal(judge('holen', false, pairs, false, 'obj', 0.01).verdict, 'unusual');
   assert.equal(judge('holen', false, pairs, true).verdict, 'usual');
 });
 

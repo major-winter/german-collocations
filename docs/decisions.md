@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #110), and add it to the index.
+(next: #126), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -86,6 +86,21 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#107](#107) Dative objects (*der Frage nachgehen, Menschen helfen*): relation `dat` in `lab_verb_pairs` (migration 025) from a reviewed list of 95 verbs in collocation-lab, own group on pages, accepted by the check; amends #60, #70 and #102
 - [#108](#108) Case on phrases (*auf die Frage antworten: Akk.*): nullable `lab_verb_pairs.phrase_case` (migration 026), the lab export's tenth column decided from written forms only, shown beside the open phrase; amends #60
 - [#109](#109) "Learner first, ambition earned" replaces "boring and minimal"
+- [#110](#110) The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
+- [#111](#111) Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
+- [#113](#113) A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
+- [#114](#114) Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
+- [#115](#115) One list describes the word page; compounds count in the announcement (extends #104)
+- [#116](#116) One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
+- [#117](#117) A verb-noun relation is described in one place per side (extends #60, #107)
+- [#118](#118) Tied partners: the more frequent first, then alphabetical (extends #44, #54)
+- [#119](#119) A partner's examples: shorter first, four words or fewer last (extends #47, #50)
+- [#120](#120) A second app on a subdomain through this Caddy: collocation-cards, the only coupling
+- [#121](#121) Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
+- [#122](#122) Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
+- [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
+- [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
+- [#125](#125) A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
 
 ---
 
@@ -6439,3 +6454,842 @@ simplest alternative and its measured cost fits the VM.
 **Unchanged.** The other philosophy rules, the 1 GB VM constraint, the gates in
 #71, and earlier decisions that cite "boring and minimal": they stand until a
 new entry supersedes them.
+
+---
+
+<a id="110"></a>
+## 110. The backend survives a lost database connection, and long-lived services restart (R1 of the 2026-11-27 architecture review)
+
+**Date.** 2026-12-01. Branch `backend-bug-crash-recovery`.
+
+**Problem.** One idle database connection that drops emits `error` on the pg
+pool. Without a listener that ends the process, and no service had a `restart:`
+policy, so the backend stayed down until someone noticed.
+
+**Decision.** `pool.on("error")` logs and carries on (the pool drops the broken
+client itself). `restart: unless-stopped` on `db`, `backend`, `frontend` (both
+compose files) and `caddy` (`compose.prod.yml` only; it is not in
+`compose.yml`). One-shot services (`migrate`, loaders) get none. This makes the
+"no restart policy" wording in #71 and #72 stale once deployed. R4 (the
+production Dockerfile) is not part of this.
+
+**Checked (dev).** Terminating the pool's idle connection: before, the backend
+exited with code 1 and lookups failed; after, it logs one line, does not restart
+and the next lookup is 200. Killing the backend process: restarted by itself
+(restart count 1), lookup 200 within 5 s. No unit test: the listener is one line
+in the composition root.
+
+**Deploy.** Rebuild `backend`, then `up -d` for **all four** services: a changed
+`restart:` recreates `db` and `caddy` too, a short outage. The data volumes stay.
+
+### Follow-up: deployed to production (2026-12-01, #110)
+
+Merged as `8b4a0f8` (`Merge branch 'backend-bug-crash-recovery'`), pushed.
+Production was at `69840a5` (docs plus comment-only frontend edits from `3ca7a48`
+in between; no migration, no runtime change). Built `backend` only (image created
+18:02:01 UTC by the server clock); the frontend image was not rebuilt (only comments
+changed). `up -d` for all services recreated `db`, `backend`, `frontend`, `caddy`
+(started 18:02:17 to 18:02:24); the `migrate` dependency ran as a no-op (26 of 26
+migrations already applied). Volumes `german_collocations_postgres_data` and
+`german_collocations_caddy_data` unchanged; `words` 166,354 and `lab_verb_pairs`
+106,476 before and after.
+
+Outage: about 10 s (db recreated 18:02:17, backend up 18:02:23, caddy up 18:02:24;
+one 502 from caddy at 18:02:25 with connection refused). My status poller was
+broken, so the figure comes from container start times and the caddy log.
+
+Way back: `docker tag german_collocations-backend:pre110
+german_collocations-backend:latest`, then `docker compose -f compose.prod.yml up -d
+--no-deps --no-build backend` (not tried). The restart policies stay unless
+`compose.prod.yml` is reverted too.
+
+Checks: all four containers `unless-stopped`, restart count 0; the backend
+container's `index.ts` contains the listener; `/` 200; *Entscheidung* 200 with
+*treffen*; `zzzqqq` 404; `/api/check?q=Sport machen` 200; certificate
+(Let's Encrypt) valid until 2027-02-10; no error in backend or db logs. Nothing was
+crashed in production. Smoke traffic in `usage_counts` (2026-11-30): about 245
+`word_page` (a 240-request poller and 3 smoke lookups, minus failures during the
+outage) and 1 `check`.
+
+### Baseline: 2026-11-30 is excluded (the user, 2026-12-01, #110)
+
+Leave 2026-11-30 (UTC) out of the #71 A0 baseline. The deploy's poller made up to
+240 counted *Entscheidung* lookups; the day stood at `word_page` 262 and `check` 19
+afterwards, about 245 of the 262 from the deploy, the exact number unknown. The rows
+in `usage_counts` are unchanged; add `WHERE day <> '2026-11-30'` to the #72 query.
+The jump is not the R11 crawler trigger. Poll an uncounted route (`/` or
+`/api/suggest`) in a deploy.
+
+---
+
+<a id="111"></a>
+## 111. Corpus loads name their corpus and refuse a mix of packages; production runs a mix (extends #37)
+
+**Date.** 2026-12-01. Branch `backend-bug-corpus-prefix`.
+
+**Problem.** Production's `words` is the 100K package (166,354 rows) while its lemma
+pairs, adjective pairs and examples come from the 1M package. Nothing failed: rows of
+the other package are skipped silently. logDice then divides 1M counts by 100K
+frequencies, about 3.3 too high, so the 6.3 floor lets about three and a half times as
+many pairs through (simulated on dev before the page's filters: 169,326 against 47,560). Values are
+impossible (*dicht* + *Nebel* 19 times, *Nebel* 13 times). The likely slip: `load-data.ts`
+run without `CORPUS_PREFIX` (default 100K) while `extract-examples.ts` defaulted to 1M.
+The lab pairs are unaffected, by row count.
+
+**Decision.**
+- `CORPUS_PREFIX` is required by `load-data.ts` and `extract-examples.ts`; there is no
+  default any more.
+- `load-data.ts` refuses a non-empty `words` table (#37 asks for a full reload).
+- `load-pos.ts` and `load-lemmas.ts` refuse a file of which under 90 % of the lines are
+  loaded words, before they write. Measured: 95.8 % and 98.5 % for a healthy load, 20.6 % and
+  20.4 % for the mix.
+- `extract-examples.ts` compares 1,000 words spread over the ids with the named
+  package's words file, before its TRUNCATE.
+
+**Checked.** 405 tests. In a throwaway database with the 100K words (the same 166,354
+words and 25,029 collocations as production), each mixed or unnamed load is refused and
+writes nothing; the matching load runs. Not exercised: a full 1M load with the guards.
+
+**Repair.** Plan: `docs/superpowers/plans/2026-12-01-production-corpus-repair.md`, run on
+2026-12-01 (follow-up below). Before that #79's production measurement, whose frequency groups were
+100K frequencies, and the `words` figure in #110 describe the mixed database.
+
+**Deploy.** Loaders only: rebuild the `manual` services when they next run. No migration.
+
+### Follow-up: production repaired (2026-12-01, #111)
+
+- **Backup:** dump of the old database, restored once on the laptop (row counts equal in
+  15 tables); copies in `/root/backups` and on the laptop.
+- **Build:** dev's dump (without `usage_counts` and the dev-only view `lemma_pos`) restored
+  into `collocations_new` beside the live database: 84 s plus 8 s `ANALYZE`, swap use at
+  most 170 MB, slowest `/` 0.73 s, all 40 polls 200. All 25 tables, the indexes, the
+  constraints and the view equal a local restore of the same dump, by row hash.
+- **Pre-check:** the new backend image (`f3ace44`) ran read-only against
+  `collocations_new` on the VM; three answers byte-identical to dev. No lookup counted.
+- **Swap:** 00:50:42 UTC, backend down 5.6 s; `usage_counts` equal (10 rows, sum 633); the
+  same three answers identical over the public URL. `words` 716,464; lemma
+  *Bundesverfassungsgericht* 273 (the word form 214; 17 in the old database).
+- **With it:** the backend with the usage-kind fix (`KIND_OF_CHECK`). Rollback image
+  `german_collocations-backend:pre111`. The migration, loader and frontend images were not rebuilt.
+- **Way back:** `collocations_old` stays (with the dump) until 2026-12-08 at least; its
+  removal needs the user's approval. Free disk 5.7 GB.
+- **Not checked:** other pages in a browser.
+
+**What it corrects.** #79's frequency groups and #110's `words` figure describe the old
+database. #79's floor table has not been re-measured; pair counts were right.
+
+**#71 baseline restarts at the switch (the user, 2026-12-01).** It counts from 2026-12-01
+UTC: that day had no counts before the swap, and 2 of its `word_page` are the swap's checks.
+The days to 2026-11-30 measured another app. The gate is 2 to 4 weeks on: 2026-12-15
+to 2026-12-29. Use `WHERE day >= '2026-12-01'` in the #72 query.
+
+---
+
+<a id="113"></a>
+## 113. A corpus load builds a whole new database; every table is filled through one module (supersedes the operator TRUNCATE of #54 and #56, amends #111)
+
+**Date.** 2026-12-01. Branch `backend-feature-table-loading`. Number 112 is kept for
+adverb + verb. Design: `docs/superpowers/specs/2026-12-01-deepening-design.md`, 1.
+
+**Problem.** Fourteen loader scripts repeated the same stream, batch and insert code, each
+with its own rule for bad rows; the order was prose. #111's guards left a hole: after
+`TRUNCATE words ... CASCADE`, `lemmas` and `lemma_collocations` survive, because no foreign
+key reaches them, so the mix could come back with every guard green.
+
+**Decision.**
+- `load-corpus` builds a new database beside the live one: migrations, the 15 corpus
+  tables, the 8 tables of the other sources, in the order of `CORPUS_STEPS`. Only
+  `usage_counts` is carried over. A failure, Ctrl-C or `docker stop`
+  drops what it created; only SIGKILL leaves it, without its row. The row in
+  `corpus_loads` (package, sha256 of each file; migration 027) is written last.
+- Laptop only: the service is not in `compose.prod.yml`. Production gets a dump **without
+  `usage_counts`** (the carried counts are the laptop's) and a swap of names, as in the #111
+  repair. Check the `corpus_loads` row before the swap.
+- `loadTable` holds the rules: a malformed line, a duplicate key or a row without its word
+  or lemma stops the load. Limits where rows are expected to miss, measured: 2 % for
+  `word_pos` (1.48 %) and `word_lemma` (1.55 %), 0.1 % for the adjective files (0.03 %).
+- `assertOnePackage` compares token totals (within 5 %), because the files of a smaller package
+  pass the limits: their words are a subset. Every adjective pair needs an example and back.
+- The six table loaders still run on a live database, one transaction each, through
+  `replaceTables`. Their 1 % limit on malformed lines is 0 now (measured: none).
+- The eight old corpus scripts, their services and #111's guards are gone.
+
+**Checked.** The old scripts and `load-corpus` each built a 1M database. Against dev by row
+hash, ids compared by text: 14 of 15 corpus tables and the 8 others are equal for both. The
+15th, `lemma_dominant_pos`, differs from dev in 5,358 rows, all ties (same count and
+share, both tags at the top), in the old build as in the new one. `load-corpus` takes 94 s and 934 MB of
+peak memory.
+Refused, with nothing left behind: 100K words with 1M files, a missing file, an
+existing target, the live database as target.
+
+**Not caught.** A file cut short by under about 5 % of its tokens, unless a manifest counts its
+lines. `sentence_simplicity.tsv` of another package with as many sentences: ids run from 1 in
+every package, so the scores fit and the examples are ranked wrongly. The token shares are
+measured on one package; a package of another year may need new values and fails until then.
+
+**Ties.** `lemma_dominant_pos` got its tie-break with #114. `word_dominant_lemma` keeps none
+(the user, 2026-12-01): 8,272 tied words, it reproduced in both loads, and a rule would reach
+more pages (`lemma_id` changes 258 words).
+
+**Deploy.** Migration 027 (an additive, empty table) and the loader images. No backend or
+frontend change.
+
+---
+
+<a id="114"></a>
+## 114. Tied tags of a lemma go alphabetically, so a load repeats (amends #44, #113)
+
+**Date.** 2026-12-01. Branch `backend-bug-dominant-pos-tie`.
+
+**Problem.** For 10,530 lemmas two or more tags have the same top count. `DISTINCT ON` then
+keeps whichever the plan delivers first: two loads of the same files differ in 5,358 lemmas.
+
+**Decision (the user).** `ORDER BY lemma_id, count DESC, pos`. It works from the next corpus
+load on; no migration changes the rows of a running database.
+
+**Effect against today's dev and production data.** 966 lemmas change, 13 of frequency 20 or
+more. No share is above 0.5, so the word page (80 %) does not change. In the suggestions 772
+lemmas get another word class, 8 of them of frequency 20 or more. Most (518) go from name to
+noun, because "NOUN" sorts before "PROPN": a name then ranks with the nouns instead of last.
+The tag counts cannot tell which is right. "Name first" would change 7,497 lemmas.
+
+**Checked.** A full 1M load: 966 rows of `lemma_dominant_pos` differ from dev and every
+tie is alphabetical; the 14 other corpus tables are equal; no compound is stale. A unit test holds the
+`ORDER BY`. No small database made Postgres shuffle ties, so no database test can fail
+without the rule, and there is none.
+
+**Deploy.** None: loader code for the laptop.
+
+---
+
+<a id="115"></a>
+## 115. One list describes the word page; compounds count in the announcement (extends #104)
+
+**Date.** 2026-12-01. Branch `frontend-feature-word-page-groups`. Candidate 2 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** The page, the jump strip and the announcement each derived the groups themselves,
+in six helpers and two components. They had drifted: the strip listed the compounds, the
+announcement did not count them.
+
+**Decision (the user).**
+- `lib/wordPage.ts` turns the response into one list of groups (order, names, rows, counts,
+  first open chip). `Word.tsx` walks it, so a group that is not in the list cannot appear. The
+  home page's sample uses the same groups. The API is unchanged.
+- Every listed group is announced. Compounds are still no partners: they do not count for
+  "thin" or "no partners".
+- A page with compounds and **no** partners keeps "keine Partner gefunden" (2 of 620 pages with
+  compounds in the sample: *Macher*, *Inspektion*): a count would contradict the page, which
+  says nothing was found.
+- The announcement says "8 Gruppen", no longer "8 Gruppen mit Partnern": one of them may be the
+  compounds, which are no partners.
+- A pair is reflexive when the API says so, not when its chip contains "sich".
+
+**Measured.** 6,885 words looked up in process (all lab verbs, all compound heads, the 3,000
+most frequent lemmas): `reflexive` equals the chip text on all 23,254 pairs of 2,954 verb pages.
+
+**Checked.** Old and new build on 39 saved responses, the home page and a not-found page: the
+production build's DOM after loading, after each of 1,019 chip clicks and after each jump, plus screenshots at
+1100 and 390 px. Only the announced count differs, on pages with partners and compounds; bare wrapper
+`<div>`s are ignored. (The shorter wording came after this comparison.) Screenshots are equal up to 1 of 255 grey levels, the noise between two
+runs of the old build.
+
+**Tests.** 30 tests of the finished page, 11 of them on real trimmed responses, replace the 29
+of the six helpers and one of `wordClass.ts`. Obsolete, because what they tested is gone: that a
+block's React keys differ (2), that a chip's text makes it reflexive (the API field does), that a heading part is marked as the noun (its colour went with #103), `openGroupChip` and
+`openAfterClick` (one `useState` per group now), and `partnerSection` in `wordClass.ts` (the
+strip has had no colours since #103).
+
+Two refetches of one word with different data (a load in between) were tried in the browser: one
+chip stays open, as before. The reviewer compared 20,000 random responses (markup), dark mode,
+320 px and the keyboard on the code before that last fix: no other difference.
+
+**Not caught.** The clicks and the rendering have no test in the repo (a component that opens
+nothing, or `Word.tsx` announcing another count, passes `npm test`); the comparisons above were
+one-offs. Screenshots are in light mode and cut at 2,400 px.
+
+**Deploy.** Frontend only.
+
+---
+
+<a id="116"></a>
+## 116. One adjective rule for both readers of a word class; only the page asks for 80 % (keeps #36, #79, #85)
+
+**Date.** 2026-12-01. Branch `backend-feature-word-class`. Candidate 4 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** The word page and the suggestions each wrote out #79's adjective rule with its own
+copy of the thresholds, and the suggestions added `pos IN ('ADJ', 'ADV')`. They also differ in
+something no one had given a reason for: only the page asks for a dominant tag of 80 % (#36).
+
+**Decision (the user).**
+- `adapters/postgres/wordClassSql.ts` holds the rule and both thresholds; both queries use it.
+- The `pos` condition goes. It cannot matter: with ADJ and ADV together at 80 %, one of them has
+  at least 40 % and any other tag at most 20 %.
+- The 80 % stays on the page and off the suggestions. A page group is a claim about each word in
+  it; a suggestion's label only tells entries apart, and *wohnen* would lose its label.
+
+**Measured (dev).** Of 29,829 lemmas that meet the rule, 0 have another dominant tag. With
+frequency 20 or more, suggestions can name a class for 1,351 nouns, 1,268 names, 331 adjectives
+and 280 verbs that a page puts under "Sonstige". (The design's 1,401 / 1,292 / 344 / 311 also
+counted lemmas without a word of their own, which are not suggested, and no auxiliaries.) Whether
+they deserve better is for the roadmap.
+
+**Checked.** The word pages of the 4,000 most frequent lemmas and the suggestions (limit 50) for
+their 7,145 prefixes of 2 to 5 letters, before and after, by hash: equal, the order of partners in
+a page ignored. *neu* and *neue* also differ between two runs of the old code: *Funktion* and
+*Staffel* tie for the tenth place, and the query has no tie-break. A database test holds both
+readers to the rule and to their difference; its case with an impossible dominant tag failed
+before the change. The reviewer's check: the old and the new CASE agree on all 528,192 lemmas.
+
+**Deploy.** Backend only, no migration.
+
+---
+
+<a id="117"></a>
+## 117. A verb-noun relation is described in one place per side (extends #60, #107)
+
+**Date.** 2026-12-01. Branch `backend-feature-relation-traits`. Candidate 3 of
+`docs/superpowers/specs/2026-12-01-deepening-design.md`.
+
+**Problem.** What a relation means was spread over `=== "obl"` and `!== "nsubj"` comparisons. #107
+had to find each of them. Adding a fifth relation to the type gave four compile errors, all in
+the page's labels: the server compiled and would have worded and filtered it like an object.
+
+**Decision (the user).** One `Record<VerbNounRelation, …>` per side, sharing only the names:
+- server, `domain/relationTraits.ts`: wording, the noun on a verb page's chip, #102's PMI filter;
+- page, `lib/relationTraits.ts`: strip name, heading, whether the check knows it (tied to the
+  check's own type); its order is the page's and that of the check's example phrase.
+
+A fifth relation now fails to compile in both, and the code asks for the trait, not the name. The
+page's half shows in `npm run build -w frontend`, not in the root `typecheck`.
+
+The images strip types and never compile, so rows can meet code that does not know them (a load
+before the deploy, a rollback after it). Such pairs are left out and the rest of the page stays;
+before, they were worded like objects.
+
+**Left out.**
+- The check, as agreed: it asks the store for one relation at a time and decides between them,
+  and traits would hide that. Only its hint (shown or not, and which phrase) uses the page's traits.
+  The card words an unknown checked relation like an object, and that still compiles.
+- The usage kind stays in `CountingUseCases.ts` (the user, 2026-12-01). The design lists it with the server's traits,
+  but it is keyed by what can be checked (with `amod`, without `nsubj`) and already fails to
+  compile for a new one; in the domain it would depend on a port.
+- `RELATIONS` in `labVerbPairsTsv.ts` and the table's CHECK: the loader is another package, and
+  both refuse an unknown relation loudly.
+
+**Checked (dev, old against new code).** `toVerbNounPairs` on all 106,476 lab pairs, from both
+sides (1,584 passive and 679 Wendung results among them), and chips and phrases for every pair
+under every relation: 0 differences. Store, page groups and check example for all 15,421
+noun and verb pages with pairs: 0 differences. The #115 browser comparison (41 pages, 1,019 clicks, 82
+screenshots): no difference at all.
+
+**Deploy.** Backend and frontend, no migration; either order works, the API is unchanged.
+
+### Follow-up: deployed to production (2026-12-01, #113 to #117)
+
+`58002f3` with #113 (migration 027 and loaders), #114, #115, #116 and #117. Production was at
+`f3ace44`, its frontend image at `69840a5`. Built `migrate`, `backend`, `frontend` (images 10:49 to
+10:51 UTC); images of the old state kept as `:pre117`. Migration 027 applied, 27 in all,
+`corpus_loads` empty. Restarted `backend` and `frontend` only, with `--no-deps`; the database
+container was not touched. Outage at most 14 s (start of `up` 10:51:42, backend answered 10:51:56).
+No data was loaded; `words` 716,464 and `lab_verb_pairs` 106,476 before and after.
+
+Checks: both containers run the new images, 0 restarts, no error in the log; `/` 200, *Entscheidung*
+200 with *treffen* and byte-identical to the same lookup on dev, `zzzqqq` 404, the check 200, `checkable`
+and `startsOpen` in the served bundle (neither was in the old one), *Entscheidung* in a browser with all
+seven groups. Not checked: other pages in a browser on production.
+These checks made 3 lookups and 1 check in the #72 counts, which rose from 660 to 664.
+
+**Way back.** `docker tag …:pre117 …:latest` for backend and frontend, then `up -d --no-deps --no-build`
+(not tried). Migration 027 adds only an empty table, which the old code ignores.
+Free disk 4.8 GB of 25 (5.7 before): the build cache and the `pre117` images.
+
+---
+
+<a id="118"></a>
+## 118. Tied partners: the more frequent first, then alphabetical (extends #44, #54)
+
+**Date.** 2026-12-01. Branch `backend-feature-partner-tie-break`.
+
+**Problem.** The two partner queries ranked by share (adjective + noun) and logDice (neighbours) and
+said nothing about ties, so Postgres decided who made the ten, and could decide differently on the
+next request (*neu*: "Funktion" or "Staffel"). Of 28,399 lemmas with frequency 20 or more that a
+page can be opened for, 15,158 have such lists and **892 have a tie at the cut**; 889 of those 893
+lists are adjective + noun. The count at the cut is 4 in the median and the minimum, 3, for 360.
+
+**Decision (the user).** Ties: the more frequent partner first, then alphabetical. Alphabetical alone
+was the simpler candidate, "rarer first" the third. On 20 of the most frequent headwords "rarer
+first" brought up broken lemmas (*heikl*, *Freitagmorg*, *Buhrufen*); the first two agree on 226 of
+the 893 lists. It is not always better: *direkt* loses "Demokratie" to "Folge", *Stadt* gets "wichtig".
+
+- Adjective + noun: the partner's `lemma_frequency`, which is joined in. A partner without a
+  row comes after those with one. Of the rows that reach the count floor of 3 that is 144 on the
+  adjective and 220 on the noun side: many broken or inflected lemmas (*Wendunge*), but also real words
+  (*Update*, *Drohnen*), which rank last for a gap in the data, not because they are rare. The prototype I measured first had them in front (Postgres' default for
+  DESC): 60 pages differ from it.
+- Neighbours: the pair count. At equal logDice a higher count means a more frequent partner, so no join
+  (0 exceptions in 56,234 tied pairs).
+- `word` is the alphabetical rule. `left_lemma_id` decides only for a pair seen equally often in both
+  directions (2,263 pairs with a count of 3 or more), `r.section` only between sections.
+
+**Checked (dev).** All 28,399 lemmas, old against new: 25,472 unchanged, 2,245 change only the order,
+682 change partners (681 in the reviewer's run: the old side is unstable). On every changed page the
+scores are the same multiset, so only tied partners moved. No field outside the partner list changes,
+and two lookups in a row always agree. **Side effect:** on 74 pages the same examples of a partner come
+in another order, which is still left to Postgres: the final sort loses the order by sentence id (#47).
+The whole lookup is no slower on average (reviewer, order alternated: 21.3 ms both). The adjective + noun
+query alone costs one index probe per partner: *neu*, the worst case with 1,550, 9.6 to 12.3 ms warm and
+47 % more buffers; *Entscheidung* 0.7 to 1.1 ms. Cold cache on the VM was not measured.
+The sort keys tightened after the review (`left_lemma_id` alone, `r.section`) change nothing a page
+shows in the two queries of the 3,000 most frequent lemmas.
+
+**Not changed.** The three examples of an adjective + noun pair are picked without an order
+(`LIMIT 3`), as before; they are not partners. Lab pairs already have an order.
+
+**Deploy.** Backend only, no migration, no data load; the API is unchanged. It changes what learners
+see on about 700 of 15,158 pages with lists (2,245 more only in order).
+
+### Follow-up: deployed to production (2026-12-01, #118)
+
+Merged as `e9cd387`. Production was at `58002f3`. Built and restarted `backend` only (image 11:33:01
+UTC, old one kept as `:pre118`, way back not tried); the ids and start times of `db`, `frontend` and
+`caddy` are unchanged. Down at most 14 s (`up` 11:33:02, backend answered 11:33:16). No migration, no load.
+Timed before, on the VM with a warm cache: adjective + noun query for *neu* 32 to 45 ms, *Entscheidung*
+about 2 to 3 ms; the neighbours query for *neu* about 230 ms, unchanged.
+Checks: `/` and suggest 200, `zzzqqq` 404, *Thema* equal to the same lookup on dev ("bestimmt" instead of
+*heikl*). 1 lookup of mine in the #72 counts (664 to 665). No browser check on production.
+
+---
+
+<a id="119"></a>
+## 119. A partner's examples: shorter first, four words or fewer last (extends #47, #50)
+
+**Date.** 2026-12-01. Branch `backend-feature-example-order`.
+
+**Problem.** Postgres decided in which order a partner's up to three sentences appear: the final sort
+loses the order by sentence id (#47). For neighbours that order would be stable but is only corpus order:
+the simplicity ranking (#50) chooses their examples at load time and is not stored. For adjective + noun
+it **is** stored: the extractor writes best first, so `adjective_attribute_examples.id` is the rank (all
+82,284 pairs with two or more), and main mostly showed it (first = simplest for 98.5 %, by review).
+
+**Decision (the user).** The same three sentences, the shorter first, those of four words or fewer last.
+Candidates on 41,255 partners of the 3,000 most frequent lemmas: by sentence id (median first example
+86 characters, as before), shorter first (66, but 3.0 % of four words or fewer: "Na junger Mann!"),
+the three shortest of all (62, but 5.0 %, and 11,116 partners get other sentences), shorter first
+with a floor of 3, 4, 5 or 6 words (66, 67, 68, 71). The floor of 4 leaves 0.1 %.
+
+`domain/exampleOrder.ts`, applied in `mergeSections`: no SQL changes, the order is the same on every
+request. Length in characters stands for the simplicity score. Lab pairs keep their rank (#60).
+
+**Adjective + noun too (the user, 2026-12-02).** The choice above was made while I said that no ranking
+was stored, and "by sentence id" mixed the two kinds. Corrected, the user had three options: length for both
+(A), the stored rank for adjective + noun (B), or B with fragments last (C), and chose A, on the reviewer's
+reading below rather than the figures. First example of all shown partners with two or more (review):
+
+| | neighbours, main | branch | adj. + noun, main | branch |
+|---|---|---|---|---|
+| the simplest by #50 | 36.9 % | 67.0 % | 98.5 % | 66.5 % |
+| two or more clauses | 14.9 % | 8.9 % | 2.1 % | 8.2 % |
+| over 20 words | 16.6 % | 2.5 % | 8.3 % | 2.4 % |
+
+44 changed first examples, the reviewer's own random sample: adjective + noun 12 better, 6 same, 4 worse;
+neighbours 9, 10, 3.
+
+It is not always better: *Rolle* + *groß* gets "Teig aufrollen und in zwei gleich große Rollen
+teilen." (another sense of *Rolle*), *stark* + *Leistung* a headline, and broken corpus sentences are
+often short ("Nicht nur die CSU, sondern auch äußerten scharfe Kritik."). The floor also puts some good
+short sentences last ("Es gibt gravierende Unterschiede."; at least 196 partners, 17 of them behind one of
+over 20 words). Verb pages: forms with equal counts in the Formenzeile follow the examples' order
+(`verbForms.ts`), which changes 3 of 1,410 pages.
+
+**Checked (dev).** All 28,399 lemmas of #118, main against branch: 11,745 pages change, 28,321 of 58,359
+partners with two or more examples get another first one. No page gets other sentences, words, scores
+or partners; lab pairs are unchanged; two lookups in a row always agree. First example: median 86 to 71
+characters, over 20 words 11.5 % to 2.4 %, four words or fewer 1.6 % to 0.1 %. Lookup 10.9 ms both.
+
+**Test changed.** "up to 3 examples, with the surface words" (#44, #45) expected one sentence first; it now
+checks all three with their words, in the new order.
+
+**Not changed.** Which three sentences are chosen. For neighbours the choice is not strictly defined where one
+sentence matches through two surface pairs (`ORDER BY s.id`); one shown pair (*Spiel* + *drei*), same sentences
+either way. A later corpus load could store the #50 score for neighbours too. Whether production's ids are in
+rank order was not checked; check before ordering by them.
+
+**Deploy.** Backend only, no migration, no load; the API is unchanged.
+
+---
+
+<a id="120"></a>
+## 120. A second app on a subdomain through this Caddy: collocation-cards, the only coupling
+
+**Date.** 2026-12-02. Branch `backend-feature-cards-subdomain`.
+
+**Problem.** collocation-cards (a separate repository: German notes turned into cloze cards) needs a public
+address on the same 1 GB VM. A second reverse proxy would need ports 80 and 443, which this Caddy owns, and a
+second Postgres would cost memory the VM does not have.
+
+**Decision.** One new block in the `Caddyfile`: its own subdomain, `/api/*` to `cards-backend:3000`, the rest to
+`cards-frontend:80`. The cards containers join this project's network (`german_collocations_default`, declared
+external in their own `compose.prod.yml`) so Caddy can reach them by name. The cards database is a second
+database and role (`cards`) inside the existing `collocations-db`. This block is the only coupling between the
+two apps: no code, table or data of this app is shared or changed.
+
+**Why.** No extra memory for a second proxy or a second database server; the cards containers have hard limits
+(`mem_limit`) and are checked before the first deploy.
+
+**Risk.** Reloading Caddy affects the live site. Always validate the `Caddyfile` first
+(`caddy validate`), and reload, not restart. A wrong block is removed by deleting it and reloading again.
+Shared Postgres means a heavy cards query can slow this app; the cards stack can be stopped without touching
+this one.
+
+**Deploy.** `Caddyfile` only, no migration, no load. The hostname in the block is a placeholder until the user
+chooses the FreeDNS name; replace it before merging.
+
+---
+
+<a id="121"></a>
+## 121. Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
+
+**Date.** 2026-12-03. Branches `backend-feature-noun-declension`, `frontend-feature-declension-table`. Spec
+`docs/superpowers/specs/2026-12-03-noun-declension-design.md`, probe `...-noun-declension-probe.md`.
+
+**Problem.** A learner writing a sentence has to put a noun into the case the sentence needs (*mit meinem Auto*,
+*des Mannes*, *den Kindern*, *den Herrn*) and the page shows only the article (#69), the genitive and the plural
+(#101). The n-Deklination (*der Student, den Studenten*) is the case where a wrong guess is most likely.
+
+**Decision.**
+- **Table.** `noun_declensions` (migration 028, additive): `noun` primary key, four singular cells NOT NULL, four
+  plural cells NULL together for a singular-only noun. Bare forms; the article and *mein-* are added by the frontend.
+- **Extractor** (`tools/noun-forms/declension.py`, a flag of `extract_noun_forms.py`; offline, laptop). Wiktionary
+  stores each case as a top-level form with exactly two tags and an `article`; Flexion-table rows add nothing and are
+  ignored. Cells are checked, never extended: the genitive must equal the live #101 genitive, the plural must be
+  listed, and the dative plural must pass the grammar check (a plural ending in *n, s* or a vowel other than *e*
+  stays, otherwise add *n*; 18 foreign plurals such as *Euro, Lexika* had failed the first, narrower check). Where a
+  rule does not fit, no row or no plural cells: a wrong form costs more than a missing one. Nouns made from
+  adjectives (any form with "Deklination" in `raw_tags`) get no row. Variants side by side (*Nachbarn / Nachbar*)
+  are resolved by the genitive-led rule.
+- **Output.** `data/noun_declensions.tsv`, 6,276 rows: 5,469 full and 807 singular-only (799 no plural, 3 feminine plural
+  equals singular, *Latte, Wiesn, EM*; 3 dative-plural mismatch, *Gelb, Rot, Quiz*; 2 plural not
+  listed, *Scheck, Städtetag*). Not a row: 382 = 374 (no entry of the app's gender) + 5 adjectival
+  (*EU-Außenbeauftragte, Integrationsbeauftragte, Schwangere, Alternative, Gläubiger*) + 1 unknown genitive + 1
+  mixed dative mismatch + 1 space in a form; 6,276 + 382 = 6,658 targets. The probe counted 6,277 of 6,658 (94.3 %); the
+  1-row gap is one more exclusion in the shipped extractor and is accepted.
+- **Loader.** `load-noun-declensions` (shared loader of #113, in both compose files, `profiles: ['manual']`).
+  `load-noun-forms` is not touched.
+- **API.** `declension` on the lookup response (`{ singular, plural }`, plural null when singular-only), noun pages
+  only, one primary-key lookup keyed like the noun forms; null where the table has no row.
+- **UI, variant B.** A "Deklination" section under the headword, closed by default. Each cell shows the definite
+  article and *mein-* forms; the *mein-* ending is red and bold wherever it is non-empty (also in the nominative: *meine Frage, meine Autos*),
+  and the noun's own ending where it goes beyond the nominative of its column. Open by
+  default, with an "n-Deklination" label, for masculine nouns whose accusative differs from the nominative. A second
+  plural from #101 is shown as "auch: X" (*Bank: Banken, auch Bänke*); the note under the table says *kein, dein, sein, ...* go
+  like *mein*. Impressum: "Deklinationsformen" and "Kasusformen" added to the Wiktionary sentences.
+- **Rulings recorded.** (1) Very long compounds may break between determiner and noun and hyphenate inside the noun
+  at 375 px: no sideways scroll, as for the headword. (2) The cell font is 16 px, not the mockup's 19 px.
+
+**Checks.**
+- **Probe** (2026-12-03, kaikki dump of 2026-10-30): table in the probe file; no live #101 genitive missing from
+  the dump; dump and `noun_forms` agree on every row that gets a table.
+- **Spot-check through the API, 28 headwords: 28/28 correct**, every cell: *Auto, Tisch, Mann, Frau, Kind, Herr,
+  Student, Junge, Name, Herz, Gedanke, Buchstabe, Glaube, Wort, Bank, Mutter, Zimmer, Euro, Museum, Entscheidung,
+  Frage, Nachbar, Bauer, Mensch, Kunde, Medium, Montag* (no plural cells), *Alternative* (no table). E.g. *Herr*
+  Herr/Herrn/Herrn/Herrn, Herren x4; *Herz* Herz/Herz/Herzen/Herzens; *Name* Name/Namen/Namen/Namens; *Wort* dative
+  plural *Worten*; *Mutter* Mütter, *Müttern*; *Euro* Euro x4 in the plural.
+- **Rule comparison** (one-off script, approach 2 of the spec, not committed). The eight forms derived by rule from
+  `noun_forms` and the gender (strong: genitive from the line; weak: *-(e)n* in the three oblique singular cells;
+  mixed: *-ens* genitive with *-en* accusative and dative; feminine unchanged; plural nominative = accusative =
+  genitive; dative plural by the grammar rule) against `noun_declensions`: 6,270 of 6,276 agree. The 6 that differ
+  are the same 6 the extractor refuses the plural of (*EM, Gelb, Rot, Quiz* fail the dative-plural check; *Scheck,
+  Städtetag* have no listed plural): rule limits, not extraction errors. All 6 read. The 195 feminine lab nouns
+  without a #101 row are singular-only and agree trivially. Wiktionary's cells and the independent rule agree
+  where they overlap, which is the evidence that the cells were read correctly.
+- Checks: `npm test`, `typecheck`, `test:db -w backend`, frontend lint and build, noun-forms `unittest` (57): green.
+
+**Side findings, not fixed.** (1) The live #101 line for *Latte* shows the plural *die Latte*: wrong, it should be
+*Latten*. The first version of the table copied it and the dative rule passed because *Latten* is listed, so one column
+mixed two lexemes. The extractor now gives a feminine noun whose live plural equals its singular a singular-only row
+("singular: feminine plural equals singular": *Latte, Wiesn, EM*); the table shows *Latte* singular-only. The #101 data
+is left for its own fix. (2) The live #101 line for *Gläubiger* shows the plural *Gläubige*: that is the plural of
+*der Gläubige* (believer); the creditor's plural is *Gläubiger*. A #101 data bug (an override or an entry/gender
+check), left for its own fix. The declension table is not affected: *Gläubiger* is excluded as adjectival.
+
+**Deploy.** Copy `data/noun_declensions.tsv` to `data/` on the VM, then
+`docker compose -f compose.prod.yml --profile manual build migrate load-noun-declensions backend frontend`, then
+`docker compose -f compose.prod.yml run --rm migrate`, then
+`docker compose -f compose.prod.yml run --rm load-noun-declensions`, then the agreement check, which must print 0
+(the frontend also hides the table where it fails, but fix the data):
+`SELECT count(*) FROM noun_declensions d JOIN noun_forms f USING (noun) WHERE (f.genitiv IS NOT NULL AND f.genitiv <> d.gen_sg) OR (d.nom_pl IS NOT NULL AND split_part(f.plural, ' / ', 1) <> d.nom_pl);`
+(dev DB after the final load: 0), then
+`docker compose -f compose.prod.yml up -d`, then verify `StartedAt` of backend and frontend against the image
+build time (CLAUDE.md, failure class 1). `load-noun-forms` is **not** run.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `2f65f69` (`frontend-feature-declension-table`), previous live
+commit `d03e9ec`. `data/noun_declensions.tsv` copied to the VM (6,276 lines).
+Built `migrate`, `load-noun-declensions`, `backend`, `frontend`; migration
+`028_add_noun_declensions.sql` applied; `load-noun-declensions` loaded 6,276
+rows (940 of 7,216 lab nouns have no declension). `load-noun-forms` was not
+run. The agreement check returned 0. `up -d` then restarted backend
+(08:40:09Z) and frontend (08:40:08Z), both later than their image builds
+(08:39:29Z, 08:39:41Z). Checks: `/` 200; Entscheidung 200 with `treffen`;
+`zzzqqq` 404; `/api/check?q=Sport machen` 200; Student akkusativ
+`Studenten`; Auto genitiv `Autos` and plural dativ `Autos`; Latte plural
+null; treffen declension null; served bundle contains "Deklination".
+Smoke requests: 7 lookups and 1 check.
+
+<a id="122"></a>
+## 122. Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
+
+**Date.** 2026-12-03. Branch `backend-bug-noun-plural-overrides`. Fixes the two
+side findings of #121.
+
+**Problem.** The #101 line showed a wrong plural for two nouns, and the
+learner saw it on the page: *des Gläubigers · die Gläubige* and *die Latte*
+as the plural of *die Latte*. Both come from a second Wiktionary entry of the
+same word that carries another lexeme's plural, which the corpus rule then
+picks:
+
+- *Gläubiger* (creditor, invariant plural *Gläubiger*) has a second entry with
+  the forms of *der Gläubige* (believer). Its plural *Gläubige* (65 hits) is a
+  non-singular candidate over the invariant share of *Gläubiger* (104 hits),
+  so it wins.
+- *Latte* (bar, plural *Latten*) has a second entry for the coffee (*der/die
+  Latte*, plural *Latte*). *Latten* has 4 hits against 128 for *Latte*, under
+  the 10 % invariant share, so the invariant plural wins.
+
+**Decision.** Two entries in `NOUN_OVERRIDES` (`tools/noun-forms/
+extract_noun_forms.py`), each with its reason in a comment and a test on the
+real entry shapes and counts (`test_glaeubiger_and_latte_overrides`; the size
+test is now 23): *Gläubiger → Gläubiger*, *Latte → Latten*. A general rule
+(skip a second entry's forms) was not taken: two known cases, and an override
+list is the #101 mechanism for exactly this.
+
+**Regeneration.** `noun_forms.tsv` was regenerated from the re-downloaded dump
+(2026-10-30, the one behind #121) rather than patched by hand. Against the
+live file the only changes are the two fixes and **19 added nouns** that have
+an article in `lab_noun_genders` but had no row yet (the lab export of
+2026-11-30 is newer than the #101 run): *Adelsgeschlecht, Bewässerung,
+Deportation, Friedensplan, Glaubensgemeinschaft, Hauptausschuss, Igel,
+Infektionsrate, Klischee, Logik, Qualitätssicherung, Rechtsprechung,
+Reichstag, Repräsentation, Schwerpunktthema, Strafverfolgung, Straßenverlauf,
+Verhinderung, Verschleiß*. All 19 read by hand: correct. No existing row
+changed otherwise; `adjective_forms.tsv` is byte-identical. 6,089 → 6,108 rows.
+
+`noun_declensions.tsv` was then rebuilt from the corrected file (#121 rules
+unchanged): 6,276 → 6,285 rows. *Latte* now gets a full table (*Latten* in
+all four plural cells; the #121 rule "feminine plural equals singular" no
+longer fires). 8 of the new nouns get tables; 11 feminine nouns that were
+singular-only gain their plural cells (*Bewässerungen, Logiken, …*).
+*Gläubiger* still gets no table: one of its entries carries adjectival forms,
+so #121 excludes it (the safe side). Agreement check on the dev DB: 0.
+
+**Deploy.** Copy `data/noun_forms.tsv` and `data/noun_declensions.tsv` to
+`data/` on the VM, then
+`docker compose -f compose.prod.yml --profile manual build load-noun-forms load-noun-declensions`, then
+`run --rm load-noun-forms`, then `run --rm load-noun-declensions` (in this
+order: the declensions agree with the new forms), then the #121 agreement
+check (must print 0). No migration and no backend or frontend change, so no
+`up -d` is needed.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `b3ef3cd` (`backend-bug-noun-plural-overrides`), previous live
+commit `2f65f69`. Data-only deploy: `data/noun_forms.tsv` (6,108 lines) and
+`data/noun_declensions.tsv` (6,285 lines) copied to the VM after backing up the
+old files as `*.bak-20261203` in `data/`. Built `load-noun-forms` and
+`load-noun-declensions`; `load-noun-forms` loaded 6,108 rows (1,108 of 7,216 lab
+nouns without forms), then `load-noun-declensions` loaded 6,285 rows (931
+without a declension). No migration, no backend or frontend rebuild, no
+`up -d`. The agreement check returned 0. Checks: Gläubiger plural `Gläubiger`,
+declension null; Latte plural `Latten`, declension plural dativ `Latten`;
+Igel genitiv `Igels`, declension plural dativ `Igeln`; Student declension
+singular akkusativ `Studenten`. Four lookups made for the checks.
+
+<a id="123"></a>
+## 123. The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
+
+**Context.** Five learner personas tested the app (2026-12-03). The
+check's verdicts were the biggest trust problem. "✗ Nicht typisch" fired for
+any verb–noun pair the lab does not list, and a small noun lists few: *mit
+dem Vermieter reden*, *den Aufenthaltstitel verlängern* and *sich für Sport
+interessieren* were all "wrong". Each also got a "Besser" that changed the
+meaning (*sich mit dem Vermieter einigen*, *beantragen*, *für den Sport
+begeistern*). Every listed pair got "✓ Üblich", however weak: *Sport
+spielen* (PMI 0.82, 5 uses where 2.8 are expected by chance). "Noch
+häufiger" offered *seinen Vertrag verlängern* after *einen Vertrag
+schließen*. #109: a wrong verdict costs a learner more than a missing one.
+
+**Decision.** A fourth verdict, `notConfirmed` ("Nicht bestätigt"), for the
+obj, dat and obl checks; the adjective check (#74) is unchanged.
+
+- **Chance.** #102's columns give each pair's expected count:
+  `pair_freq / noun_share` is the noun's total in the relation (per
+  preposition for obl), and `noun_share / 2^pmi` is the verb's share
+  (constant over a verb's rows in one relation, checked locally: relative
+  spread below 1 %). Expected = noun total × verb share. One new store query,
+  `findVerbShare(relation, verb)`, one row through `idx_lab_verb_pairs_verb`;
+  the pair queries also return `pair_freq`, `noun_share` and `pmi`.
+- **✓ Üblich** needs a listed pair with PMI ≥ 1 (`MIN_USUAL_PMI`), twice its
+  chance frequency; a NULL PMI (old loads) still counts. Listed below that:
+  `notConfirmed`. 3,721 of 43,246 local obj pairs (8.6 %) and 1,337 of
+  33,268 obl pairs are below.
+- **✗ Nicht typisch** for a missing pair needs a support verb (*machen, tun,
+  geben, nehmen, haben, bekommen, kriegen, bringen, stellen, setzen, legen,
+  halten, führen, treffen, ziehen, leisten, erteilen, finden*; not *gehen,
+  kommen*: "zu einem Freund gehen" is free) or at least 5 expected uses
+  (`MIN_EXPECTED_FOR_UNUSUAL`, the lab's own listing floor). Otherwise
+  `notConfirmed`; so is a verb form without a lab lemma (was `unusual`). A
+  verb listed with the noun under another preposition stays `unusual` (#76).
+- **Suggestions.** `notConfirmed` lists the noun's common partners, neutrally
+  ("Häufig mit *Vermieter*:"). "Besser" (unusual) and "Noch häufiger"
+  (usual) keep only partners that can stand in for the typed verb
+  (`sameMeaning`): the typed verb is a support verb, or the noun's own verb
+  (*eine Frage fragen* -> *stellen*). A missing pair with neither gets no
+  correction; the noun page under the card lists the verbs.
+- **Card.** Label "Nicht bestätigt", the phrase as typed (not struck), and
+  "Dazu finden wir in unseren Texten (Nachrichten, Wikipedia, Web) zu wenige
+  Belege. Das heißt nicht, dass die Verbindung falsch ist."
+
+**Not done, against the approved design.** The design named Wiktionary verb
+synonyms as a third "same meaning" source. In the spot check, the phrases
+they would have helped are now `notConfirmed` and list the common partners
+anyway (*mit dem Vermieter reden* shows *sprechen*), so no table was added.
+A shared base was tried and dropped in the spot check: *eine Wohnung
+suchen* offered *Wohnungen durchsuchen* (also *schließen/beschließen*,
+*kommen/bekommen*). The cost: *einen Vertrag schließen* loses "Noch häufiger:
+abschließen", *die Rechnung bezahlen* loses *begleichen*.
+
+**Spot check** (32 phrases, local 1M data, before/after). 10 changed:
+*Sport spielen* ✓ → Nicht bestätigt; *den Aufenthaltstitel verlängern*, *mit
+dem Vermieter reden*, *sich für Sport interessieren*, *die Entscheidung
+fallen* ✗ → Nicht bestätigt; *einen Vertrag schließen* and *unterschreiben*
+lose *seinen Vertrag verlängern*; *die Rechnung bezahlen* loses *Rechnung
+tragen*; *die Wohnung kündigen* and *eine Wohnung suchen* lose *vermieten*
+and *durchsuchen*. Unchanged: *Entscheidung, Termin, Kritik, Antrag
+machen*, *eine Frage fragen*, *einen Fehler tun* (✗, with *treffen,
+vereinbaren, üben, stellen, machen*), and the usual pairs.
+
+**Next** (increment 2 of the same design): a typed form the check corrects
+silently (*auf der Antwort warten* answers ✓ with *auf die Antwort*) is shown
+as a correction.
+
+### Follow-up: deployed to production (2026-12-03)
+
+Merge commit `53dc445` (`backend-bug-checker-verdicts`), previous live commit
+`b3ef3cd`. Built and restarted `backend` and `frontend` only (images built
+10:17 UTC, containers started 10:17:49 UTC, after their images). No migration,
+no data or loader change. Backend log of the last five minutes: no errors.
+Checks: `/` 200; `/api/collocations/Entscheidung` 200 with `treffen`;
+`/api/collocations/zzzqqq` 404; `Sport machen` usual; `Sport spielen`
+notConfirmed; `mit dem Vermieter reden` notConfirmed; `eine Entscheidung
+machen` unusual, first suggestion `Entscheidungen treffen`; `eine Entscheidung
+treffen` usual; the served bundle contains `notConfirmed` and `Nicht bestätigt`.
+Three lookups and five checks made for the checks. Two tests of the merge
+worktree failed on a missing `node_modules` there (`pg`); the same tree passed
+485/485 in the branch checkout.
+
+<a id="124"></a>
+## 124. The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
+
+**Context.** The learner personas of #123 found that a usual pair typed in the
+wrong case answered "✓ Üblich" and showed the lab's phrase underneath,
+without saying a word was wrong: *auf der Antwort warten* showed *auf eine
+Antwort warten*, *den Mann helfen* showed *dem Mann helfen*. A learner reads
+the ✓ and keeps the mistake. Increment 2 of the design approved with #123.
+
+**Decision.** A usual obj, dat or obl check carries `formCorrection: {typed,
+corrected, case} | null` (`CheckFormCorrection`); the card labels it "Fast
+richtig", strikes each wrong word, puts the right one after it, and says
+"Die Verbindung ist üblich, aber die Form stimmt nicht: *warten auf +
+Akkusativ*, also *auf die Antwort*." The adjective check (#74) is unchanged.
+
+- **Sources.** The matched pair's `phrase_case` (#108; set on 40,066 obj,
+  all 953 dat and 28,824 obl pairs), the noun's gender (`lab_noun_genders`,
+  #69) and its declension (`noun_declensions`, #121): `findNounGrammar`,
+  two primary-key lookups, only for a usual pair with a case.
+- **Rules** (`domain/formCorrection.ts`). The noun phrase is the noun with
+  the article or contraction directly before it and the preposition before
+  that. The learner's kind of article is kept (*der → die*, *einen →
+  einem*, *mein → meinem*; never *der → eine*), a contraction stays one
+  (*zur → zum*, *im → ins*), and the noun takes its case and number form
+  (*den Student → den Studenten*, *mit den Kinder → mit den Kindern*). No
+  correction when the form is right in some number, when the noun form is
+  not in the declension, when an adjective stands between article and noun
+  (its ending would need fixing too), for *ein* in the plural, or when no
+  contraction exists for the corrected article.
+- **Two-way prepositions** (*an, auf, hinter, in, neben, über, unter, vor,
+  zwischen*). The spot check found false corrections: *an die Wand hängen →
+  an der Wand*, *auf der Straße gehen → auf die*, *in der Luft fliegen → in
+  die* (which means "explode"). After a two-way preposition a form right in
+  either case passes, unless the verb governs the preposition in the pair's
+  case: one case has ≥ 90 % (`GOVERNED_MIN_SHARE`) of at least 50
+  (`GOVERNED_MIN_USES`) of the verb + preposition's uses over the whole
+  corpus, from #52's `verb_prepositions` (`findGovernedCase`, primary-key
+  range, 0.16 ms). Measured locally: *warten auf* 0.93, *sprechen über*
+  0.99, *teilnehmen an* 0.98, *leben in* 0.99 govern; *hängen an* 0.83,
+  *gehen auf* 0.82, *fliegen in* 0.65, *gehen in* 0.59 do not. *denken an*
+  (0.76, the tagger counts *an dem Tag*) loses its correction: the safe side.
+  If `verb_prepositions` is empty, nothing is governed and two-way
+  corrections happen only for forms wrong in both cases.
+
+**Spot check** (local 1M data). 36 phrases with right and wrong forms: every
+right form passes; corrected: *auf der Antwort*, *den/mein Freund → dem/meinem*,
+*mit den Bus*, *zur Arzt*, *den Student*, *mit den Kinder*, *an die Sitzung*,
+*einen Entscheidung*, *die Frage nachgehen*, *an ein Projekt*, *der Kaffee
+trinken*, *ein Termin vereinbaren*, *Ich warte auf der Antwort*. 27 two-way
+phrases: corrected only *in die Stadt leben → in der*, *über dem Thema
+sprechen → über das*; no longer corrected (either reading is German): *an die
+Wand hängen*, *auf der Straße gehen*, *in der Luft fliegen*, *in der Schule
+gehen*, *im Kino gehen*, *auf dem Markt kommen*, *im Netz stellen*, *im
+Wasser springen*.
+
+**Not done.** A missing article (*zu Arzt gehen*) passes unremarked; adjective
+endings (*starke Regen*, #74) and an adjective inside the noun phrase are not
+corrected.
+
+### Deploy follow-up (2026-12-04)
+
+Deployed to production as merge 1fccdbc (backend and frontend rebuilt and
+restarted at 00:44:17Z, no migration). `verb_prepositions` holds 99547 rows, so
+governed two-way corrections are live. Live checks: *auf der Antwort warten*
+gives formCorrection `auf der Antwort` -> `auf die Antwort` (Akkusativ); *an die
+Wand hängen* gives null; *den Mann helfen* gives `den Mann` -> `dem Mann`
+(Dativ); the site root, `/api/collocations/Entscheidung` (contains *treffen*)
+and `/api/check?q=Sport machen` return 200, `zzzqqq` returns 404, and the served
+JS bundle contains `formCorrection`.
+
+## 125. A ✓ card says when only the article differs from what was typed ("Meist ohne Artikel"), without judging the typed one (amends #70)
+
+**Problem** (user, 2026-12-04). A ✓ card shows the pair as the corpus most
+often writes it (#70). After #124 corrected *dem Auto fahren* to *das Auto*,
+typing *das Auto fahren* gave "✓ Üblich — Auto fahren": the article vanished
+without a word, which reads like another correction.
+
+**Rejected: show the typed phrase with the ✓.** The data cannot tell a fine
+article from a wrong one. *das Auto fahren* is right (a particular car), but
+*die Stellung nehmen*, *den Wert legen* and *die Rücksicht nehmen* are wrong,
+and support-verb phrases are mostly article-less. `lab_verb_pairs` stores only
+the most common written form, and a pair has three example sentences, too few
+to measure how often it takes an article. A ✓ on the typed wording would vouch
+for those (#109: where the data is unsure, show nothing).
+
+**Decision.** The headline stays the common form. When the two differ only in
+their articles (`articleDifference` in `frontend/src/lib/collocationCheck.ts`:
+words compared lowercased, punctuation stripped, a final word never counted as
+an article so *Teil sein* keeps its verb), one line under it says how:
+"Meist ohne Artikel", "Meist mit Artikel" or "Meist mit diesem Artikel", then
+"– Sie haben „…“ geschrieben." It neither approves nor rejects the typed
+article. A difference beyond the article (word order *legt … ein*, a missing
+*sich*, another noun form) keeps the #70 card unchanged. Frontend only; no API
+change.
+
+
+### Deploy follow-up (2026-12-04)
+
+Merged as 6209811 and deployed to production: only `frontend` was rebuilt and
+restarted (no backend change, no migration). The container started at
+01:08:09 UTC, after the image was built at 01:08:08. The site root answers 200
+and the served bundle (`/assets/index-H9Gkny8l.js`) contains "Meist ohne
+Artikel". No API requests were made for the smoke checks.

@@ -1,6 +1,7 @@
 name: 'german_collocations'
 services:
   db:
+    restart: unless-stopped
     image: postgres:18
     container_name: collocations-db
     environment:
@@ -28,7 +29,8 @@ services:
       DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
     command: ['npm', 'run', 'migrate']
 
-  loader:
+  # Laptop only (#113): builds collocations_new beside the live database.
+  load-corpus:
     build:
       context: .
       dockerfile: database/Dockerfile
@@ -37,12 +39,15 @@ services:
         condition: service_healthy
     environment:
       DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+      CORPUS_PREFIX: ${CORPUS_PREFIX:-}
+      TARGET_DATABASE: ${TARGET_DATABASE:-}
     volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['npm', 'run', 'load-data']
+      - ./data:/data:ro        # the Leipzig package and every derived file
+    command: ['node', 'scripts/load-corpus.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
   backend:
+    restart: unless-stopped
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -55,6 +60,7 @@ services:
       - '3000:3000'
   
   frontend:
+    restart: unless-stopped
     build: 
       context: .
       dockerfile: frontend/Dockerfile
@@ -68,77 +74,6 @@ services:
       VITE_API_URL: http://localhost:3000
     depends_on:
       - backend
-
-  extract-examples:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-        DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro
-    command: ['node', 'scripts/extract-examples.ts']
-    profiles:
-      - manual
-
-  load-pos:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-pos.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-lemmas:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-lemmas.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-lemma-collocations:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-lemma-collocations.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-verb-prepositions:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-verb-prepositions.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
 
   load-lab-verb-pairs:
     build:
@@ -180,6 +115,20 @@ services:
     volumes:
       - ./data:/data:ro        # noun_forms.tsv (tools/noun-forms)
     command: ['node', 'scripts/load-noun-forms.ts']
+    profiles: ['manual']       # keeps it from running on every `up`
+
+  load-noun-declensions:
+    build:
+      context: .
+      dockerfile: database/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
+    volumes:
+      - ./data:/data:ro        # noun_declensions.tsv (tools/noun-forms)
+    command: ['node', 'scripts/load-noun-declensions.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
   # Laptop only (reads the loaded corpus lemmas, writes data/noun_compounds.tsv, #104).
@@ -251,34 +200,6 @@ services:
     volumes:
       - ./data:/data:ro        # adjective_forms.tsv (tools/noun-forms)
     command: ['node', 'scripts/load-adjective-forms.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-adjective-attributes:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-adjective-attributes.ts']
-    profiles: ['manual']       # keeps it from running on every `up`
-
-  load-adjective-attribute-examples:
-    build:
-      context: .
-      dockerfile: database/Dockerfile
-    depends_on:
-      db:
-        condition: service_healthy
-    environment:
-      DATABASE_URL: postgres://app:${DB_PASSWORD}@db:5432/collocations
-    volumes:
-      - ./data:/data:ro        # bind-mount your raw Leipzig files here
-    command: ['node', 'scripts/load-adjective-attribute-examples.ts']
     profiles: ['manual']       # keeps it from running on every `up`
 
 volumes:

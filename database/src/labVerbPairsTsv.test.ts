@@ -1,8 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  assertLoadable,
-  assertMatchesManifest,
   parseExampleLine,
   parseGenderLine,
   parseManifest,
@@ -77,12 +75,6 @@ test('parses an example line', () => {
   assert.equal(parseExampleLine('obj\tüben\t\tKritik\t2\tSatz.\tübte'), null);
 });
 
-test('refuses an export with no pairs', () => {
-  assert.throws(() => assertLoadable(0, 0), /no pairs/);
-  assert.throws(() => assertLoadable(1000, 11), /malformed/);
-  assert.doesNotThrow(() => assertLoadable(1000, 10));
-});
-
 test('parses the manifest', () => {
   assert.deepEqual(parseManifest('pairs\t122454\nexamples\t364370\ngenders\t7194\n'), {
     pairs: 122454,
@@ -103,14 +95,6 @@ test('parses a gender line', () => {
   assert.equal(parseGenderLine('Entscheidung\tden'), null);
   assert.equal(parseGenderLine('Entscheidung'), null);
   assert.equal(parseGenderLine('\tdie'), null);
-});
-
-test('refuses files whose line counts differ from the manifest', () => {
-  const manifest = { pairs: 122454, examples: 364370, genders: 7194 };
-  assert.doesNotThrow(() => assertMatchesManifest(manifest, 122454, 364370, 7194));
-  assert.throws(() => assertMatchesManifest(manifest, 61000, 364370, 7194), /pairs.*61,000.*122,454/);
-  assert.throws(() => assertMatchesManifest(manifest, 122454, 0, 7194), /examples.*0.*364,370/);
-  assert.throws(() => assertMatchesManifest(manifest, 122454, 364370, 0), /genders.*0.*7,194/);
 });
 
 test('a dative pair and its example parse, an unknown relation does not (#107)', () => {

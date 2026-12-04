@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { CollocationCheck } from '@collocations/types';
+import type { CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
 import {
     checkMatchesPage,
     checkHintExample,
+    offersCheck,
     checkTarget,
     isPhraseQuery,
     partnerKind,
@@ -19,6 +20,10 @@ import {
     moreSuggestionsLabel,
     verdictLabel,
     checkSearch,
+    checkLabel,
+    correctionParts,
+    caseRule,
+    articleDifference,
 } from './collocationCheck.ts';
 
 const entscheidung: CollocationCheck = {
@@ -128,6 +133,7 @@ test('verdictLabel uses the spec\'s German labels', () => {
     assert.equal(verdictLabel('usual'), '✓ Üblich');
     assert.equal(verdictLabel('unusual'), '✗ Nicht typisch');
     assert.equal(verdictLabel('noData'), 'Keine Daten');
+    assert.equal(verdictLabel('notConfirmed'), 'Nicht bestätigt'); // #123
 });
 
 test('phraseParts marks the noun and the verb as whole words', () => {
@@ -226,4 +232,84 @@ test('checkHintExample takes a dative pair after the objects, before the preposi
     assert.equal(checkHintExample([obl, dat, obj]), 'eine Frage stellen');
     assert.equal(checkHintExample([obl, dat]), 'der Frage nachgehen');
     assert.equal(checkHintExample([dat]), 'der Frage nachgehen');
+});
+
+test('a page offers the check for object, dative and prepositional pairs and for adjectives (#77)', () => {
+    const offers = (relations: VerbNounPair['relation'][], sections: CollocationEntry['section'][] = []) =>
+        offersCheck(relations.map((relation) => ({ relation })), sections.map((section) => ({ section })));
+    assert.deepEqual([offers(['obj']), offers(['dat']), offers(['nsubj', 'obl'])], [true, true, true]);
+    assert.equal(offers([], ['other', 'adjective']), true);
+    assert.equal(offers(['nsubj'], ['other', 'noun']), false);
+    assert.equal(offers([]), false);
+});
+
+// Decision #124.
+const warten = {
+    parsed: true,
+    phrase: 'Ich warte auf der Antwort',
+    noun: 'Antwort',
+    verbTyped: 'warte',
+    verb: 'warten',
+    prepositionTyped: 'auf',
+    preposition: 'auf',
+    relation: 'obl',
+    verdict: 'usual',
+    otherPreposition: false,
+    matched: { phrase: 'auf eine Antwort warten', nounWord: 'Antwort', partnerWord: 'warten' },
+    formCorrection: { typed: 'auf der Antwort', corrected: 'auf die Antwort', case: 'Akkusativ' },
+    suggestions: [],
+} satisfies CollocationCheck;
+
+test('checkLabel says "Fast richtig" for a usual pair in another form', () => {
+    assert.equal(checkLabel(warten), 'Fast richtig');
+    assert.equal(checkLabel({ ...warten, formCorrection: null }), '✓ Üblich');
+    assert.equal(checkLabel({ ...warten, verdict: 'notConfirmed', formCorrection: null }), 'Nicht bestätigt');
+});
+
+test('correctionParts strikes the typed word and puts the right one after it', () => {
+    assert.deepEqual(correctionParts(warten.phrase, warten.formCorrection), [
+        { text: 'Ich warte auf ', kind: 'same' },
+        { text: 'der', kind: 'wrong' },
+        { text: ' ', kind: 'same' },
+        { text: 'die', kind: 'right' },
+        { text: ' Antwort', kind: 'same' },
+    ]);
+    // Two changed words: article and noun ending.
+    assert.deepEqual(
+        correctionParts('den Student unterstützen', { typed: 'den Student', corrected: 'den Studenten', case: 'Akkusativ' }),
+        [
+            { text: 'den ', kind: 'same' },
+            { text: 'Student', kind: 'wrong' },
+            { text: ' ', kind: 'same' },
+            { text: 'Studenten', kind: 'right' },
+            { text: ' unterstützen', kind: 'same' },
+        ],
+    );
+});
+
+test('caseRule names the verb, its preposition and the case', () => {
+    assert.equal(caseRule(warten), 'warten auf + Akkusativ');
+    assert.equal(
+        caseRule({ ...entscheidung, verb: 'helfen', verdict: 'usual', formCorrection: { typed: 'den Mann', corrected: 'dem Mann', case: 'Dativ' } } as CollocationCheck & { parsed: true }),
+        'helfen + Dativ',
+    );
+});
+
+// Decision #125: a ✓ card names how the typed phrase's article differs from the common form.
+test('articleDifference: the typed phrase against the corpus form', () => {
+    assert.equal(articleDifference('das Auto fahren', 'Auto fahren'), 'without');
+    assert.equal(articleDifference('die Stellung nehmen', 'Stellung nehmen'), 'without');
+    assert.equal(articleDifference('Tochter heiraten', 'die Tochter heiraten'), 'with');
+    assert.equal(articleDifference('das Auto fahren', 'ein Auto fahren'), 'other');
+    assert.equal(articleDifference('an der Sitzung teilnehmen', 'an einer Sitzung teilnehmen'), 'other');
+    assert.equal(articleDifference('meine Tochter heiraten', 'die Tochter heiraten'), 'other');
+    // Same apart from capitals and punctuation: nothing to say.
+    assert.equal(articleDifference('Auto fahren', 'Auto fahren'), null);
+    assert.equal(articleDifference('auto fahren?', 'Auto fahren'), null);
+    // Differs in more than the article: the card says nothing about it, as before.
+    assert.equal(articleDifference('legt eine Pause ein', 'eine Pause einlegen'), null);
+    assert.equal(articleDifference('Mühe geben', 'sich Mühe geben'), null);
+    assert.equal(articleDifference('das Auto fahren', 'Autos fahren'), null);
+    // A final "sein" is the verb, not a possessive.
+    assert.equal(articleDifference('Teil sein', 'ein Teil sein'), 'with');
 });

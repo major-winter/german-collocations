@@ -2,6 +2,7 @@ import { Pool } from "pg";
 import type { LemmaSuggestion } from "@collocations/types";
 import type { LemmaIndex } from "../../application/ports/out/LemmaIndex.ts";
 import { wordClassOf } from "../../domain/wordClass.ts";
+import { isAdjective } from "./wordClassSql.ts";
 
 // Decision #85. Step 1 takes the FORM_LIMIT most frequent words that start
 // with the typed prefix (the trigram GIN index serves LIKE 'prefix%'; the
@@ -9,12 +10,6 @@ import { wordClassOf } from "../../domain/wordClass.ts";
 // their dominant lemmas. Grouping every matching word instead scanned the
 // lemma tables for 2-letter prefixes (260-410 ms against 5-47 ms).
 const FORM_LIMIT = 300;
-
-// Decision #79's adjective rule, as in PgCollocationStore: spaCy tags an
-// uninflected adjective ADV, so a lemma is an adjective when ADJ and ADV
-// together reach the dominance threshold and ADJ alone this share.
-const MIN_ADJECTIVE_TAG_SHARE = 0.05;
-const ADJECTIVE_TAG_DOMINANCE = 0.8;
 
 // $1 is the typed text with LIKE wildcards escaped, $2 the row limit.
 // A lemma is only offered when it has a word class and is itself a word,
@@ -34,10 +29,7 @@ WITH forms AS (
   JOIN   word_dominant_lemma wdl ON wdl.word_id = f.id
 )
 SELECT l.lemma, g.article,
-       CASE WHEN ldp.pos IN ('ADJ', 'ADV')
-             AND las.adj_share >=${MIN_ADJECTIVE_TAG_SHARE}
-             AND las.adj_share + las.adv_share >= ${ADJECTIVE_TAG_DOMINANCE} THEN 'ADJ'
-            ELSE ldp.pos END AS pos
+       CASE WHEN ${isAdjective("las")} THEN 'ADJ' ELSE ldp.pos END AS pos
 FROM   hit_lemmas h
 JOIN   lemmas l               ON l.id = h.lemma_id
 JOIN   lemma_dominant_pos ldp ON ldp.lemma_id = l.id

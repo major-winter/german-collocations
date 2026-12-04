@@ -40,12 +40,12 @@ EXCLUDED_POS = {"PUNCT", "SYM", "SPACE", "X"}
 
 # Mirrors database/src/filters.ts's STOPWORDS exactly (kept as a literal
 # copy, not a shared file, matching this tool's already-standalone,
-# cross-language relationship to the rest of the repo). load-data.ts
+# cross-language relationship to the rest of the repo). corpusTables.ts
 # already excludes these from `words`/`collocations` - discovered the
 # hard way that skipping this same filter here breaks logDice: a
 # stopword's cooccurrence gets tallied from the full unfiltered corpus
 # scan, but lemma_frequency (built from the already-filtered `words`
-# table) has almost none of its true frequency, since load-lemmas.ts
+# table) has almost none of its true frequency, since corpusTables.ts
 # only loads rows whose word matches something in `words`. That
 # mismatched numerator/denominator is what let "der"/"und" outscore
 # real collocations (logDice > 11, higher than anything genuine).
@@ -70,7 +70,7 @@ def is_excluded_word(word: str) -> bool:
     Mirrors database/src/filters.ts's shouldSkipWord exactly
     (isNonAlphabetic(word) || isStopword(word)) - both checks, not just
     the stopword one. A token missed here but excluded from `words` by
-    load-data.ts hits the same numerator/denominator mismatch that broke
+    corpusTables.ts hits the same numerator/denominator mismatch that broke
     "der"/"und": its cooccurrence gets tallied from this full unfiltered
     scan, but lemma_frequency (sourced from the already-filtered `words`
     table) has almost none of its true frequency. isNonAlphabetic covers
@@ -124,7 +124,7 @@ def extract_corpus(
 
     Adjacency is computed over the FILTERED token sequence (excluded-POS
     tokens removed first), not raw positional adjacency - this matches
-    how database/scripts/extract-examples.ts already defines adjacency
+    how database/src/load/examples.ts already defines adjacency
     (its tokenizer strips punctuation-only tokens out of the sequence
     before treating what's left as adjacent), so a comma between two
     content words doesn't prevent them from counting as adjacent here
@@ -142,7 +142,7 @@ def extract_corpus(
 
     for doc in nlp.pipe(sentence_stream, batch_size=pipe_batch_size):
         # (lemma, is_excluded) per kept token - excluded words (stopwords
-        # or non-alphabetic, matching load-data.ts's shouldSkipWord)
+        # or non-alphabetic, matching corpusTables.ts's shouldSkipWord)
         # stay in this positional sequence (so they still correctly
         # break adjacency between their neighbors, unlike excluded-POS
         # punctuation, which is dropped from the sequence entirely) but

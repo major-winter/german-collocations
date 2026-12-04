@@ -16,6 +16,7 @@ import {
   type SplitPhrase,
 } from "./collocationCheck.ts";
 import { phraseNounWord, phraseOf } from "./verbNounPhrases.ts";
+import { MIN_USUAL_PMI, absentVerdict, expectedCount, nounTotalOf, sameMeaning } from "./checkEvidence.ts";
 
 // The LL critical value at p < 0.001 (1 df). Below it a pair is noise:
 // "in Einsatz kommen" has LL 1 next to "zum Einsatz kommen" at 18,761.
@@ -70,6 +71,12 @@ export interface OblPair {
   noun: string;
   phraseNoun: string;
   score: number;
+  /** #123: as in CheckPair; noun_share is the share of the noun's total with this preposition. */
+  pairFreq: number;
+  nounShare: number | null;
+  pmi: number | null;
+  /** #124: the case the pair's phrase shows (#108); null when unknown. */
+  phraseCase: "Akkusativ" | "Dativ" | null;
 }
 
 export interface PrepositionJudgement extends Judgement {
@@ -96,9 +103,10 @@ export function judgePreposition(
   sich: boolean,
   preposition: string,
   pairs: OblPair[],
+  verbShare: number | null = null,
 ): PrepositionJudgement {
   const kept = pairs.filter((p) => p.score >= MIN_OBL_SCORE);
-  if (kept.length === 0) return { verdict: "noData", matched: null, suggestions: [], otherPreposition: false };
+  if (kept.length === 0) return { verdict: "noData", matched: null, matchedCase: null, suggestions: [], otherPreposition: false };
 
   const variants = verb === null ? [] : sich ? [REFLEXIVE_PREFIX + verb] : [verb, REFLEXIVE_PREFIX + verb];
   const verbPairs =
@@ -108,9 +116,22 @@ export function judgePreposition(
     const strong = verbPairs.filter((p) => p.score >= PREPOSITION_SHARE_OF_BEST * verbPairs[0].score);
     const index = strong.findIndex((p) => p.prep === preposition);
     if (index !== -1) {
+      const found = strong[index];
+      // #123: listed, but no more often than chance.
+      if (found.pmi !== null && found.pmi < MIN_USUAL_PMI) {
+        const others = kept.filter((p) => p !== found);
+        return {
+          verdict: "notConfirmed",
+          matched: null,
+          matchedCase: null,
+          suggestions: others.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
+          otherPreposition: false,
+        };
+      }
       return {
         verdict: "usual",
-        matched: oblCheckPhraseOf(strong[index]),
+        matched: oblCheckPhraseOf(found),
+        matchedCase: found.phraseCase,
         suggestions: strong.slice(0, Math.min(index, USUAL_SUGGESTIONS)).map(oblCheckPhraseOf),
         otherPreposition: false,
       };
@@ -118,16 +139,25 @@ export function judgePreposition(
     return {
       verdict: "unusual",
       matched: null,
+      matchedCase: null,
       suggestions: strong.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
       otherPreposition: true,
     };
   }
 
+  // #123: the noun's total with the typed preposition, from every pair
+  // with it, weak ones too; no pair with it, no estimate.
+  const typedVerb = verb === null ? null : sich ? REFLEXIVE_PREFIX + verb : verb;
+  const expected = expectedCount(nounTotalOf(pairs.filter((p) => p.prep === preposition)), verbShare);
+  const verdict = absentVerdict(typedVerb, expected);
   const samePreposition = kept.filter((p) => p.prep === preposition);
+  const candidates = samePreposition.length > 0 ? samePreposition : kept;
+  const offered = verdict === "unusual" ? candidates.filter((p) => sameMeaning(typedVerb, p.verb, p.noun)) : candidates;
   return {
-    verdict: "unusual",
+    verdict,
     matched: null,
-    suggestions: (samePreposition.length > 0 ? samePreposition : kept).slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
+    matchedCase: null,
+    suggestions: offered.slice(0, UNUSUAL_SUGGESTIONS).map(oblCheckPhraseOf),
     otherPreposition: false,
   };
 }

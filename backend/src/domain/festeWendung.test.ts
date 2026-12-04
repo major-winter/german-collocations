@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import type { VerbNounRelation } from "@collocations/types";
 import { isFesteWendung } from "./festeWendung.ts";
 
-const p = (noun: string, phraseNoun: string, pairFreq = 100, relation = "obl", verb = "stehen", prep = "in") => ({ relation, verb, prep, noun, phraseNoun, pairFreq });
+const p = (noun: string, phraseNoun: string, pairFreq = 100, relation: VerbNounRelation = "obl", verb = "stehen", prep = "in") => ({ relation, verb, prep, noun, phraseNoun, pairFreq });
 
 test("a bare preposition + noun unit is a feste Wendung", () => {
   assert.equal(isFesteWendung(p("Verfügung", "zur Verfügung")), true);

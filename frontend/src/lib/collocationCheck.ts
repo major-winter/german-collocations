@@ -1,4 +1,5 @@
-import type { CheckPhrase, CheckVerdict, CollocationCheck, VerbNounPair } from '@collocations/types';
+import type { CheckFormCorrection, CheckPhrase, CheckVerdict, CollocationCheck, CollocationEntry, VerbNounPair } from '@collocations/types';
+import { CHECKABLE_RELATIONS } from './relationTraits.ts';
 
 // Decisions #70, #74, #76, #77: "Passt das zusammen?" - the pure parts of the
 // check card and of the search box's phrase routing. Since #77 the header
@@ -117,10 +118,15 @@ export function historyStateWithoutCheck(state: unknown): Record<string, unknown
     return { ...rest, usr: null };
 }
 
+/** Does a noun page hold anything the check could judge? */
+export function offersCheck(pairs: Pick<VerbNounPair, 'relation'>[], collocations: Pick<CollocationEntry, 'section'>[]): boolean {
+    return pairs.some((p) => CHECKABLE_RELATIONS.includes(p.relation)) || collocations.some((c) => c.section === 'adjective');
+}
+
 /** The phrase the card's hint offers to check (#77): the best object pair, else the best dative one (#107), else the best prepositional one. */
 export function checkHintExample(pairs: Pick<VerbNounPair, 'relation' | 'phrase'>[]): string | null {
-    const best = (relation: VerbNounPair['relation']) => pairs.find((p) => p.relation === relation);
-    return (best('obj') ?? best('dat') ?? best('obl'))?.phrase ?? null;
+    const best = CHECKABLE_RELATIONS.map((relation) => pairs.find((p) => p.relation === relation)).find((p) => p);
+    return best?.phrase ?? null;
 }
 
 /** The URL search that runs a check on the current noun page (a tapped suggestion, the hint's example). */
@@ -142,11 +148,95 @@ export function checkMatchesPage(check: CollocationCheck, word: string, lemma: s
 const LABELS: Record<CheckVerdict, string> = {
     usual: '✓ Üblich',
     unusual: '✗ Nicht typisch',
+    notConfirmed: 'Nicht bestätigt',
     noData: 'Keine Daten',
 };
 
 export function verdictLabel(verdict: CheckVerdict): string {
     return LABELS[verdict];
+}
+
+/** Decision #124: the card's label; a usual pair typed in another form is "Fast richtig". */
+export function checkLabel(check: Parsed): string {
+    return check.verdict === 'usual' && formCorrectionOf(check) !== null ? 'Fast richtig' : verdictLabel(check.verdict);
+}
+
+export function formCorrectionOf(check: Parsed): CheckFormCorrection | null {
+    return check.relation === 'amod' ? null : check.formCorrection;
+}
+
+export interface CorrectionPart {
+    text: string;
+    kind: 'same' | 'wrong' | 'right';
+}
+
+/**
+ * Decision #124: the typed phrase with each wrong word of the corrected
+ * stretch followed by the right one ("auf ~der~ die Antwort"). The typed and
+ * corrected stretches have the same number of words.
+ */
+export function correctionParts(phrase: string, correction: CheckFormCorrection): CorrectionPart[] {
+    const at = phrase.indexOf(correction.typed);
+    if (at === -1) return [{ text: phrase, kind: 'same' }];
+    const parts: CorrectionPart[] = [];
+    const same = (text: string) => {
+        if (text === '') return;
+        const last = parts.at(-1);
+        if (last?.kind === 'same') last.text += text;
+        else parts.push({ text, kind: 'same' });
+    };
+    same(phrase.slice(0, at));
+    const typed = correction.typed.split(' ');
+    const corrected = correction.corrected.split(' ');
+    typed.forEach((word, i) => {
+        if (i > 0) same(' ');
+        if (word === corrected[i]) same(word);
+        else {
+            parts.push({ text: word, kind: 'wrong' });
+            same(' ');
+            parts.push({ text: corrected[i], kind: 'right' });
+        }
+    });
+    same(phrase.slice(at + correction.typed.length));
+    return parts;
+}
+
+/** Decision #124: the rule behind a correction, "warten auf + Akkusativ". */
+export function caseRule(check: Parsed): string | null {
+    const correction = formCorrectionOf(check);
+    if (check.relation === 'amod' || correction === null) return null;
+    const verb = check.verb ?? check.verbTyped;
+    return check.relation === 'obl' ? `${verb} ${check.preposition} + ${correction.case}` : `${verb} + ${correction.case}`;
+}
+
+const DETERMINER = /^(der|die|das|den|dem|des|(ein|kein|mein|dein|sein|ihr|unser|euer|eur)(e|en|em|er|es)?)$/;
+
+/**
+ * Decision #125: how the typed phrase's article differs from the corpus's
+ * common form - 'without' when the common form has none ("das Auto fahren"
+ * -> "Auto fahren"), 'with' when only it has one, 'other' when both have
+ * different ones. Null when they are the same, or differ in more than the
+ * article (word order, "sich", the noun's form), which the card leaves as
+ * it was (#70).
+ */
+export function articleDifference(typed: string, common: string): 'without' | 'with' | 'other' | null {
+    const words = (s: string) =>
+        s
+            .toLowerCase()
+            .split(/\s+/)
+            .map((w) => w.replace(/^[^\p{L}]+|[^\p{L}]+$/gu, ''))
+            .filter((w) => w !== '');
+    // The last word is the verb ("Teil sein"), never an article.
+    const isDeterminer = (w: string, i: number, all: string[]) => i < all.length - 1 && DETERMINER.test(w);
+    const t = words(typed);
+    const c = words(common);
+    if (t.join(' ') === c.join(' ')) return null;
+    const rest = (all: string[]) => all.filter((w, i) => !isDeterminer(w, i, all)).join(' ');
+    if (rest(t) !== rest(c)) return null;
+    const hasDeterminer = (all: string[]) => all.some(isDeterminer);
+    if (!hasDeterminer(c)) return 'without';
+    if (!hasDeterminer(t)) return 'with';
+    return 'other';
 }
 
 export interface PhrasePart {

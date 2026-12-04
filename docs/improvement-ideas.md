@@ -102,7 +102,7 @@ CSS and state only, so no API change. Desktop can stay expanded.
 varied contexts helps it stick, and the corpus usually has more than 3
 simple sentences per pair. (Step 2 of the example-quality plan after #50.)
 
-**Change.** `extract-examples.ts` keeps the best 10 ranked sentences per pair
+**Change.** `database/src/load/examples.ts` keeps the best 10 ranked sentences per pair
 instead of 3. At request time, pick 3 seeded by the day (`hash(pair, date)`),
 so a page is stable within a day, which keeps the cache useful. Add a
 "Weitere Beispiele" button that asks for the next 3.
@@ -143,7 +143,7 @@ what they looked up yesterday.
 stored in `localStorage` (wrapped in try/catch, with a "Verlauf löschen"
 button; mention it in `Datenschutz`, since it is browser-only and never sent).
 Step two is the #71 A1 saved list ("Merken" on chips, `/liste`, JSON backup).
-It stays gated on the `usage_counts` baseline (earliest 2026-12-11), and step
+It stays gated on the `usage_counts` baseline (restarted, #111; earliest 2026-12-15), and step
 one's data on repeat visits is part of the evidence for opening that gate.
 
 ## 11. A short meaning for each partner (M–L, offline data + frontend)

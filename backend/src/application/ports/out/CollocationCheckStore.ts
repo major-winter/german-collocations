@@ -1,6 +1,7 @@
 import type { AdjectiveCounts, WrittenForm } from "../../../domain/adjectiveCheck.ts";
 import type { CheckPair, VerbCandidate } from "../../../domain/collocationCheck.ts";
 import type { OblPair } from "../../../domain/prepositionCheck.ts";
+import type { NounGrammar, RequiredCase } from "../../../domain/formCorrection.ts";
 import type { Headword } from "./CollocationStore.ts";
 
 /** An adjective lemma that has attributive data (#54). */
@@ -24,6 +25,16 @@ export interface CollocationCheckStore {
   findDativePairs(noun: string): Promise<CheckPair[]>;
   /** All of a noun's lab prepositional (obl) pairs, best-first (#76). */
   findOblPairs(noun: string): Promise<OblPair[]>;
+  /**
+   * #123: the verb's chance share of all pairs in one relation (verb total /
+   * corpus total, from #102's PMI and noun share); null when the lab lists
+   * no pair of the verb in that relation.
+   */
+  findVerbShare(relation: "obj" | "dat" | "obl", verb: string): Promise<number | null>;
+  /** #124: the lab noun's gender and declension; null unless both are known. */
+  findNounGrammar(noun: string): Promise<NounGrammar | null>;
+  /** #124: the case the verb (without "sich") takes the preposition in, when it is fixed; null otherwise. */
+  findGovernedCase(verb: string, preposition: string): Promise<RequiredCase | null>;
   /** The attributive lemma a lowercase typed form stands for, null when none of its lemmas is one (#74). */
   findAdjectiveLemma(surface: string): Promise<AdjectiveLemma | null>;
   /** The noun's attributive total and its frequent pairs plus the typed adjective's, with the adjectives' totals (#74). */

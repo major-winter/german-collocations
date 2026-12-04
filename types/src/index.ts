@@ -92,6 +92,21 @@ export interface NounForms {
   keinPlural: boolean;
 }
 
+// Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+// the four cases as bare noun forms ("Auto", "Autos"; the frontend adds the article). plural is
+// null for a singular-only noun.
+export interface CaseForms {
+  nominativ: string;
+  akkusativ: string;
+  dativ: string;
+  genitiv: string;
+}
+
+export interface NounDeclension {
+  singular: CaseForms;
+  plural: CaseForms | null;
+}
+
 // Decision #104: a noun that ends in the headword ("Koalitionsvertrag" under
 // "Vertrag"). The frequency only orders the list; the app does not show it.
 export interface NounCompound {
@@ -114,6 +129,10 @@ export interface CollocationResponse {
   // null elsewhere and where the tables have no row. Optional in the type so
   // frontend fixtures written before #101 still compile; the API always sends them.
   nounForms?: NounForms | null;
+  // Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // a noun page's case table; null elsewhere and where the table has no row.
+  // Optional like nounForms; the API always sends it.
+  declension?: NounDeclension | null;
   adjectiveForms?: AdjectiveForms | null;
   // Decision #104: a noun page's compounds, most frequent first, at most 24;
   // null elsewhere and when there are fewer than three. Optional in the type so
@@ -142,7 +161,19 @@ export interface CheckPhrase {
   partnerWord: string; // the verb (without "sich") or adjective as written in `phrase`
 }
 
-export type CheckVerdict = 'usual' | 'unusual' | 'noData';
+// #123: 'notConfirmed' - the noun has data, but too little to call the
+// pair usual or wrong. Its suggestions are the noun's common partners, not
+// corrections.
+export type CheckVerdict = 'usual' | 'unusual' | 'notConfirmed' | 'noData';
+
+// Decision #124: a usual pair typed in another case: the typed words and
+// the same words in the case the pair takes ("auf der Antwort" -> "auf die
+// Antwort", Akkusativ). Null when the form is right or cannot be judged.
+export interface CheckFormCorrection {
+  typed: string;
+  corrected: string;
+  case: 'Akkusativ' | 'Dativ';
+}
 
 export type CollocationCheck =
   | { parsed: false }
@@ -155,6 +186,7 @@ export type CollocationCheck =
       relation: 'obj' | 'dat'; // 'dat' only when usual as a dative object (#107)
       verdict: CheckVerdict;
       matched: CheckPhrase | null;  // the matched pair as written, only when usual
+      formCorrection: CheckFormCorrection | null; // #124
       suggestions: CheckPhrase[];
     }
   // Decision #74: adjective + noun ("schwerer Regen"), from the #54 data.
@@ -183,5 +215,6 @@ export type CollocationCheck =
       verdict: CheckVerdict;
       otherPreposition: boolean; // unusual because the verb takes another preposition with this noun
       matched: CheckPhrase | null;
+      formCorrection: CheckFormCorrection | null; // #124
       suggestions: CheckPhrase[];
     };

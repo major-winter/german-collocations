@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { toVerbNounPairs, type LabVerbPair } from "./collocations.ts";
+import type { CollocationEntry } from "@collocations/types";
+import { mergeSections, toVerbNounPairs, type LabVerbPair } from "./collocations.ts";
 
 function pair(overrides: Partial<LabVerbPair>): LabVerbPair {
   return {
@@ -101,4 +102,46 @@ test("a passive agent pair keeps its phrase case (#108)", () => {
 test("a pair whose case is not settled, or has no such field, has phraseCase null (#108)", () => {
   assert.equal(toVerbNounPairs([pair({ phraseCase: null })], "noun")[0].phraseCase, null);
   assert.equal(toVerbNounPairs([pair({})], "noun")[0].phraseCase, null);
+});
+
+test("a pair of a relation this version does not know is left out, the others stay (#117)", () => {
+  const unknown = pair({ relation: "gen" as LabVerbPair["relation"] });
+  for (const side of ["noun", "verb"] as const) {
+    assert.equal(toVerbNounPairs([unknown, pair({})], side).length, 1);
+  }
+  const inherited = pair({ relation: "toString" as LabVerbPair["relation"] });
+  assert.deepEqual(toVerbNounPairs([inherited], "verb"), []);
+});
+
+test("only a prepositional pair can be a passive agent (#95)", () => {
+  const [p] = toVerbNounPairs([pair({ relation: "obj", phraseNoun: "die Kugel", examples: passiveExamples })], "verb");
+  assert.equal(p.voice, "active");
+});
+
+test("only a verb page's chip names its article (#69)", () => {
+  const object = pair({ relation: "obj", prep: "", phraseNoun: "die Kugel" });
+  assert.equal(toVerbNounPairs([object], "verb")[0].chipArticle, "die");
+  assert.equal(toVerbNounPairs([object], "noun")[0].chipArticle, null);
+});
+
+test("neighbours and attributes show their examples in reading order; lab pairs keep their rank (#119, #60)", () => {
+  const examples = [
+    { sentence: "Der junge Mann von nebenan kommt heute.", searchWord: "Mann", collocateWord: "junge" },
+    { sentence: "Da kommt ein junger Mann.", searchWord: "Mann", collocateWord: "junger" },
+  ];
+  const entry = (section: CollocationEntry["section"]): CollocationEntry =>
+    ({ word: "x", cooccurrence: 5, significance: 1, section, examples });
+  const given = [entry("other"), entry("adjective")];
+  const before = structuredClone(given);
+  const merged = mergeSections([given[0]], [given[1]], "noun");
+  assert.deepEqual(given, before);
+  assert.deepEqual(merged.map(({ examples: _, ...rest }) => rest), before.map(({ examples: _, ...rest }) => rest));
+  assert.deepEqual(merged.map((e) => e.examples), [[examples[1], examples[0]], [examples[1], examples[0]]]);
+
+  const ranked = [
+    { sentence: "Er ging ins Schwarze und traf dann ins Schwarze.", verbSurface: "traf", nounSurface: "Schwarze" },
+    { sentence: "Er traf das Schwarze gut.", verbSurface: "traf", nounSurface: "Schwarze" },
+  ];
+  const [lab] = toVerbNounPairs([pair({ prep: "in", phraseNoun: "ins Schwarze", noun: "Schwarze", examples: ranked })], "verb");
+  assert.deepEqual(lab.examples.map((e) => e.sentence), ranked.map((e) => e.sentence));
 });

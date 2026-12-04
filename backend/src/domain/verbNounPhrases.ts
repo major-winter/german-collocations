@@ -1,4 +1,5 @@
 import type { VerbNounRelation } from "@collocations/types";
+import { RELATION_TRAITS } from "./relationTraits.ts";
 
 // Decisions #60 and #69 (docs/decisions.md): how a collocation-lab pair
 // is labelled on a noun or verb page. Verbs stay lemmas ("sich richten",
@@ -33,7 +34,7 @@ export function phraseOf(
   passiveParticiple?: string,
 ): string {
   if (passiveParticiple) return `${phraseNoun} ${passiveParticiple} werden`;
-  if (relation === "nsubj") return `${phraseNoun} … ${verb}`;
+  if (RELATION_TRAITS[relation].subject) return `${phraseNoun} … ${verb}`;
   if (verb.startsWith(REFLEXIVE_PREFIX)) {
     return `${REFLEXIVE_PREFIX}${phraseNoun} ${verb.slice(REFLEXIVE_PREFIX.length)}`;
   }
@@ -59,13 +60,14 @@ export function chipOf(
   nounArticle: string | null,
   passiveParticiple?: string,
 ): string {
+  const traits = RELATION_TRAITS[relation];
   if (side === "verb") {
     const partner =
-      relation === "obl" || relation === "dat" ? phraseNoun : nounArticle ? `${nounArticle} ${noun}` : noun;
+      traits.verbPageNoun === "written" ? phraseNoun : nounArticle ? `${nounArticle} ${noun}` : noun;
     if (!verb.startsWith(REFLEXIVE_PREFIX)) return partner;
-    return relation === "nsubj" ? `${partner} (sich)` : `${REFLEXIVE_PREFIX}${partner}`;
+    return traits.subject ? `${partner} (sich)` : `${REFLEXIVE_PREFIX}${partner}`;
   }
-  if (relation !== "obl") return verb;
+  if (!traits.preposition) return verb;
 
   const words = phraseNoun.split(" ");
   const phraseWithoutNoun = [...words.slice(0, -1), "…"].join(" ");

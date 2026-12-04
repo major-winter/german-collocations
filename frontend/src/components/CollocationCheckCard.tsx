@@ -12,9 +12,13 @@ import {
     historyStateWithoutCheck,
     preloadedCheck,
     betterWith,
+    articleDifference,
+    caseRule,
+    checkLabel,
+    correctionParts,
+    formCorrectionOf,
     moreSuggestionsLabel,
     unusualReason,
-    verdictLabel,
     type PartnerKind,
 } from '@/lib/collocationCheck.ts';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
@@ -90,6 +94,19 @@ function PlainBody({ check, partner }: { check: Parsed; partner: PartnerKind }) 
                             <i>{check.noun}</i>.{check.suggestions.length > 0 && ' Typisch sind:'}
                         </>
                     ))}
+                {/* #123: the noun has data, but too little on this pair to judge it. */}
+                {check.verdict === 'notConfirmed' && (
+                    <>
+                        Dazu finden wir in unseren Texten (Nachrichten, Wikipedia, Web) zu wenige Belege. Das heißt
+                        nicht, dass die Verbindung falsch ist.
+                        {check.suggestions.length > 0 && (
+                            <>
+                                {' '}
+                                Häufig mit <i>{check.noun}</i>:
+                            </>
+                        )}
+                    </>
+                )}
                 {check.verdict === 'noData' && (
                     <>
                         Zu <i>{check.noun}</i> haben wir in unseren Texten{' '}
@@ -180,8 +197,54 @@ function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKin
     );
 }
 
+// Decision #124: the typed phrase with each wrong word struck and the right
+// one after it, and the rule behind it.
+function FormCorrection({ check }: { check: Parsed }) {
+    const correction = formCorrectionOf(check)!;
+    return (
+        <>
+            <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
+                {correctionParts(check.phrase, correction).map((part, i) =>
+                    part.kind === 'wrong' ? (
+                        <s key={i} className="text-muted-foreground decoration-muted-foreground">
+                            {part.text}
+                        </s>
+                    ) : part.kind === 'right' ? (
+                        <strong key={i} className={cn(HIGHLIGHT, 'font-semibold')}>
+                            {part.text}
+                        </strong>
+                    ) : (
+                        <span key={i}>{part.text}</span>
+                    ),
+                )}
+            </p>
+            <p className="text-[15px] text-muted-foreground mb-2.5 leading-snug">
+                Die Verbindung ist üblich, aber die Form stimmt nicht: <i>{caseRule(check)}</i>, also{' '}
+                <i>{correction.corrected}</i>.
+            </p>
+        </>
+    );
+}
+
+const ARTICLE_NOTE = { without: 'Meist ohne Artikel', with: 'Meist mit Artikel', other: 'Meist mit diesem Artikel' };
+
+// Decision #125: the card shows the corpus's common form (#70); when only the
+// article differs from what was typed, it says so instead of changing it
+// silently. It does not say the typed article is wrong: "das Auto fahren" is
+// fine, "die Stellung nehmen" is not, and the data cannot tell them apart.
+function ArticleNote({ typed, common }: { typed: string; common: string }) {
+    const difference = articleDifference(typed, common);
+    if (difference === null) return null;
+    return (
+        <p className="text-[15px] text-muted-foreground mb-1.5 leading-snug">
+            {ARTICLE_NOTE[difference]} – Sie haben „{typed}“ geschrieben.
+        </p>
+    );
+}
+
 function Verdict({ check }: { check: Parsed }) {
     const partner = partnerKind(check);
+    const corrected = check.verdict === 'usual' && formCorrectionOf(check) !== null;
     return (
         <>
             <span
@@ -191,20 +254,27 @@ function Verdict({ check }: { check: Parsed }) {
                     check.verdict === 'usual' ? 'text-foreground' : 'text-muted-foreground',
                 )}
             >
-                {verdictLabel(check.verdict)}
+                {checkLabel(check)}
             </span>
-            <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
-                {check.verdict === 'unusual' ? (
-                    <s className="decoration-muted-foreground">
-                        <Phrase phrase={typedPhrase(check)} partner={partner} />
-                    </s>
-                ) : (
-                    <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
-                )}
-            </p>
+            {corrected ? (
+                <FormCorrection check={check} />
+            ) : (
+                <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
+                    {check.verdict === 'unusual' ? (
+                        <s className="decoration-muted-foreground">
+                            <Phrase phrase={typedPhrase(check)} partner={partner} />
+                        </s>
+                    ) : (
+                        <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
+                    )}
+                </p>
+            )}
+            {!corrected && check.verdict === 'usual' && check.matched && (
+                <ArticleNote typed={check.phrase} common={check.matched.phrase} />
+            )}
             {check.verdict === 'unusual' && check.suggestions.length > 0 ? (
                 <BestCorrection check={check} partner={partner} />
-            ) : (
+            ) : corrected ? null : (
                 <PlainBody check={check} partner={partner} />
             )}
         </>

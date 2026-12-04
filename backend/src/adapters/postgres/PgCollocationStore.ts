@@ -1,5 +1,5 @@
 import { Pool } from "pg";
-import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, CollocationSection, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms, VerbNounRelation } from "@collocations/types";
 import type {
   CollocationStore,
   Headword,
@@ -9,20 +9,15 @@ import type {
   GovernedPrepositionData,
   GovernedPrepositionRow,
 } from "../../domain/governedPrepositions.ts";
+import { RELATION_TRAITS } from "../../domain/relationTraits.ts";
 import type { PageSide } from "../../domain/verbNounPhrases.ts";
 import { foldRows } from "./foldRows.ts";
 import { resolveHeadword } from "./headword.ts";
+import { DOMINANCE_THRESHOLD, isAdjective } from "./wordClassSql.ts";
 
 // Driven adapter: implements the CollocationStore port with SQL. Every
 // tuning constant below is a storage-side filter, so it lives with the
 // query that applies it.
-
-// Decision #36 (docs/decisions.md), now applied at lemma
-// granularity (lemma_dominant_pos, decision #44): a lemma's dominant
-// POS tag is trusted for grouping only above this share; below it, the
-// lemma falls through to the "other" section rather than being
-// mis-labelled.
-const DOMINANCE_THRESHOLD = 0.8;
 
 // Cap per section, not on the flat result set - grouping happens before
 // the cut so a section can't be starved by another section dominating
@@ -47,15 +42,6 @@ const MIN_LOG_DICE = 6.3;
 // Same value as MIN_ADJECTIVE_ATTRIBUTE_COUNT.
 const MIN_COOCCURRENCE = 3;
 
-// Decision #79: spaCy tags an inflected adjective ADJ ("dichter Nebel")
-// and an uninflected one ADV ("ist dicht", "deutlich machen"), so
-// lemma_dominant_pos files many adjectives as ADV or below the #36
-// threshold. A lemma counts as an adjective when ADJ and ADV together
-// pass DOMINANCE_THRESHOLD and ADJ alone reaches this share; true
-// adverbs (sehr, immer, dort) sit at 0.00-0.01, adjectives used mostly
-// predicatively (zufrieden, unklar) from about 0.04.
-const MIN_ADJECTIVE_TAG_SHARE = 0.05;
-
 // Decision #54 (docs/decisions.md): same light-noise-floor reasoning
 // as decision #53's MIN_ARGUMENT_COUNT (removed by #60), re-verified against the real full-corpus
 // adjective_attribute.tsv rather than assumed equal just because the
@@ -70,8 +56,7 @@ const MIN_ADJECTIVE_ATTRIBUTE_COUNT = 3;
 // a single JS constant rather than two copies that could drift.
 const SECTION_CASE = `
   CASE
-    WHEN las.adj_share >= ${MIN_ADJECTIVE_TAG_SHARE}
-      AND las.adj_share + las.adv_share >= ${DOMINANCE_THRESHOLD} THEN 'adjective'
+    WHEN ${isAdjective("las")} THEN 'adjective'
     WHEN ldp.share IS NULL THEN 'other'
     WHEN ldp.pos = 'NOUN' THEN 'noun'
     WHEN ldp.pos IN ('VERB', 'AUX') THEN 'verb'
@@ -154,7 +139,11 @@ const COLLOCATIONS_QUERY = `
   ),
   ranked AS (
     SELECT *,
-      ROW_NUMBER() OVER (PARTITION BY section ORDER BY log_dice DESC) AS rn
+      -- Decision #118. At the same log_dice the pair seen more often has the
+      -- more frequent partner.
+      ROW_NUMBER() OVER (
+        PARTITION BY section ORDER BY log_dice DESC, cooccurrence DESC, word, left_lemma_id
+      ) AS rn
     FROM combined
   )
   SELECT r.left_lemma_id AS "leftLemmaId", r.right_lemma_id AS "rightLemmaId",
@@ -195,7 +184,7 @@ const COLLOCATIONS_QUERY = `
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
     AND r.log_dice >= ${MIN_LOG_DICE}
-  ORDER BY r.log_dice DESC
+  ORDER BY r.log_dice DESC, r.rn, r.section
 `;
 
 // Decision #102: LL says a pair is associated, not that it is bound. Two
@@ -213,6 +202,10 @@ const COLLOCATIONS_QUERY = `
 // like "den Menschen helfen" is only 3.2, and its verbs are hand-reviewed.
 const MIN_PAIR_PMI = 4.5;
 const LIGHT_VERB_NOUN_SHARE = 0.1;
+const WITHOUT_PMI_FILTER = Object.entries(RELATION_TRAITS)
+  .filter(([, traits]) => !traits.pmiFilter)
+  .map(([relation]) => `'${relation}'`)
+  .join(", ");
 
 // Decision #60 (docs/decisions.md): collocation-lab pairs for one noun
 // ($1 matched against `noun`) or one verb ($1 against `verb`, plus its
@@ -241,7 +234,7 @@ function buildLabVerbPairsQuery(side: PageSide): string {
       ON (ex.relation, ex.verb, ex.prep, ex.noun) = (r.relation, r.verb, r.prep, r.noun)
       AND ex.rank <= 3
     WHERE r.rn <= ${PER_SECTION_LIMIT}
-      AND (r.relation IN ('obl', 'dat')
+      AND (r.relation IN (${WITHOUT_PMI_FILTER})
         OR r.pmi IS NULL
         OR r.pmi >= ${MIN_PAIR_PMI}
         OR r.noun_share >= ${LIGHT_VERB_NOUN_SHARE})
@@ -337,8 +330,14 @@ const ADJECTIVE_ATTRIBUTES_QUERY = `
   ),
   ranked AS (
     SELECT *,
-      ROW_NUMBER() OVER (PARTITION BY section ORDER BY share DESC) AS rn
+      -- Decision #118: tied partners are the rule here (counts are small),
+      -- so the partner's own frequency decides who makes the cut.
+      ROW_NUMBER() OVER (
+        PARTITION BY section ORDER BY share DESC, partner_freq.frequency DESC NULLS LAST, word
+      ) AS rn
     FROM combined
+    LEFT JOIN lemma_frequency partner_freq ON partner_freq.lemma_id =
+      CASE section WHEN 'adjective' THEN adjective_lemma_id ELSE noun_lemma_id END
   )
   SELECT r.noun_lemma_id AS "nounLemmaId", r.adjective_lemma_id AS "adjectiveLemmaId",
     r.word, r.cooccurrence, r.share AS significance, r.section,
@@ -352,7 +351,7 @@ const ADJECTIVE_ATTRIBUTES_QUERY = `
     LIMIT 3
   ) ex ON true
   WHERE r.rn <= ${PER_SECTION_LIMIT}
-  ORDER BY r.share DESC
+  ORDER BY r.share DESC, r.rn, r.section
 `;
 
 // One adjacency row from lemma_collocations, one per example sentence
@@ -513,6 +512,28 @@ export class PgCollocationStore implements CollocationStore {
       [lemma],
     );
     return result.rows[0] ?? null;
+  }
+
+  // Noun declension (Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md):
+  // one primary-key lookup; the plural cells are null together.
+  async findNounDeclension(lemma: string): Promise<NounDeclension | null> {
+    const result = await this.#pool.query<{
+      nom_sg: string; akk_sg: string; dat_sg: string; gen_sg: string;
+      nom_pl: string | null; akk_pl: string | null; dat_pl: string | null; gen_pl: string | null;
+    }>(
+      `SELECT nom_sg, akk_sg, dat_sg, gen_sg, nom_pl, akk_pl, dat_pl, gen_pl
+       FROM noun_declensions WHERE noun = $1`,
+      [lemma],
+    );
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+      singular: { nominativ: row.nom_sg, akkusativ: row.akk_sg, dativ: row.dat_sg, genitiv: row.gen_sg },
+      plural:
+        row.nom_pl === null || row.akk_pl === null || row.dat_pl === null || row.gen_pl === null
+          ? null
+          : { nominativ: row.nom_pl, akkusativ: row.akk_pl, dativ: row.dat_pl, genitiv: row.gen_pl },
+    };
   }
 
   // Decision #104: one indexed read of noun_compounds (head, frequency DESC).

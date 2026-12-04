@@ -56,7 +56,7 @@ a row in the `words` table.
 A second, separate script: `score_sentence_simplicity.py`. Same
 one-shot-offline-tool contract as `tag_words.py` above, but this one
 scores each *sentence* for how simple it reads, so
-`database/scripts/extract-examples.ts` can prefer simple sentences
+`database/src/load/examples.ts` can prefer simple sentences
 when picking collocation example sentences instead of taking whatever
 it meets first in file order.
 
@@ -69,7 +69,7 @@ python score_sentence_simplicity.py --input ../../data/sentences.txt --output se
 Output: `sentence_simplicity.tsv`, tab-separated
 `sentence_id\tword_count\tclause_count`, one row per sentence. Raw
 counts, not a baked-in "is this simple" boolean — the threshold lives
-in `extract-examples.ts` (`MAX_EXAMPLE_WORDS`/`MAX_EXAMPLE_CLAUSES`),
+in `examples.ts` (`MAX_EXAMPLES`, `compare`),
 so it can be retuned without repaying the cost of a full corpus parse.
 
 `clause_count` counts VERB/AUX tokens that have their own subject

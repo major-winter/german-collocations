@@ -1,4 +1,4 @@
-import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounForms, VerbForms } from "@collocations/types";
+import type { AdjectiveForms, CollocationEntry, GovernedPreposition, NounCompound, NounDeclension, NounForms, VerbForms } from "@collocations/types";
 import type { LabVerbPair } from "../../../domain/collocations.ts";
 import type { GovernedPrepositionData } from "../../../domain/governedPrepositions.ts";
 import type { PageSide } from "../../../domain/verbNounPhrases.ts";
@@ -29,6 +29,8 @@ export interface CollocationStore {
   findVerbForms(lemma: string): Promise<VerbForms | null>;
   /** The noun's genitive and plural (#101), null when the table has no row. `lemma` is the lab noun. */
   findNounForms(lemma: string): Promise<NounForms | null>;
+  /** The noun's case forms, bare (noun declension, Decision #121, spec docs/superpowers/specs/2026-12-03-noun-declension-design.md); null when the table has no row. `lemma` is the lab noun. */
+  findNounDeclension(lemma: string): Promise<NounDeclension | null>;
   /** Nouns that end in the noun lemma (#104), most frequent first, at most `limit`; [] when none. */
   findCompounds(lemma: string, limit: number): Promise<NounCompound[]>;
   /** The adjective's comparative and superlative (#101), null when the table has no row. */

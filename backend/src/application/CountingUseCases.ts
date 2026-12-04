@@ -11,6 +11,17 @@ interface ErrorLog {
   error(...args: unknown[]): void;
 }
 
+type CheckedRelation = Extract<CollocationCheck, { parsed: true }>["relation"];
+
+// Every relation is listed, so a new one does not compile until someone
+// decides what it counts as; it must not land in `check`, the #71 baseline.
+const KIND_OF_CHECK: Record<CheckedRelation, UsageKind> = {
+  obj: "check",
+  dat: "check",
+  obl: "check_obl",
+  amod: "check_adj",
+};
+
 function countInBackground(counter: UsageCounter, kind: UsageKind, log: ErrorLog): void {
   counter.record(kind).catch((err) => log.error(`Error counting ${kind}:`, err));
 }
@@ -47,8 +58,7 @@ export class CountingCheckCollocation implements CheckCollocation {
   async check(q: string): Promise<CollocationCheck> {
     const result = await this.#inner.check(q);
     if (result.parsed) {
-      const kind = result.relation === "amod" ? "check_adj" : result.relation === "obl" ? "check_obl" : "check";
-      countInBackground(this.#counter, kind, this.#log);
+      countInBackground(this.#counter, KIND_OF_CHECK[result.relation], this.#log);
     }
     return result;
   }

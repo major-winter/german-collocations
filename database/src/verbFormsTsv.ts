@@ -7,7 +7,7 @@
 // praesens is the er/sie/es form and praeteritum the first-person-singular
 // (= third-person) form, both with a separable particle after the verb
 // ("fängt an"). hilfsverb is haben, sein or beide. A malformed line parses to
-// null; load-verb-forms.ts counts those and refuses a broken file.
+// null, which stops the load (load/tableLoad.ts).
 
 export const AUXILIARIES = ['haben', 'sein', 'beide'] as const;
 export type Auxiliary = (typeof AUXILIARIES)[number];
@@ -20,9 +20,6 @@ export interface VerbFormsRow {
   hilfsverb: Auxiliary;
 }
 
-// Above this share of malformed lines the file is treated as broken.
-const MAX_MALFORMED_SHARE = 0.01;
-
 export function parseVerbFormsLine(line: string): VerbFormsRow | null {
   const fields = line.split('\t');
   if (fields.length !== 5) return null;
@@ -32,17 +29,4 @@ export function parseVerbFormsLine(line: string): VerbFormsRow | null {
   if (!(AUXILIARIES as readonly string[]).includes(hilfsverb)) return null;
 
   return { verb, praesens, praeteritum, partizip, hilfsverb: hilfsverb as Auxiliary };
-}
-
-/** Throws unless the file is worth replacing the live verb forms with. */
-export function assertFormsLoadable(rowCount: number, malformedCount: number): void {
-  if (rowCount === 0) {
-    throw new Error('no verb forms in the file - refusing to replace the live forms');
-  }
-  if (malformedCount > rowCount * MAX_MALFORMED_SHARE) {
-    throw new Error(
-      `${malformedCount.toLocaleString()} malformed lines against ${rowCount.toLocaleString()} rows ` +
-        `(over ${MAX_MALFORMED_SHARE * 100}%) - refusing to load a broken file`,
-    );
-  }
 }

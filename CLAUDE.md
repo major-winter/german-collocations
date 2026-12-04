@@ -28,9 +28,9 @@ on the 1 GB VM.
 - **word** = surface form (Leipzig `words`); **lemma** = dictionary
   form. Chips show lemmas, examples highlight the surface words (#45).
   Mixing the two causes numerator/denominator bugs (`database/CLAUDE.md` #4).
-- **relation** = grammatical link between headword and partner
-  (verb–object, verb–subject, verb–prep, adj–noun). A new relation gets
-  its own table.
+- **relation** = one of the four verb–noun links: object, dative object,
+  with preposition, subject (`GLOSSARY.md`). A new **kind of partner**
+  (adj–noun, adverb–verb) gets its own table.
 - **logDice** scores window co-occurrence; **LL** (log-likelihood) scores
   lab pairs. The scales aren't comparable — never merge their rankings.
 - **Proper-noun partners are dropped per lemma**, not per token (#56, #57).
@@ -62,8 +62,9 @@ is the daemon; `colima start` if it's down). Always `--build`.
 - Start everything: `docker-compose up -d --build` (db → migrate →
   backend :3000, frontend :5173 with bind-mounted source).
 - Loaders/extractors are `profiles: ['manual']` services, e.g.
-  `docker-compose --profile manual run --build loader`; see
-  `compose.yml` for the full list (`extract-examples`, etc.).
+  `docker-compose --profile manual run --build load-verb-forms`; see
+  `compose.yml` for the full list. A corpus load (#113) builds a new database:
+  `CORPUS_PREFIX=deu_news_2025_1M docker-compose --profile manual run --build load-corpus`.
 - Tests (Node's built-in runner, TS run directly via type stripping —
   no Jest/Vitest, no build step): `npm test` from the root; single
   file: `node --test backend/src/domain/verbNounPhrases.test.ts`.
@@ -76,9 +77,9 @@ is the daemon; `colima start` if it's down). Always `--build`.
 
 ## Architecture
 
-Per-package structure is in the code. The loader scripts in
-`database/scripts/` run in a fixed order; it is recorded in
-`docs/decisions.md` and the session notes, not in the scripts themselves.
+Per-package structure is in the code. Every table is filled through
+`database/src/load/`; the order of a corpus load is `CORPUS_STEPS` in
+`corpusLoad.ts` (#113).
 Database and loader pitfalls are in `database/CLAUDE.md`.
 
 ## Philosophy — read before proposing a change

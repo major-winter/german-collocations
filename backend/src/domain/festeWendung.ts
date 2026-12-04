@@ -1,3 +1,6 @@
+import type { VerbNounRelation } from "@collocations/types";
+import { RELATION_TRAITS } from "./relationTraits.ts";
+
 // A "feste Wendung" mark for a verb page's prepositional chip: an article-less
 // preposition + noun unit that is usually written exactly so (zur Verfügung
 // stehen, in Kraft treten, in Anspruch nehmen). Spec
@@ -15,7 +18,7 @@ export const MIN_FEST_PAIR_FREQ = 40;
 
 /** What the rule reads from a lab pair. */
 export interface FestePair {
-  relation: string;
+  relation: VerbNounRelation;
   verb: string;
   prep: string;
   noun: string;
@@ -69,7 +72,7 @@ const NOT_A_WENDUNG = new Set([
 const GOVERNED_NOT_UNIT = new Set(["führen zu"]);
 
 export function isFesteWendung(pair: FestePair): boolean {
-  if (pair.relation !== "obl" || pair.pairFreq < MIN_FEST_PAIR_FREQ) return false;
+  if (!RELATION_TRAITS[pair.relation].preposition || pair.pairFreq < MIN_FEST_PAIR_FREQ) return false;
   if (GOVERNED_NOT_UNIT.has(`${pair.verb.replace(/^sich /, "")} ${pair.prep}`)) return false;
   const words = pair.phraseNoun.split(" ");
   if (words.length !== 2 || !PREPOSITIONS.has(words[0])) return false;

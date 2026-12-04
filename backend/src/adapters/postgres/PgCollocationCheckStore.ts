@@ -4,6 +4,7 @@ import type { Headword } from "../../application/ports/out/CollocationStore.ts";
 import { MIN_ADJECTIVE_PAIR_COUNT, type AdjectiveCounts, type AdjectiveCount, type WrittenForm } from "../../domain/adjectiveCheck.ts";
 import type { CheckPair, VerbCandidate } from "../../domain/collocationCheck.ts";
 import type { OblPair } from "../../domain/prepositionCheck.ts";
+import { GOVERNED_MIN_SHARE, GOVERNED_MIN_USES, type NounGrammar, type RequiredCase } from "../../domain/formCorrection.ts";
 import { resolveHeadword } from "./headword.ts";
 
 // Driven adapter for the collocation check (#70).
@@ -28,13 +29,14 @@ const VERB_CANDIDATES_QUERY = `
 // filter can apply at all: subjectScore > score.
 const OBJECT_PAIRS_QUERY = `
   WITH obj AS (
-    SELECT o.verb, o.noun, o.phrase_noun, o.score,
+    SELECT o.verb, o.noun, o.phrase_noun, o.score, o.pair_freq, o.noun_share, o.pmi, o.phrase_case,
       (SELECT s.score FROM lab_verb_pairs s
        WHERE s.relation = 'nsubj' AND s.verb = o.verb AND s.prep = '' AND s.noun = o.noun) AS subject_score
     FROM lab_verb_pairs o
     WHERE o.relation = 'obj' AND o.noun = $1
   )
   SELECT verb, noun, phrase_noun AS "phraseNoun", score, subject_score AS "subjectScore",
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi, phrase_case AS "phraseCase",
     CASE WHEN subject_score > score THEN (
       SELECT (sum(v.pair_freq) FILTER (WHERE v.relation = 'obj'))::real
         / nullif(sum(v.pair_freq) FILTER (WHERE v.relation IN ('obj', 'nsubj')), 0)
@@ -49,6 +51,7 @@ const OBJECT_PAIRS_QUERY = `
 // filter: their verbs are hand-reviewed.
 const DATIVE_PAIRS_QUERY = `
   SELECT verb, noun, phrase_noun AS "phraseNoun", score,
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi, phrase_case AS "phraseCase",
     NULL::real AS "subjectScore", NULL::real AS "verbObjectShare"
   FROM lab_verb_pairs
   WHERE relation = 'dat' AND noun = $1
@@ -59,10 +62,48 @@ const DATIVE_PAIRS_QUERY = `
 // drops the weak ones. Through idx_lab_verb_pairs_noun: 0.6 ms for the
 // largest noun ("Zeit", 155 obl pairs), local, warm.
 const OBL_PAIRS_QUERY = `
-  SELECT verb, prep, noun, phrase_noun AS "phraseNoun", score
+  SELECT verb, prep, noun, phrase_noun AS "phraseNoun", score,
+    pair_freq AS "pairFreq", noun_share AS "nounShare", pmi, phrase_case AS "phraseCase"
   FROM lab_verb_pairs
   WHERE relation = 'obl' AND noun = $1
   ORDER BY score DESC, verb, prep
+`;
+
+// Decision #123: noun_share / 2^pmi = verb_freq / total (#102's PMI), the
+// same on every row of a verb in one relation (checked locally: relative
+// spread below 1 %), so any one row will do. Through idx_lab_verb_pairs_verb.
+const VERB_SHARE_QUERY = `
+  SELECT noun_share / power(2, pmi) AS share
+  FROM lab_verb_pairs
+  WHERE relation = $1 AND verb = $2 AND noun_share > 0 AND pmi IS NOT NULL
+  LIMIT 1
+`;
+
+// Decision #124: the noun's gender (#69) and declension (#121), two
+// primary-key lookups; null unless both are known.
+const NOUN_GRAMMAR_QUERY = `
+  SELECT g.article, d.nom_sg, d.akk_sg, d.dat_sg, d.gen_sg, d.nom_pl, d.akk_pl, d.dat_pl, d.gen_pl
+  FROM noun_declensions d
+  JOIN lab_noun_genders g ON g.noun = d.noun
+  WHERE d.noun = $1
+`;
+
+// Decision #124: the case a verb takes a preposition in, over every use in
+// the corpus (#52's verb_prepositions, all nouns), when one case has
+// GOVERNED_MIN_SHARE of at least GOVERNED_MIN_USES: "warten auf" 93 %
+// accusative, "gehen auf" 82 % (place or direction). Primary-key range, ~0.1 ms.
+const GOVERNED_CASE_QUERY = `
+  SELECT grammatical_case AS "case" FROM (
+    SELECT vp.grammatical_case, vp.count,
+      vp.count::real / sum(vp.count) OVER () AS share, sum(vp.count) OVER () AS total
+    FROM verb_prepositions vp
+    WHERE vp.verb_lemma_id = (SELECT id FROM lemmas WHERE lemma = $1)
+      AND vp.preposition_lemma_id = (SELECT id FROM lemmas WHERE lemma = $2)
+      AND vp.grammatical_case IN ('Akkusativ', 'Dativ')
+  ) cases
+  WHERE share >= $3 AND total >= $4
+  ORDER BY count DESC
+  LIMIT 1
 `;
 
 // Decision #74. A typed adjective form ("hohe") through its lemmas
@@ -150,6 +191,38 @@ export class PgCollocationCheckStore implements CollocationCheckStore {
   async findOblPairs(noun: string): Promise<OblPair[]> {
     const result = await this.#pool.query<OblPair>(OBL_PAIRS_QUERY, [noun]);
     return result.rows;
+  }
+
+  async findVerbShare(relation: "obj" | "dat" | "obl", verb: string): Promise<number | null> {
+    const result = await this.#pool.query<{ share: number }>(VERB_SHARE_QUERY, [relation, verb]);
+    return result.rows[0]?.share ?? null;
+  }
+
+  async findNounGrammar(noun: string): Promise<NounGrammar | null> {
+    const result = await this.#pool.query<{
+      article: "der" | "die" | "das";
+      nom_sg: string; akk_sg: string; dat_sg: string; gen_sg: string;
+      nom_pl: string | null; akk_pl: string | null; dat_pl: string | null; gen_pl: string | null;
+    }>(NOUN_GRAMMAR_QUERY, [noun]);
+    const row = result.rows[0];
+    if (!row) return null;
+    return {
+      gender: row.article,
+      declension: {
+        singular: { nominativ: row.nom_sg, akkusativ: row.akk_sg, dativ: row.dat_sg, genitiv: row.gen_sg },
+        plural:
+          row.nom_pl === null || row.akk_pl === null || row.dat_pl === null || row.gen_pl === null
+            ? null
+            : { nominativ: row.nom_pl, akkusativ: row.akk_pl, dativ: row.dat_pl, genitiv: row.gen_pl },
+      },
+    };
+  }
+
+  async findGovernedCase(verb: string, preposition: string): Promise<RequiredCase | null> {
+    const result = await this.#pool.query<{ case: RequiredCase }>(GOVERNED_CASE_QUERY, [
+      verb, preposition, GOVERNED_MIN_SHARE, GOVERNED_MIN_USES,
+    ]);
+    return result.rows[0]?.case ?? null;
   }
 
   async findAdjectiveLemma(surface: string): Promise<AdjectiveLemma | null> {

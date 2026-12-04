@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { arrivalAnnouncement, movesFocusOnArrival } from './arrival.ts';
 
-test('a finished lookup says how many groups of partners the page has', () => {
-    assert.equal(arrivalAnnouncement({ status: 'ok', word: 'Frage', groups: 6 }), 'Frage: 6 Gruppen mit Partnern');
+test('a finished lookup says how many groups the page has', () => {
+    assert.equal(arrivalAnnouncement({ status: 'ok', word: 'Frage', groups: 6 }), 'Frage: 6 Gruppen');
 });
 
 test('one group is singular', () => {
-    assert.equal(arrivalAnnouncement({ status: 'ok', word: 'Frage', groups: 1 }), 'Frage: 1 Gruppe mit Partnern');
+    assert.equal(arrivalAnnouncement({ status: 'ok', word: 'Frage', groups: 1 }), 'Frage: 1 Gruppe');
 });
 
 test('a page without groups says so instead of "0 Gruppen"', () => {

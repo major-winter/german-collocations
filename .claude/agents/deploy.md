@@ -75,6 +75,7 @@ it anyway and put its result in the report as "waived".
    | `compose.prod.yml`, `Caddyfile` or a Dockerfile | the services it affects |
    | `package-lock.json`, root `package.json`, a workspace's `package.json` | every service whose image runs `npm ci` for that workspace (backend, frontend, migrate) |
    | `docs/`, `.claude/`, `*.md` only | nothing: report "no deploy needed" |
+   | `database/src/` | `migrate`, and stop: a data load is the user's call (the loaders live here, #113) |
    | `database/scripts/`, `data/`, a new loader service | stop: a data load is the user's call |
 
 4. If `frontend` is in the list, check by name that `IMPRESSUM_NAME`,
