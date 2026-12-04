@@ -12,9 +12,12 @@ import {
     historyStateWithoutCheck,
     preloadedCheck,
     betterWith,
+    caseRule,
+    checkLabel,
+    correctionParts,
+    formCorrectionOf,
     moreSuggestionsLabel,
     unusualReason,
-    verdictLabel,
     type PartnerKind,
 } from '@/lib/collocationCheck.ts';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
@@ -193,8 +196,38 @@ function BestCorrection({ check, partner }: { check: Parsed; partner: PartnerKin
     );
 }
 
+// Decision #124: the typed phrase with each wrong word struck and the right
+// one after it, and the rule behind it.
+function FormCorrection({ check }: { check: Parsed }) {
+    const correction = formCorrectionOf(check)!;
+    return (
+        <>
+            <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
+                {correctionParts(check.phrase, correction).map((part, i) =>
+                    part.kind === 'wrong' ? (
+                        <s key={i} className="text-muted-foreground decoration-muted-foreground">
+                            {part.text}
+                        </s>
+                    ) : part.kind === 'right' ? (
+                        <strong key={i} className={cn(HIGHLIGHT, 'font-semibold')}>
+                            {part.text}
+                        </strong>
+                    ) : (
+                        <span key={i}>{part.text}</span>
+                    ),
+                )}
+            </p>
+            <p className="text-[15px] text-muted-foreground mb-2.5 leading-snug">
+                Die Verbindung ist üblich, aber die Form stimmt nicht: <i>{caseRule(check)}</i>, also{' '}
+                <i>{correction.corrected}</i>.
+            </p>
+        </>
+    );
+}
+
 function Verdict({ check }: { check: Parsed }) {
     const partner = partnerKind(check);
+    const corrected = check.verdict === 'usual' && formCorrectionOf(check) !== null;
     return (
         <>
             <span
@@ -204,20 +237,24 @@ function Verdict({ check }: { check: Parsed }) {
                     check.verdict === 'usual' ? 'text-foreground' : 'text-muted-foreground',
                 )}
             >
-                {verdictLabel(check.verdict)}
+                {checkLabel(check)}
             </span>
-            <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
-                {check.verdict === 'unusual' ? (
-                    <s className="decoration-muted-foreground">
-                        <Phrase phrase={typedPhrase(check)} partner={partner} />
-                    </s>
-                ) : (
-                    <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
-                )}
-            </p>
+            {corrected ? (
+                <FormCorrection check={check} />
+            ) : (
+                <p className="font-serif text-[28px] leading-tight mt-2 mb-1.5">
+                    {check.verdict === 'unusual' ? (
+                        <s className="decoration-muted-foreground">
+                            <Phrase phrase={typedPhrase(check)} partner={partner} />
+                        </s>
+                    ) : (
+                        <Phrase phrase={check.matched ?? typedPhrase(check)} partner={partner} />
+                    )}
+                </p>
+            )}
             {check.verdict === 'unusual' && check.suggestions.length > 0 ? (
                 <BestCorrection check={check} partner={partner} />
-            ) : (
+            ) : corrected ? null : (
                 <PlainBody check={check} partner={partner} />
             )}
         </>

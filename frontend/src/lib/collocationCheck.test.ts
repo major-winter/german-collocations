@@ -20,6 +20,9 @@ import {
     moreSuggestionsLabel,
     verdictLabel,
     checkSearch,
+    checkLabel,
+    correctionParts,
+    caseRule,
 } from './collocationCheck.ts';
 
 const entscheidung: CollocationCheck = {
@@ -237,4 +240,56 @@ test('a page offers the check for object, dative and prepositional pairs and for
     assert.equal(offers([], ['other', 'adjective']), true);
     assert.equal(offers(['nsubj'], ['other', 'noun']), false);
     assert.equal(offers([]), false);
+});
+
+// Decision #124.
+const warten = {
+    parsed: true,
+    phrase: 'Ich warte auf der Antwort',
+    noun: 'Antwort',
+    verbTyped: 'warte',
+    verb: 'warten',
+    prepositionTyped: 'auf',
+    preposition: 'auf',
+    relation: 'obl',
+    verdict: 'usual',
+    otherPreposition: false,
+    matched: { phrase: 'auf eine Antwort warten', nounWord: 'Antwort', partnerWord: 'warten' },
+    formCorrection: { typed: 'auf der Antwort', corrected: 'auf die Antwort', case: 'Akkusativ' },
+    suggestions: [],
+} satisfies CollocationCheck;
+
+test('checkLabel says "Fast richtig" for a usual pair in another form', () => {
+    assert.equal(checkLabel(warten), 'Fast richtig');
+    assert.equal(checkLabel({ ...warten, formCorrection: null }), '✓ Üblich');
+    assert.equal(checkLabel({ ...warten, verdict: 'notConfirmed', formCorrection: null }), 'Nicht bestätigt');
+});
+
+test('correctionParts strikes the typed word and puts the right one after it', () => {
+    assert.deepEqual(correctionParts(warten.phrase, warten.formCorrection), [
+        { text: 'Ich warte auf ', kind: 'same' },
+        { text: 'der', kind: 'wrong' },
+        { text: ' ', kind: 'same' },
+        { text: 'die', kind: 'right' },
+        { text: ' Antwort', kind: 'same' },
+    ]);
+    // Two changed words: article and noun ending.
+    assert.deepEqual(
+        correctionParts('den Student unterstützen', { typed: 'den Student', corrected: 'den Studenten', case: 'Akkusativ' }),
+        [
+            { text: 'den ', kind: 'same' },
+            { text: 'Student', kind: 'wrong' },
+            { text: ' ', kind: 'same' },
+            { text: 'Studenten', kind: 'right' },
+            { text: ' unterstützen', kind: 'same' },
+        ],
+    );
+});
+
+test('caseRule names the verb, its preposition and the case', () => {
+    assert.equal(caseRule(warten), 'warten auf + Akkusativ');
+    assert.equal(
+        caseRule({ ...entscheidung, verb: 'helfen', verdict: 'usual', formCorrection: { typed: 'den Mann', corrected: 'dem Mann', case: 'Dativ' } } as CollocationCheck & { parsed: true }),
+        'helfen + Dativ',
+    );
 });

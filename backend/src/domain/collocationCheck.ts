@@ -314,6 +314,8 @@ export interface CheckPair {
   pairFreq: number;
   nounShare: number | null;
   pmi: number | null;
+  /** #124: the case the pair's phrase shows (#108); null when unknown. */
+  phraseCase: "Akkusativ" | "Dativ" | null;
   /** The same verb + noun's subject-pair score, when there is one. */
   subjectScore: number | null;
   /** The verb's object share; only filled in when subjectScore > score. */
@@ -323,6 +325,8 @@ export interface CheckPair {
 export interface Judgement {
   verdict: CheckVerdict;
   matched: CheckPhrase | null;
+  /** #124: the matched pair's case, only when usual; not part of the API answer. */
+  matchedCase: "Akkusativ" | "Dativ" | null;
   suggestions: CheckPhrase[];
 }
 
@@ -359,7 +363,7 @@ export function judge(
   verbShare: number | null = null,
 ): Judgement {
   const kept = pairs.filter((p) => !isSubjectError(p));
-  if (kept.length === 0) return { verdict: "noData", matched: null, suggestions: [] };
+  if (kept.length === 0) return { verdict: "noData", matched: null, matchedCase: null, suggestions: [] };
   const typedVerb = verb === null ? null : sich ? REFLEXIVE_PREFIX + verb : verb;
   const related = (p: CheckPair) => sameMeaning(typedVerb, p.verb, p.noun);
   const phrase = (p: CheckPair) => checkPhraseOf(p, relation);
@@ -380,16 +384,17 @@ export function judge(
     const verdict = absentVerdict(typedVerb, expectedCount(nounTotalOf(kept), verbShare));
     // "Nicht bestätigt" shows the noun's common partners; "Nicht typisch" only corrections.
     const offered = verdict === "unusual" ? kept.filter(related) : kept;
-    return { verdict, matched: null, suggestions: offered.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
+    return { verdict, matched: null, matchedCase: null, suggestions: offered.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
   }
   const found = kept[index];
   if (found.pmi !== null && found.pmi < MIN_USUAL_PMI) {
     const others = kept.filter((p) => p !== found);
-    return { verdict: "notConfirmed", matched: null, suggestions: others.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
+    return { verdict: "notConfirmed", matched: null, matchedCase: null, suggestions: others.slice(0, UNUSUAL_SUGGESTIONS).map(phrase) };
   }
   return {
     verdict: "usual",
     matched: phrase(found),
+    matchedCase: found.phraseCase,
     suggestions: kept.slice(0, index).filter(related).slice(0, USUAL_SUGGESTIONS).map(phrase),
   };
 }

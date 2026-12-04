@@ -3,7 +3,7 @@
 Every non-trivial choice, with its reasoning, numbered in the order it was
 made. Never silently reversed: a change of mind is a new entry that names
 the one it supersedes. Add a new decision at the end with the next number
-(next: #124), and add it to the index.
+(next: #125), and add it to the index.
 
 Decisions #1-32 predate this file and are not in this repository.
 
@@ -99,6 +99,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#121](#121) Deklination: a noun in all four cases on the noun page, from Wiktionary's case cells (extends #69, #101)
 - [#122](#122) Plural overrides for Gläubiger and Latte; noun_forms regenerated from the 2026-10 dump (amends #101)
 - [#123](#123) The check says "Nicht bestätigt" when the corpus cannot judge a pair, and corrects only support verbs (amends #70, #76)
+- [#124](#124) The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
 
 ---
 
@@ -7187,3 +7188,62 @@ treffen` usual; the served bundle contains `notConfirmed` and `Nicht bestätigt`
 Three lookups and five checks made for the checks. Two tests of the merge
 worktree failed on a missing `node_modules` there (`pg`); the same tree passed
 485/485 in the branch checkout.
+
+<a id="124"></a>
+## 124. The check shows a corrected case form ("auf der → die Antwort") instead of a silent ✓ (amends #70, #76, #107)
+
+**Context.** The learner personas of #123 found that a usual pair typed in the
+wrong case answered "✓ Üblich" and showed the lab's phrase underneath,
+without saying a word was wrong: *auf der Antwort warten* showed *auf eine
+Antwort warten*, *den Mann helfen* showed *dem Mann helfen*. A learner reads
+the ✓ and keeps the mistake. Increment 2 of the design approved with #123.
+
+**Decision.** A usual obj, dat or obl check carries `formCorrection: {typed,
+corrected, case} | null` (`CheckFormCorrection`); the card labels it "Fast
+richtig", strikes each wrong word, puts the right one after it, and says
+"Die Verbindung ist üblich, aber die Form stimmt nicht: *warten auf +
+Akkusativ*, also *auf die Antwort*." The adjective check (#74) is unchanged.
+
+- **Sources.** The matched pair's `phrase_case` (#108; set on 40,066 obj,
+  all 953 dat and 28,824 obl pairs), the noun's gender (`lab_noun_genders`,
+  #69) and its declension (`noun_declensions`, #121): `findNounGrammar`,
+  two primary-key lookups, only for a usual pair with a case.
+- **Rules** (`domain/formCorrection.ts`). The noun phrase is the noun with
+  the article or contraction directly before it and the preposition before
+  that. The learner's kind of article is kept (*der → die*, *einen →
+  einem*, *mein → meinem*; never *der → eine*), a contraction stays one
+  (*zur → zum*, *im → ins*), and the noun takes its case and number form
+  (*den Student → den Studenten*, *mit den Kinder → mit den Kindern*). No
+  correction when the form is right in some number, when the noun form is
+  not in the declension, when an adjective stands between article and noun
+  (its ending would need fixing too), for *ein* in the plural, or when no
+  contraction exists for the corrected article.
+- **Two-way prepositions** (*an, auf, hinter, in, neben, über, unter, vor,
+  zwischen*). The spot check found false corrections: *an die Wand hängen →
+  an der Wand*, *auf der Straße gehen → auf die*, *in der Luft fliegen → in
+  die* (which means "explode"). After a two-way preposition a form right in
+  either case passes, unless the verb governs the preposition in the pair's
+  case: one case has ≥ 90 % (`GOVERNED_MIN_SHARE`) of at least 50
+  (`GOVERNED_MIN_USES`) of the verb + preposition's uses over the whole
+  corpus, from #52's `verb_prepositions` (`findGovernedCase`, primary-key
+  range, 0.16 ms). Measured locally: *warten auf* 0.93, *sprechen über*
+  0.99, *teilnehmen an* 0.98, *leben in* 0.99 govern; *hängen an* 0.83,
+  *gehen auf* 0.82, *fliegen in* 0.65, *gehen in* 0.59 do not. *denken an*
+  (0.76, the tagger counts *an dem Tag*) loses its correction: the safe side.
+  If `verb_prepositions` is empty, nothing is governed and two-way
+  corrections happen only for forms wrong in both cases.
+
+**Spot check** (local 1M data). 36 phrases with right and wrong forms: every
+right form passes; corrected: *auf der Antwort*, *den/mein Freund → dem/meinem*,
+*mit den Bus*, *zur Arzt*, *den Student*, *mit den Kinder*, *an die Sitzung*,
+*einen Entscheidung*, *die Frage nachgehen*, *an ein Projekt*, *der Kaffee
+trinken*, *ein Termin vereinbaren*, *Ich warte auf der Antwort*. 27 two-way
+phrases: corrected only *in die Stadt leben → in der*, *über dem Thema
+sprechen → über das*; no longer corrected (either reading is German): *an die
+Wand hängen*, *auf der Straße gehen*, *in der Luft fliegen*, *in der Schule
+gehen*, *im Kino gehen*, *auf dem Markt kommen*, *im Netz stellen*, *im
+Wasser springen*.
+
+**Not done.** A missing article (*zu Arzt gehen*) passes unremarked; adjective
+endings (*starke Regen*, #74) and an adjective inside the noun phrase are not
+corrected.

@@ -166,6 +166,15 @@ export interface CheckPhrase {
 // corrections.
 export type CheckVerdict = 'usual' | 'unusual' | 'notConfirmed' | 'noData';
 
+// Decision #124: a usual pair typed in another case: the typed words and
+// the same words in the case the pair takes ("auf der Antwort" -> "auf die
+// Antwort", Akkusativ). Null when the form is right or cannot be judged.
+export interface CheckFormCorrection {
+  typed: string;
+  corrected: string;
+  case: 'Akkusativ' | 'Dativ';
+}
+
 export type CollocationCheck =
   | { parsed: false }
   | {
@@ -177,6 +186,7 @@ export type CollocationCheck =
       relation: 'obj' | 'dat'; // 'dat' only when usual as a dative object (#107)
       verdict: CheckVerdict;
       matched: CheckPhrase | null;  // the matched pair as written, only when usual
+      formCorrection: CheckFormCorrection | null; // #124
       suggestions: CheckPhrase[];
     }
   // Decision #74: adjective + noun ("schwerer Regen"), from the #54 data.
@@ -205,5 +215,6 @@ export type CollocationCheck =
       verdict: CheckVerdict;
       otherPreposition: boolean; // unusual because the verb takes another preposition with this noun
       matched: CheckPhrase | null;
+      formCorrection: CheckFormCorrection | null; // #124
       suggestions: CheckPhrase[];
     };

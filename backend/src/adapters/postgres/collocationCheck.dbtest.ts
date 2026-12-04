@@ -310,7 +310,7 @@ test("findDativePairs returns only dat pairs, best-first, without subject fields
   const pairs = await store.findDativePairs("Frage");
   assert.deepEqual(pairs.map((p) => p.verb), ["sich widmen", "ausweichen", "nachgehen"]);
   assert.deepEqual(pairs[0], {
-    verb: "sich widmen", noun: "Frage", phraseNoun: "der Frage", score: 30, pairFreq: 5, nounShare: null, pmi: null,
+    verb: "sich widmen", noun: "Frage", phraseNoun: "der Frage", score: 30, pairFreq: 5, nounShare: null, pmi: null, phraseCase: null,
     subjectScore: null, verbObjectShare: null,
   });
 });
@@ -361,4 +361,78 @@ test("mit dem Vermieter reden is not confirmed: chance predicts no use", async (
   assert.equal(check.parsed && check.relation, "obl");
   assert.equal((check as { verdict: string }).verdict, "notConfirmed");
   assert.deepEqual(phrases(check), ["mit dem Vermieter sprechen"]);
+});
+
+// Decision #124.
+async function antwort() {
+  await seed.word("Antwort", { pos: "NOUN" });
+  await seed.labNounGender("Antwort", "die");
+  await seed.nounDeclension("Antwort", { sg: ["Antwort", "Antwort", "Antwort", "Antwort"], pl: ["Antworten", "Antworten", "Antworten", "Antworten"] });
+  await seed.labPair("warten", "Antwort", {
+    relation: "obl", prep: "auf", phraseNoun: "auf eine Antwort", score: 900, phraseCase: "Akkusativ",
+  });
+  await seed.labPairExample("warten", "Antwort", 1, "Wir warten auf eine Antwort.", { verb: "warten", noun: "Antwort" });
+  // "warten auf" governs the accusative: 93 % of 1,276 uses.
+  await seed.word("warten", { pos: "VERB" });
+  await seed.word("auf", { pos: "ADP" });
+  await seed.verbPreposition("warten", "auf", "Akkusativ", 1182);
+  await seed.verbPreposition("warten", "auf", "Dativ", 94);
+}
+
+test("findNounGrammar joins the gender and the declension; null without either", async () => {
+  await antwort();
+  await seed.nounDeclension("Bus", { sg: ["Bus", "Bus", "Bus", "Busses"] });
+  const grammar = await store.findNounGrammar("Antwort");
+  assert.equal(grammar?.gender, "die");
+  assert.equal(grammar?.declension.plural?.dativ, "Antworten");
+  assert.equal(await store.findNounGrammar("Bus"), null);
+});
+
+test("auf der Antwort warten is usual, with the article corrected", async () => {
+  await antwort();
+  const check = await service.check("auf der Antwort warten");
+  assert.equal(check.parsed && check.relation, "obl");
+  const obl = check as Extract<CollocationCheck, { relation: "obl" }>;
+  assert.equal(obl.verdict, "usual");
+  assert.deepEqual(obl.formCorrection, { typed: "auf der Antwort", corrected: "auf die Antwort", case: "Akkusativ" });
+
+  const right = (await service.check("auf die Antwort warten")) as Extract<CollocationCheck, { relation: "obl" }>;
+  assert.equal(right.formCorrection, null);
+});
+
+test("findGovernedCase: the case of a verb + preposition at 90 % of at least 50 uses", async () => {
+  await seed.word("warten", { pos: "VERB" });
+  await seed.word("gehen", { pos: "VERB" });
+  await seed.word("hängen", { pos: "VERB" });
+  await seed.word("auf", { pos: "ADP" });
+  await seed.word("an", { pos: "ADP" });
+  await seed.verbPreposition("warten", "auf", "Akkusativ", 1182);
+  await seed.verbPreposition("warten", "auf", "Dativ", 94);
+  await seed.verbPreposition("gehen", "auf", "Akkusativ", 1309);
+  await seed.verbPreposition("gehen", "auf", "Dativ", 297);
+  await seed.verbPreposition("hängen", "an", "Dativ", 40); // fixed, but too few uses
+  assert.equal(await store.findGovernedCase("warten", "auf"), "Akkusativ");
+  assert.equal(await store.findGovernedCase("gehen", "auf"), null);
+  assert.equal(await store.findGovernedCase("hängen", "an"), null);
+  assert.equal(await store.findGovernedCase("laufen", "auf"), null);
+});
+
+test("an die Antwort warten: a form right in the other case passes when the verb does not govern the preposition", async () => {
+  await antwort();
+  await seed.labPair("warten", "Antwort", { relation: "obl", prep: "an", phraseNoun: "an der Antwort", score: 500, phraseCase: "Dativ" });
+  const check = (await service.check("an die Antwort warten")) as Extract<CollocationCheck, { relation: "obl" }>;
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.formCorrection, null);
+});
+
+test("den Mann helfen is usual as a dative, with dem", async () => {
+  await seed.word("Mann", { pos: "NOUN" });
+  await seed.labNounGender("Mann", "der");
+  await seed.nounDeclension("Mann", { sg: ["Mann", "Mann", "Mann", "Mannes"], pl: ["Männer", "Männer", "Männern", "Männer"] });
+  await seed.labPair("helfen", "Mann", { relation: "dat", phraseNoun: "dem Mann", score: 500, phraseCase: "Dativ" });
+  await seed.labPairExample("helfen", "Mann", 1, "Sie helfen dem Mann.", { verb: "helfen", noun: "Mann" });
+
+  const check = (await service.check("den Mann helfen")) as Extract<CollocationCheck, { relation: "obj" | "dat" }>;
+  assert.equal(check.relation, "dat");
+  assert.deepEqual(check.formCorrection, { typed: "den Mann", corrected: "dem Mann", case: "Dativ" });
 });

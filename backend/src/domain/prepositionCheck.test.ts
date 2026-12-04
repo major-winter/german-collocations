@@ -11,6 +11,7 @@ const pair = (verb: string, prep: string, noun: string, score: number, phraseNou
   pairFreq: 100,
   nounShare: 0.1,
   pmi: 5,
+  phraseCase: null,
 });
 
 // Measured on the local lab data, 2026-11-27 (plan: prepositional check).
