@@ -7540,3 +7540,12 @@ pairs' three read alike (*Alle 113/189/224 Insassen kamen ums Leben*). Choosing
 varied sentences is a change to the lab's ranking and needs the ~20-headword
 spot-check.
 
+
+### Follow-up: deployed to production (2026-12-04)
+
+Merge commit `2c22c62`. Only `frontend` was built and restarted (no backend,
+migration or data change); started 09:35:13 UTC, after its image was built at
+09:35:12. Checks: `/` 200, and the served bundle contains the new
+`phraseCase?.preposition===` match from `checkExamples` (the previous bundle
+did not). No lookup or check API requests were made, so nothing to subtract
+from `usage_counts`. Rollback target: `04cf8f8`.
