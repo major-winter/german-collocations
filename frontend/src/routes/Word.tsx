@@ -6,6 +6,7 @@ import { fetchSearch } from "../api/search.ts";
 import { Button } from "@/components/ui/button";
 import { CollocationCheckCard } from "../components/CollocationCheckCard.tsx";
 import { CompoundsSection } from "../components/CompoundsSection.tsx";
+import { ParticleVerbsSection } from "../components/ParticleVerbsSection.tsx";
 import { StatusMessage } from "../components/StatusMessage.tsx";
 import { JumpStrip } from "../components/JumpStrip.tsx";
 import { PartnerGroup } from "../components/PartnerGroup.tsx";
@@ -148,6 +149,8 @@ function WordGroups({ word, groups }: { word: string; groups: WordPageData["grou
     return groups.map((group) =>
         group.kind === "compounds" ? (
             <CompoundsSection key={group.id} group={group} />
+        ) : group.kind === "particleVerbs" ? (
+            <ParticleVerbsSection key={group.id} group={group} />
         ) : (
             // Decision #103: the first group of the page carries the tap hint.
             <PartnerGroup key={group.id} word={word} group={group} startsOpen={group.id === openedId} hint={group.first} />

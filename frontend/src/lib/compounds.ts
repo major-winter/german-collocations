@@ -1,4 +1,3 @@
-import type { NounCompound } from '@collocations/types';
 
 // Decision #104: the Zusammensetzungen section of a noun page.
 
@@ -20,7 +19,8 @@ export function compoundParts(compound: string, headword: string): CompoundParts
     return { prefix: compound.slice(0, cut), head: compound.slice(cut) };
 }
 
-export function compoundsSplit(items: NounCompound[]): { shown: NounCompound[]; rest: NounCompound[] } {
+/** Also folds the particle verbs (#130). */
+export function compoundsSplit<T>(items: T[]): { shown: T[]; rest: T[] } {
     return { shown: items.slice(0, COMPOUNDS_SHOWN), rest: items.slice(COMPOUNDS_SHOWN) };
 }
 
