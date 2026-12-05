@@ -7726,3 +7726,13 @@ database, answered byte-for-byte the same as the dev backend on 11 requests:
 *Entscheidung*, *treffen*, *nehmen*, *Frage*, *schnell* (200), `zzzqqq` (404),
 three checks, `/api/search` and `/api/suggest` (200). Image 369 vs 432 MB,
 `node_modules` 5.3 vs 35 MB, idle memory 47 vs 54 MiB.
+
+### Follow-up: deployed to production (2026-12-05)
+
+Merge commit `537cd95`. Only `backend` was built and restarted (no migration,
+frontend or data change); started 07:27:38 UTC, after its image was built at
+07:27:26. In the container: `NODE_ENV=production`, `node_modules` 5.3 MB, image
+346 MB, 47 MiB at idle. Checks, all API requests with `X-Smoke-Test: 1`: `/`
+200; *Entscheidung* 200 with `treffen`; *nehmen* 200; `zzzqqq` 404;
+`/api/check?q=Sport machen` 200; `/api/search` and `/api/suggest` 200; backend
+log clean. Dangling images pruned afterwards (86 MB). Rollback target: `21bfa9a`.
