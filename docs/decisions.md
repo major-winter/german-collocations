@@ -107,6 +107,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#129](#129) A ✓ check card shows the matched pair's example sentences (amends #70)
 - [#130](#130) Trennbare Verben: a verb page lists the particle verbs on its base verb, from Wiktionary's split present form, table `particle_verbs` (migration 030)
 - [#131](#131) Deploy smoke requests send `X-Smoke-Test` and are not counted; #130's smoke requests subtracted (amends #72, #128)
+- [#132](#132) The search box gets a clear button; its icon buttons no longer jump when pressed
 
 ---
 
@@ -7676,3 +7677,30 @@ a second batch of 5 requests (3 lookups returning a page, 1 check, 1 404):
 7 requests (same checks plus `/`) ran before a baseline was read because of
 a quoting error in my SQL, so only the second batch is proven uncounted.
 Rollback target: `a86be6d`.
+
+## 132. The search box gets a clear button; its icon buttons no longer jump when pressed
+
+2026-12-05. Branch `frontend-feature-clear-search`. A learner who wanted a new
+word had to select and delete the old one by hand. An × now sits left of the
+magnifier while the field holds text; it empties the field, closes the
+suggestions and the #78 hint, and keeps focus in the field.
+
+**Pressed buttons dropped out from under the cursor.** Both icon buttons were
+centred with `top-1/2 -translate-y-1/2`; the shared `Button`'s
+`active:translate-y-px` replaces that translate while pressed, so the button
+fell ~22px and a press on its upper half was released outside it and lost its
+click (reproduced in Chromium and WebKit with a slow press 12px from the top).
+The buttons are as tall as the field (`h-11`), so they are pinned with `top-0`.
+This also fixes the magnifier, which had the same jump.
+
+**Hover bolds the icon** (stroke 2 -> 3, darker) instead of the ghost
+variant's grey box, which looked out of place on the underlined field.
+
+### Follow-up: deployed to production (2026-12-05)
+
+Merge commit `21bfa9a`. Only `frontend` was built and restarted (no migration,
+backend or data change); started 05:24:43 UTC, after its image was built at
+05:24:43. Checks, all API requests with `X-Smoke-Test: 1`: `/` 200;
+*Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen`
+200; served bundle `index-8m4bgg5o.js` contains "Eingabe löschen"; backend log
+clean. Rollback target: `636f3e0`.
