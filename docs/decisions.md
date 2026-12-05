@@ -109,6 +109,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#131](#131) Deploy smoke requests send `X-Smoke-Test` and are not counted; #130's smoke requests subtracted (amends #72, #128)
 - [#132](#132) The search box gets a clear button; its icon buttons no longer jump when pressed
 - [#133](#133) Production builds the backend from `backend/Dockerfile.prod` (R4 of the 2026-11-27 architecture review)
+- [#134](#134) Backups: hand-made lab tables in git, production `usage_counts` dumped daily and pulled to the laptop (R3)
 
 ---
 
@@ -7736,3 +7737,35 @@ frontend or data change); started 07:27:38 UTC, after its image was built at
 200; *Entscheidung* 200 with `treffen`; *nehmen* 200; `zzzqqq` 404;
 `/api/check?q=Sport machen` 200; `/api/search` and `/api/suggest` 200; backend
 log clean. Dangling images pruned afterwards (86 MB). Rollback target: `21bfa9a`.
+
+## 134. Backups: hand-made lab tables in git, production `usage_counts` dumped daily and pulled to the laptop (R3 of the 2026-11-27 architecture review)
+
+2026-12-06. Branch `backend-feature-usage-backup`. Backups were never decided.
+Everything in production except `usage_counts` is rebuilt from the corpus and
+the lab export; the lab's 14 GB database is rebuilt by its pipeline, except the
+rows a person made.
+
+**What cannot be rebuilt, measured.** Lab: `gold_pairs` 999 (a random sample),
+`labels` 35, `hints` 734, `example_choices` 0 (the review's "manual pins" do not
+exist yet). Adverb reviews and rejected examples are files in this repo
+(`database/reviews/`), already on GitHub. Production: `usage_counts`, the #71
+baseline (2 rows a day).
+
+**Decision** (the user chose each option, 2026-12-06):
+- `collocation-lab` gets a private GitHub remote.
+- The lab's `scripts/backup-handmade.sh` dumps the four hand-made tables
+  (`pg_dump --data-only`, 110 KB) into `backups/handmade.sql`, committed in the
+  lab repo, so a push carries them off the laptop. Not the whole database:
+  14 GB on the same disk protects against nothing the pipeline cannot redo.
+  They are keyed by lemma strings, so they restore into a rebuilt database.
+- Production: `ops/backup-usage-counts.sh` runs daily from root's crontab on the
+  VM (03:17 server time), dumps `usage_counts` to `/root/backups`, keeps 30
+  days. `ops/pull-backups.sh` copies them to `~/Backups/german-collocations` on
+  the laptop when run; its header has the restore command. Linode Backups
+  (whole-VM snapshots, paid) were not chosen; reconsider at #71 Phase C (R7),
+  which also needs a restore drill.
+
+**Checked (dev).** Lab: restoring the dump into a fresh schema gave the four
+tables identical to the live ones (md5 over all rows). `usage_counts`: a dump
+of the dev table restored with the documented command into a scratch database
+that held a junk row gave 26 rows, identical md5, junk row gone.
