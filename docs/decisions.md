@@ -108,6 +108,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#130](#130) Trennbare Verben: a verb page lists the particle verbs on its base verb, from Wiktionary's split present form, table `particle_verbs` (migration 030)
 - [#131](#131) Deploy smoke requests send `X-Smoke-Test` and are not counted; #130's smoke requests subtracted (amends #72, #128)
 - [#132](#132) The search box gets a clear button; its icon buttons no longer jump when pressed
+- [#133](#133) Production builds the backend from `backend/Dockerfile.prod` (R4 of the 2026-11-27 architecture review)
 
 ---
 
@@ -7704,3 +7705,24 @@ backend or data change); started 05:24:43 UTC, after its image was built at
 *Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen`
 200; served bundle `index-8m4bgg5o.js` contains "Eingabe löschen"; backend log
 clean. Rollback target: `636f3e0`.
+
+## 133. Production builds the backend from `backend/Dockerfile.prod` (R4 of the 2026-11-27 architecture review)
+
+2026-12-05. Branch `backend-feature-prod-dockerfile`. Production ran the dev
+image (`backend/Dockerfile`): dev dependencies installed, `NODE_ENV` unset.
+`backend/Dockerfile.prod` existed since 2026-08-09 but nothing referenced it, an
+unused production file of the kind failure class 2 warns about.
+
+**Decision.** The `backend` service in `compose.prod.yml` builds
+`backend/Dockerfile.prod` (`npm ci --omit=dev`, `NODE_ENV=production`, no
+`--env-file`: the backend reads only `DATABASE_URL`, which compose passes in).
+`compose.yml` keeps `backend/Dockerfile` for local dev. The review's other
+option, deleting `Dockerfile.prod`, would also end the drift but keep dev
+dependencies in production. From now on a change to the backend's workspace
+dependencies has to be made in both Dockerfiles.
+
+**Checked (dev).** The prod image, run on the dev network against the dev
+database, answered byte-for-byte the same as the dev backend on 11 requests:
+*Entscheidung*, *treffen*, *nehmen*, *Frage*, *schnell* (200), `zzzqqq` (404),
+three checks, `/api/search` and `/api/suggest` (200). Image 369 vs 432 MB,
+`node_modules` 5.3 vs 35 MB, idle memory 47 vs 54 MiB.
