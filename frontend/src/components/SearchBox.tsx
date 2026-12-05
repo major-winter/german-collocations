@@ -1,9 +1,9 @@
-import { useEffect, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import type { CollocationCheck } from '@collocations/types';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
-import { LoaderCircle, Search } from 'lucide-react';
+import { LoaderCircle, Search, X } from 'lucide-react';
 import { isPhraseQuery, searchRoute, showsSearchHint } from '@/lib/collocationCheck.ts';
 import { createSuggester, moveActive, suggestionAnnouncement, type SuggestionRow } from '@/lib/suggest.ts';
 import { cn } from '@/lib/utils';
@@ -95,6 +95,17 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
         navigate(row.to);
     }
 
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    // Empty the field and keep the caret in it, ready for the next word.
+    function clear() {
+        closeList();
+        setRows([]);
+        setHintFor(null);
+        setValue('');
+        inputRef.current?.focus();
+    }
+
     function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
         if (e.nativeEvent.isComposing) return;
         if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && rows.length > 0) {
@@ -140,6 +151,7 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
         <div className="sm:relative">
             <form onSubmit={handleSubmit} role="search" aria-busy={checking} className="relative">
                 <Input
+                    ref={inputRef}
                     type="text"
                     value={value}
                     onChange={(e) => {
@@ -159,13 +171,27 @@ export function SearchBox({ initialValue }: SearchBoxProps) {
                     aria-describedby={showHint ? HINT_ID : undefined}
                     enterKeyHint="search"
                     autoComplete="off"
-                    className="h-11 rounded-none border-0 border-b-2 border-foreground bg-transparent px-0 pr-12 text-[17px] shadow-none focus-visible:border-b-4 focus-visible:border-signal focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-foreground focus-visible:[box-shadow:0_2px_0_var(--signal)] md:h-11 md:text-[17px] dark:bg-transparent"
+                    className="h-11 rounded-none border-0 border-b-2 border-foreground bg-transparent px-0 pr-22 text-[17px] shadow-none focus-visible:border-b-4 focus-visible:border-signal focus-visible:ring-0 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-foreground focus-visible:[box-shadow:0_2px_0_var(--signal)] md:h-11 md:text-[17px] dark:bg-transparent"
                 />
+                {value && (
+                    <Button
+                        type="button"
+                        size="icon"
+                        variant="ghost"
+                        onClick={clear}
+                        // Keep focus in the field, so the click does not blur it first.
+                        onMouseDown={(e) => e.preventDefault()}
+                        className="absolute right-11 top-0 h-11 w-11 text-muted-foreground hover:bg-transparent hover:text-foreground hover:[&_svg]:stroke-3 dark:hover:bg-transparent"
+                        aria-label="Eingabe löschen"
+                    >
+                        <X className="h-4 w-4" />
+                    </Button>
+                )}
                 <Button
                     type="submit"
                     size="icon"
                     variant="ghost"
-                    className="absolute right-0 top-1/2 -translate-y-1/2 h-11 w-11 text-muted-foreground hover:text-foreground"
+                    className="absolute right-0 top-0 h-11 w-11 text-muted-foreground hover:bg-transparent hover:text-foreground hover:[&_svg]:stroke-3 dark:hover:bg-transparent"
                     aria-label='Suchen'>
 
                     {checking ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
