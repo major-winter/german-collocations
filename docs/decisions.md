@@ -7769,3 +7769,14 @@ baseline (2 rows a day).
 tables identical to the live ones (md5 over all rows). `usage_counts`: a dump
 of the dev table restored with the documented command into a scratch database
 that held a junk row gave 26 rows, identical md5, junk row gone.
+
+### Follow-up: installed on production (2026-12-06)
+
+Merge commit `00669f7`, pulled on the VM; no image rebuilt or service
+restarted. Root's crontab was empty; it now holds the one line above, and
+`cron` is active. A first run wrote `usage_counts-2026-12-05.sql` (25 rows; the
+file is named by the UTC date). `/root/backups` already held older dumps and
+scratch files from the 1M corpus upgrade (about 250 MB); the 30-day cleanup
+only deletes `usage_counts-*`, so they stay. `ops/pull-backups.sh` copied the
+dump to `~/Backups/german-collocations` (25 rows). The lab's remote is still
+to be created.
