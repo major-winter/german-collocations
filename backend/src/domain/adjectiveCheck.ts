@@ -10,6 +10,7 @@
 
 import type { CheckPhrase, CheckVerdict } from "@collocations/types";
 import { UNUSUAL_SUGGESTIONS, USUAL_SUGGESTIONS } from "./collocationCheck.ts";
+import type { Gender } from "./formCorrection.ts";
 
 /** A pair at or above this attributive logDice is "Üblich". */
 export const MIN_ADJECTIVE_CHECK_LOGDICE = 6;
@@ -162,4 +163,50 @@ export function bestWrittenForm(
     return a.adjectiveWord.localeCompare(b.adjectiveWord);
   })[0];
   return best === undefined ? null : { adjectiveId: best.adjectiveId, adjectiveWord: best.adjectiveWord, nounWord: best.nounWord };
+}
+
+// The nominative singular after no article: "alter Mann", "wichtige Frage",
+// "großes Interesse". Strong endings carry the gender, so the phrase reads
+// right on its own, the way a dictionary cites it.
+const NOMINATIVE_ENDING: Record<Gender, string> = { der: "er", die: "e", das: "es" };
+
+/** A written adjective form is used at least this often for its lemma before a built form may show it. */
+export const MIN_ATTESTED_FORM_USES = 3;
+
+/**
+ * The nominative singular forms a pair could be shown in, best first. The
+ * stem comes from the positive forms the examples write ("hohen" -> "hoh-"),
+ * then from the lemma (a pair written only as "höhere"). A capital stays only
+ * when the examples never write the adjective lowercase ("Erste Hilfe").
+ */
+export function citationCandidates(forms: WrittenForm[], adjectiveLemma: string, gender: Gender): string[] {
+  const positive = forms
+    .map((f) => ({ word: f.adjectiveWord, ending: positiveEnding(f.adjectiveWord, adjectiveLemma), examples: f.examples }))
+    .filter((f): f is { word: string; ending: string; examples: number } => f.ending !== null);
+  const lowercase = positive.filter((f) => f.word[0] === f.word[0].toLowerCase());
+  const source = lowercase.length > 0 ? lowercase : positive;
+  const stems = [...source]
+    .sort((a, b) => b.examples - a.examples)
+    .map((f) => f.word.slice(0, f.word.length - f.ending.length));
+  if (lowercase.length > 0 || positive.length === 0) stems.push(...positiveStems(adjectiveLemma.toLowerCase()));
+  return [...new Set(stems.map((stem) => stem + NOMINATIVE_ENDING[gender]))];
+}
+
+/**
+ * The pair in the nominative singular with the noun's lemma ("wichtige
+ * Frage", not the examples' "wichtigen Fragen"), when the corpus writes that
+ * adjective form (`attested`, checked by the store). Null without examples,
+ * or when no built form is attested ("Berliner" does not decline): the
+ * caller then falls back to bestWrittenForm.
+ */
+export function citationForm(
+  forms: WrittenForm[],
+  nounLemma: string,
+  adjectiveLemma: string,
+  gender: Gender,
+  attested: ReadonlySet<string>,
+): WrittenPair | null {
+  if (forms.length === 0) return null;
+  const word = citationCandidates(forms, adjectiveLemma, gender).find((w) => attested.has(w));
+  return word === undefined ? null : { adjectiveId: forms[0].adjectiveId, adjectiveWord: word, nounWord: nounLemma };
 }

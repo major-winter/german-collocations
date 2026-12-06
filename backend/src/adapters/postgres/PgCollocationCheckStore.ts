@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import type { AdjectiveLemma, CollocationCheckStore } from "../../application/ports/out/CollocationCheckStore.ts";
 import type { Headword } from "../../application/ports/out/CollocationStore.ts";
-import { MIN_ADJECTIVE_PAIR_COUNT, type AdjectiveCounts, type AdjectiveCount, type WrittenForm } from "../../domain/adjectiveCheck.ts";
+import { MIN_ADJECTIVE_PAIR_COUNT, MIN_ATTESTED_FORM_USES, type AdjectiveCounts, type AdjectiveCount, type WrittenForm } from "../../domain/adjectiveCheck.ts";
 import type { CheckPair, VerbCandidate } from "../../domain/collocationCheck.ts";
 import type { OblPair } from "../../domain/prepositionCheck.ts";
 import { GOVERNED_MIN_SHARE, GOVERNED_MIN_USES, type NounGrammar, type RequiredCase } from "../../domain/formCorrection.ts";
@@ -163,6 +163,17 @@ const WRITTEN_FORMS_QUERY = `
   GROUP BY 1, 2, 3
 `;
 
+// Whether the corpus writes a built nominative form ("wichtige") for its
+// adjective lemma, so a form like "Berline" (from "Berliner") is never shown.
+// Exact (case-sensitive) words, through words_word_key and word_lemmas_pkey;
+// about 2 ms cold for 6 words.
+const ATTESTED_FORMS_QUERY = `
+  SELECT wl.lemma_id AS "adjectiveId", w.word
+  FROM words w
+  JOIN word_lemmas wl ON wl.word_id = w.id
+  WHERE w.word = ANY($1::text[]) AND wl.lemma_id = ANY($2::int[]) AND wl.count >= $3
+`;
+
 export class PgCollocationCheckStore implements CollocationCheckStore {
   #pool: Pool;
   constructor(pool: Pool) {
@@ -250,6 +261,16 @@ export class PgCollocationCheckStore implements CollocationCheckStore {
 
   async findWrittenForms(nounLemmaId: number, adjectiveLemmaIds: number[]): Promise<WrittenForm[]> {
     const result = await this.#pool.query<WrittenForm>(WRITTEN_FORMS_QUERY, [nounLemmaId, adjectiveLemmaIds]);
+    return result.rows;
+  }
+
+  async findAttestedForms(words: string[], adjectiveLemmaIds: number[]): Promise<{ adjectiveId: number; word: string }[]> {
+    if (words.length === 0 || adjectiveLemmaIds.length === 0) return [];
+    const result = await this.#pool.query<{ adjectiveId: number; word: string }>(ATTESTED_FORMS_QUERY, [
+      words,
+      adjectiveLemmaIds,
+      MIN_ATTESTED_FORM_USES,
+    ]);
     return result.rows;
   }
 }

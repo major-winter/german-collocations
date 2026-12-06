@@ -188,6 +188,35 @@ test("ein starker Regen is usual, written as the corpus most often writes it", a
   assert.deepEqual(phrases(check), []);
 });
 
+// Open item "odd suggestion forms": with the noun's gender, a pair is shown in
+// the nominative singular when the corpus writes that adjective form.
+test("schwierige Frage suggests the nominative singular, where the corpus writes it", async () => {
+  await seed.word("Frage", { pos: "NOUN" });
+  await seed.labNounGender("Frage", "die");
+  await seed.nounDeclension("Frage", { sg: ["Frage", "Frage", "Frage", "Frage"], pl: ["Fragen", "Fragen", "Fragen", "Fragen"] });
+  await seed.word("Arbeit", { pos: "NOUN" });
+  for (const adjective of ["wichtig", "offen", "Berliner", "a", "b", "schwierig"]) await seed.word(adjective, { pos: "ADJ" });
+  await seed.word("schwierige", { lemma: "schwierig", pos: "ADJ" });
+  await seed.word("wichtige", { lemma: "wichtig", pos: "ADJ" }); // written 10 times
+  await seed.word("offene", { lemma: "öffnen", pos: "VERB" });
+  await seed.wordLemma("offene", "offen", 2); // below MIN_ATTESTED_FORM_USES
+  const pairs: [string, number, string, string][] = [
+    ["wichtig", 50, "wichtigen", "Fragen"], ["offen", 20, "offenen", "Fragen"], ["Berliner", 10, "Berliner", "Frage"],
+    ["a", 5, "ae", "Frage"], ["b", 5, "be", "Frage"], ["schwierig", 1, "schwierige", "Frage"],
+  ];
+  for (const [adjective, count, written, noun] of pairs) {
+    await seed.adjectiveAttribute("Frage", adjective, count);
+    await seed.adjectiveAttributeExample("Frage", adjective, `Die ${written} ${noun}.`, { noun, adjective: written });
+  }
+  await seed.adjectiveAttribute("Arbeit", "schwierig", 4000); // common elsewhere: unusual with Frage
+
+  const check = amod(await service.check("schwierige Frage"));
+  assert.equal(check.verdict, "unusual");
+  // "wichtige" is written often enough; "offene" is not, and "Berline" never:
+  // those two stay as their examples write them.
+  assert.deepEqual(phrases(check), ["wichtige Frage", "offenen Fragen", "Berliner Frage"]);
+});
+
 test("a noun with too few frequent adjectives gets noData", async () => {
   await seed.word("Kaffee", { pos: "NOUN" });
   await seed.word("stark", { pos: "ADJ" });

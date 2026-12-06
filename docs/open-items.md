@@ -45,11 +45,7 @@ Triggers and options are in the review, §5.
 
 ## Data and product
 
-- [ ] **Odd suggestion forms in the adjective check.** Suggestions are
-  written as the examples write them, so some read oddly out of context:
-  *politischer Entscheidung*, *wichtigen Fragen*. Possible fix: prefer a
-  written form whose ending matches the typed phrase's case and number, and
-  fall back to the nominative singular.
+Nothing open.
 
 ## Done (kept until the next review)
 
@@ -60,6 +56,8 @@ Triggers and options are in the review, §5.
   `major-winter/collocation-lab` (#134).
 - R2: `IMPRESSUM_EMAIL` set on the server, frontend deployed 2026-11-27.
 - R12: the adjective + noun check shipped on the #54 data (#74, #75).
+- Odd suggestion forms in the adjective check: pairs shown in the
+  nominative singular from the noun's gender (#135).
 - 2026-11-27 test traffic in `usage_counts`: moot, the #71 baseline restarted
   on 2026-12-01 (#111), so that day is outside it (user, 2026-12-06).
 - `/impressum` and `/datenschutz` checked live in a browser (2026-12-06): 200,
