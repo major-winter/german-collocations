@@ -7778,5 +7778,6 @@ restarted. Root's crontab was empty; it now holds the one line above, and
 file is named by the UTC date). `/root/backups` already held older dumps and
 scratch files from the 1M corpus upgrade (about 250 MB); the 30-day cleanup
 only deletes `usage_counts-*`, so they stay. `ops/pull-backups.sh` copied the
-dump to `~/Backups/german-collocations` (25 rows). The lab's remote is still
-to be created.
+dump to `~/Backups/german-collocations` (25 rows). The lab was pushed to the
+private repo `major-winter/collocation-lab` the same day (`5cae086`, with
+`backups/handmade.sql`).

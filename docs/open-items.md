@@ -11,9 +11,6 @@ Last updated: 2026-12-06, after R3 (#134).
 
 Details, measurements and options: `docs/architecture-review-2026-11-27.md` §5.
 
-- [ ] **R3, last step: push `collocation-lab` to its private GitHub remote.**
-  Until then its hand-made tables (`backups/handmade.sql`) exist only on the
-  laptop. Create the empty private repo, then `git remote add origin` and push.
 - [ ] **Habit (R3, #134):** run `ops/pull-backups.sh` now and then (the VM keeps
   30 days), and the lab's `scripts/backup-handmade.sh` after a labelling session.
 
@@ -65,6 +62,7 @@ Triggers and options are in the review, §5.
 - R1: restart policy and pool error handling (#110).
 - R4: production backend built from `backend/Dockerfile.prod` (#133).
 - R3: daily `usage_counts` dumps on the VM, laptop pull script, hand-made lab
-  tables in the lab's git (#134); only the lab's remote is left, above.
+  tables in the lab's git, pushed to the private repo
+  `major-winter/collocation-lab` (#134).
 - R2: `IMPRESSUM_EMAIL` set on the server, frontend deployed 2026-11-27.
 - R12: the adjective + noun check shipped on the #54 data (#74, #75).
