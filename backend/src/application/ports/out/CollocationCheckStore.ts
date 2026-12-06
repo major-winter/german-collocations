@@ -41,4 +41,6 @@ export interface CollocationCheckStore {
   findAdjectiveCounts(nounLemmaId: number, adjectiveLemmaId: number): Promise<AdjectiveCounts>;
   /** The written forms of each given pair, from its examples, with how many use each (#74). */
   findWrittenForms(nounLemmaId: number, adjectiveLemmaIds: number[]): Promise<WrittenForm[]>;
+  /** Which of these words the corpus writes for which of these adjective lemmas, at least MIN_ATTESTED_FORM_USES times. */
+  findAttestedForms(words: string[], adjectiveLemmaIds: number[]): Promise<{ adjectiveId: number; word: string }[]>;
 }

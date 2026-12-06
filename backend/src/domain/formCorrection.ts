@@ -15,7 +15,7 @@ import type { CaseForms, CheckFormCorrection, NounDeclension } from "@collocatio
 import { prepositionOf } from "./collocationCheck.ts";
 
 export type RequiredCase = "Akkusativ" | "Dativ";
-type Gender = "der" | "die" | "das";
+export type Gender = "der" | "die" | "das";
 type NounNumber = "singular" | "plural";
 
 export interface NounGrammar {

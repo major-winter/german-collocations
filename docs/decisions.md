@@ -110,6 +110,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#132](#132) The search box gets a clear button; its icon buttons no longer jump when pressed
 - [#133](#133) Production builds the backend from `backend/Dockerfile.prod` (R4 of the 2026-11-27 architecture review)
 - [#134](#134) Backups: hand-made lab tables in git, production `usage_counts` dumped daily and pulled to the laptop (R3)
+- [#135](#135) The adjective check shows its pairs in the nominative singular, built from the noun's gender (amends #74)
 
 ---
 
@@ -7781,3 +7782,41 @@ only deletes `usage_counts-*`, so they stay. `ops/pull-backups.sh` copied the
 dump to `~/Backups/german-collocations` (25 rows). The lab was pushed to the
 private repo `major-winter/collocation-lab` the same day (`5cae086`, with
 `backups/handmade.sql`).
+
+## 135. The adjective check shows its pairs in the nominative singular, built from the noun's gender (amends #74)
+
+2026-12-06. Branch `backend-feature-adjective-suggestion-forms`. Open item "odd
+suggestion forms". #74 shows a pair as one of its examples writes it, but a pair
+keeps at most 3 examples (1.3 on average), often all oblique. Spot-check of 23
+phrases on the dev data, 8 wrong or changed: *politische Entscheidung* matched
+as **politischer** Entscheidung, *wichtige Frage* as **wichtigen Fragen**,
+*alter Mann* as **alte** Mann (a weak ending with no article), *offene Frage*,
+*neue Wohnung* and *schnelle Entscheidung* in the plural, and suggestions
+**politischer** Entscheidung, **wichtigen** Fragen. Choosing better among the
+examples cannot help: *wichtig + Frage* has only *wichtigsten Fragen* and
+*wichtigen Fragen*.
+
+**Decision.** With the noun's gender (`lab_noun_genders` through
+`findNounGrammar`, 948 of the 1018 nouns the check can judge), the matched pair
+and every suggestion are shown in the nominative singular strong form with the
+noun's lemma, the way a dictionary cites it: *der* -er, *die* -e, *das* -es.
+The stem comes from the pair's positive written forms (*hohen* -> *hoh-*,
+*teure* -> *teur-*), then from the lemma; a capital stays only when the
+examples never write the adjective lowercase (*Erste Hilfe*, *Rotes Kreuz*).
+The open item proposed matching the typed case and number instead; one citation
+form is simpler, reads right on its own, and the typed case is often ambiguous.
+So *politischen Entscheidung* is now matched as *politische Entscheidung*.
+
+**Guard: only a form the corpus writes.** A built word is shown only when
+`word_lemmas` links it to the adjective's lemma at least
+`MIN_ATTESTED_FORM_USES` (3) times; otherwise the #74 pick from the examples
+stays. This keeps an indeclinable adjective right (*Berliner* would give
+"Berline"). Nouns without a gender (plural-only *Kosten*, *Leute*) also keep the
+#74 pick. The check is one index lookup (`words_word_key`, `word_lemmas_pkey`),
+about 2 ms cold for 6 words, plus the existing `findNounGrammar` query.
+
+**Checked.** Domain, service and database tests (540 and 144 pass). The same 23
+phrases on the dev data after the change: all 8 fixed; nothing that was right
+changed. Edge cases: *Erste Hilfe*, *Rotes Kreuz* keep the capital; *hoher
+Preis* (examples only *höhere Preise*) and *teure Wohnung* get the right stem;
+*hohe Kosten* unchanged.

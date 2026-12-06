@@ -95,7 +95,12 @@ function store(): CollocationCheckStore {
       return oblPairs[noun] ?? [];
     },
     findVerbShare: async () => null,
-    findNounGrammar: async () => null,
+    // Regen is only checked with adjectives here, so its grammar leaves the verb tests alone.
+    findNounGrammar: async (noun) => {
+      if (noun !== "Regen") return null;
+      const sg = { nominativ: "Regen", akkusativ: "Regen", dativ: "Regen", genitiv: "Regens" };
+      return { gender: "der", declension: { singular: sg, plural: null } };
+    },
     findGovernedCase: async () => null,
     findAdjectiveLemma: async (surface) => adjectives[surface] ?? null,
     findAdjectiveCounts: async (nounLemmaId, adjectiveLemmaId) => {
@@ -114,6 +119,9 @@ function store(): CollocationCheckStore {
           nounWord: { 100: "Regen", 200: "Kosten", 500: "Frage" }[nounLemmaId] ?? "?",
           examples: 1,
         })),
+    // Every built form is written in the corpus, except adj12's.
+    findAttestedForms: async (words, ids) =>
+      ids.filter((id) => id !== 12).flatMap((adjectiveId) => words.map((word) => ({ adjectiveId, word }))),
   };
 }
 
@@ -133,9 +141,17 @@ test("schwerer Regen is not typical, with written suggestions", async () => {
   assert.equal(check.verdict, "unusual");
   assert.equal(check.matched, null);
   // The usual pairs by count are stark (30), adj11 (10), adj12 (8), adj13 (6);
-  // the top 3 are shown, each as its examples write it.
-  assert.deepEqual(check.suggestions.map((s) => s.phrase), ["starke Regen", "adj11e Regen", "adj12e Regen"]);
-  assert.deepEqual(check.suggestions[1], { phrase: "adj11e Regen", nounWord: "Regen", partnerWord: "adj11e" });
+  // the top 3 are shown in the nominative singular for "der Regen", although
+  // the examples write "starke". adj12's built form is not in the corpus, so
+  // it is shown as its examples write it.
+  assert.deepEqual(check.suggestions.map((s) => s.phrase), ["starker Regen", "adj11er Regen", "adj12e Regen"]);
+  assert.deepEqual(check.suggestions[1], { phrase: "adj11er Regen", nounWord: "Regen", partnerWord: "adj11er" });
+});
+
+test("the matched pair is shown in the nominative singular too, whatever case was typed", async () => {
+  const check = amod(await service.check("starken Regen"));
+  assert.equal(check.verdict, "usual");
+  assert.equal(check.matched?.phrase, "starker Regen");
 });
 
 test("the adjective is found in any order, with an article or a sentence-initial capital", async () => {

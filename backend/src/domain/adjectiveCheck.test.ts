@@ -4,6 +4,8 @@ import {
   adjectiveCheckPhrase,
   attributiveLogDice,
   bestWrittenForm,
+  citationCandidates,
+  citationForm,
   isPositiveForm,
   positiveEnding,
   judgeAdjective,
@@ -152,4 +154,35 @@ test("bestWrittenForm prefers a lowercase adjective over a name's capital", () =
   const form = (adjectiveWord: string, examples: number) => ({ adjectiveId: 1, adjectiveWord, nounWord: "Nacht", examples });
   assert.equal(bestWrittenForm([form("Langen", 3), form("lange", 1)], "Nacht", "lang")?.adjectiveWord, "lange");
   assert.equal(bestWrittenForm([form("Erste", 2)], "Hilfe", "erster")?.adjectiveWord, "Erste");
+});
+
+// Open item "odd suggestion forms": a pair keeps at most 3 examples, often all
+// oblique ("wichtigen Fragen"), so the shown form is built from the noun's
+// gender instead, and only kept when the corpus writes that adjective form.
+test("citationCandidates builds the nominative singular strong form from the gender", () => {
+  const form = (adjectiveWord: string, examples = 1) => ({ adjectiveId: 1, adjectiveWord, nounWord: "x", examples });
+  assert.equal(citationCandidates([form("wichtigen"), form("wichtigsten")], "wichtig", "die")[0], "wichtige");
+  assert.equal(citationCandidates([form("politischer")], "politisch", "die")[0], "politische");
+  assert.equal(citationCandidates([form("alte")], "alt", "der")[0], "alter");
+  assert.equal(citationCandidates([form("großen")], "groß", "das")[0], "großes");
+  // The stem comes from the written forms: "hohen" -> "hoh-", "teure" -> "teur-".
+  assert.equal(citationCandidates([form("hohen")], "hoch", "der")[0], "hoher");
+  assert.equal(citationCandidates([form("teure")], "teuer", "das")[0], "teures");
+  // Only a comparative written: the lemma's stems still give the positive.
+  assert.ok(citationCandidates([form("höhere")], "hoch", "der").includes("hoher"));
+  // A name's capital stays when the corpus never writes it lowercase.
+  assert.equal(citationCandidates([form("Erste")], "erster", "die")[0], "Erste");
+  assert.ok(!citationCandidates([form("Erste")], "erster", "die").includes("erste"));
+});
+
+test("citationForm keeps a built form only when the corpus attests it", () => {
+  const form = (adjectiveWord: string, nounWord: string) => ({ adjectiveId: 7, adjectiveWord, nounWord, examples: 1 });
+  assert.deepEqual(
+    citationForm([form("wichtigen", "Fragen")], "Frage", "wichtig", "die", new Set(["wichtige"])),
+    { adjectiveId: 7, adjectiveWord: "wichtige", nounWord: "Frage" },
+  );
+  // "Berliner" does not decline: "Berline" is never written, so no built form.
+  assert.equal(citationForm([form("Berliner", "Mauer")], "Mauer", "Berliner", "die", new Set(["Berliner"])), null);
+  // No example, no phrase (as before): the pair is never shown as a bare lemma.
+  assert.equal(citationForm([], "Frage", "wichtig", "die", new Set(["wichtige"])), null);
 });

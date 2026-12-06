@@ -10,6 +10,8 @@ import {
 import {
   adjectiveCheckPhrase,
   bestWrittenForm,
+  citationCandidates,
+  citationForm,
   isPositiveForm,
   judgeAdjective,
   positiveEnding,
@@ -168,14 +170,31 @@ export class CheckCollocationService implements CheckCollocation {
       const counts = await this.#store.findAdjectiveCounts(noun.id, adjective.id);
       const judgement = judgeAdjective(adjective.id, counts);
       const shown = [...(judgement.matched ? [judgement.matched] : []), ...judgement.suggestions];
-      const forms =
-        shown.length === 0 ? [] : await this.#store.findWrittenForms(noun.id, shown.map((p) => p.adjectiveId));
-      // The typed ending carries the noun's gender and case: "schwerer Regen"
-      // suggests "strömender Regen" when the examples write it.
+      const ids = shown.map((p) => p.adjectiveId);
+      const [forms, grammar] =
+        shown.length === 0
+          ? [[], null]
+          : await Promise.all([this.#store.findWrittenForms(noun.id, ids), this.#store.findNounGrammar(noun.text)]);
+      const ownForms = (pair: AdjectiveCount) => forms.filter((f) => f.adjectiveId === pair.adjectiveId);
+      // With the noun's gender, every pair is shown in the nominative singular
+      // ("wichtige Frage"), if the corpus writes that adjective form: a pair
+      // keeps at most 3 examples, often all oblique ("wichtigen Fragen").
+      const attested = new Map<number, Set<string>>();
+      if (grammar !== null) {
+        const candidates = shown.flatMap((p) => citationCandidates(ownForms(p), p.adjective, grammar.gender));
+        for (const f of await this.#store.findAttestedForms([...new Set(candidates)], ids)) {
+          attested.set(f.adjectiveId, (attested.get(f.adjectiveId) ?? new Set()).add(f.word));
+        }
+      }
+      // Without it, the typed ending carries the noun's gender and case:
+      // "schwerer Regen" suggests "strömender Regen" when the examples write it.
       const typedEnding = positiveEnding(adjectiveToken, adjective.lemma);
       const phraseOf = (pair: AdjectiveCount, positiveOnly = false) => {
-        const own = forms.filter((f) => f.adjectiveId === pair.adjectiveId);
-        const written = bestWrittenForm(own, noun.text, pair.adjective, typedEnding);
+        const own = ownForms(pair);
+        const ownAttested = attested.get(pair.adjectiveId) ?? new Set<string>();
+        const written =
+          (grammar !== null ? citationForm(own, noun.text, pair.adjective, grammar.gender, ownAttested) : null) ??
+          bestWrittenForm(own, noun.text, pair.adjective, typedEnding);
         if (written === null) return null;
         if (positiveOnly && !isPositiveForm(written.adjectiveWord, pair.adjective)) return null;
         return adjectiveCheckPhrase(written);
