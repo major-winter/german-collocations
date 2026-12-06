@@ -7820,3 +7820,15 @@ phrases on the dev data after the change: all 8 fixed; nothing that was right
 changed. Edge cases: *Erste Hilfe*, *Rotes Kreuz* keep the capital; *hoher
 Preis* (examples only *höhere Preise*) and *teure Wohnung* get the right stem;
 *hohe Kosten* unchanged.
+
+### Follow-up: deployed to production (2026-12-06)
+
+Merge commit `88bc1b5`. Only `backend` was built and restarted (no migration,
+frontend or data change); started 07:53:18 UTC, after its image was built at
+07:53:07. Checks, all API requests with `X-Smoke-Test: 1`: `/` 200;
+*Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen`
+200; and the change's own: *politische Entscheidung*, *wichtige Frage*, *alter
+Mann* (suggesting *junger Mann*), *offene Frage* (suggesting *wichtige Frage*,
+*große Frage*) matched in the nominative singular, *schwerer Regen* suggests
+*starker*, *leichter*, *strömender Regen*, *erste Hilfe* matched as *Erste
+Hilfe*. Backend log clean. Rollback target: `00669f7`.
