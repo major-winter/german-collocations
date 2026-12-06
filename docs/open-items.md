@@ -5,7 +5,7 @@ reasoning lives; this file is the checklist, not the argument. When an
 item is done, log a decision in `docs/decisions.md` (if it is a choice)
 and delete the item here.
 
-Last updated: 2026-12-06, after R3 (#134).
+Last updated: 2026-12-06, after the housekeeping checks.
 
 ## Do soon: operations (architecture review 2026-11-27)
 
@@ -45,17 +45,11 @@ Triggers and options are in the review, §5.
 
 ## Data and product
 
-- [ ] **Test traffic in `usage_counts` on 2026-11-27.** The deploy checks
-  added about 33 requests (first adjective-check deploy) plus 2 lookups and
-  3 checks (#75 deploy). Subtract them before using that day in the #71
-  baseline.
 - [ ] **Odd suggestion forms in the adjective check.** Suggestions are
   written as the examples write them, so some read oddly out of context:
   *politischer Entscheidung*, *wichtigen Fragen*. Possible fix: prefer a
   written form whose ending matches the typed phrase's case and number, and
   fall back to the nominative singular.
-- [ ] **Check `/impressum` and `/datenschutz` in a browser** now that the
-  frontend with the #72 pages is live.
 
 ## Done (kept until the next review)
 
@@ -66,3 +60,9 @@ Triggers and options are in the review, §5.
   `major-winter/collocation-lab` (#134).
 - R2: `IMPRESSUM_EMAIL` set on the server, frontend deployed 2026-11-27.
 - R12: the adjective + noun check shipped on the #54 data (#74, #75).
+- 2026-11-27 test traffic in `usage_counts`: moot, the #71 baseline restarted
+  on 2026-12-01 (#111), so that day is outside it (user, 2026-12-06).
+- `/impressum` and `/datenschutz` checked live in a browser (2026-12-06): 200,
+  operator details filled in, linked from the footer, no console errors. The
+  privacy page's "kein Zugriffsprotokoll" holds: neither Caddy has a `log`
+  directive and the backend logs no requests.
