@@ -1,7 +1,7 @@
 import type { AdjectiveForms, AdverbVerbPairs, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, ParticleVerbFamily, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { toAdverbVerbPairs, withoutAdverbDuplicates } from "../domain/adverbVerbs.ts";
-import { mergeSections, toVerbNounPairs, type LabVerbPair } from "../domain/collocations.ts";
+import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
 import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
@@ -16,9 +16,9 @@ export const MIN_ADVERB_SCORE = 30;
 // Decision #130: like the compounds (#104), 12 show and the rest fold.
 export const PARTICLE_VERB_LIMIT = 24;
 
-/** Decisions #137, #139: whether a page can offer a practice, judged from the pairs it just read. */
+/** Decisions #137, #139: whether a page can offer a practice for the lab word it shows. */
 export interface PracticeAvailability {
-  isAvailable(word: string, pagePairs: LabVerbPair[]): Promise<boolean>;
+  isAvailable(side: PageSide, word: string): Promise<boolean>;
 }
 const NO_PRACTICE: PracticeAvailability = { isAvailable: async () => false };
 
@@ -165,8 +165,8 @@ export class LookupCollocationsService implements LookupCollocations {
         const article = side === "noun" ? pairs[0].nounArticle : null;
         const [forms, practice, prepositionPractice] = await Promise.all([
           this.#findForms(side, candidate),
-          side === "noun" && this.#practice.isAvailable(candidate, pairs),
-          this.#prepositionPractice.isAvailable(candidate, pairs),
+          side === "noun" && this.#practice.isAvailable(side, candidate),
+          this.#prepositionPractice.isAvailable(side, candidate),
         ]);
         return { side, lemma: candidate, article, pairs: toVerbNounPairs(pairs, side), forms, practice, prepositionPractice };
       }

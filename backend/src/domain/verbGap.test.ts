@@ -59,6 +59,7 @@ test("a sentence is split around its verb, with the noun, the pair's phrase and 
     after: ".",
     nounWord: "Entscheidung",
     phrase: "eine Entscheidung treffen",
+    particle: null,
   });
   assert.equal(practice?.noun, "Entscheidung");
 });
@@ -91,14 +92,18 @@ test("inflectedForms never invents a misspelled du-form after a t, d or s sound"
   assert.ok(!lesen.includes("liesst"));
 });
 
-test("a separable verb has only the forms written as one word", () => {
-  assert.deepEqual(inflectedForms("mitteilen", MITTEILEN), ["mitteilen", "mitgeteilt"]);
+test("a separable verb has its forms with the particle, never the bare ones of its base", () => {
+  const forms = inflectedForms("mitteilen", MITTEILEN);
+  for (const form of ["mitteilen", "mitgeteilt", "mitzuteilen", "mitteilt", "mitteilte", "mitteilten", "teilt mit", "teilte mit"]) {
+    assert.ok(forms.includes(form), form);
+  }
+  assert.ok(!forms.includes("teilt") && !forms.includes("teilen"));
 });
 
 test("the grading list holds the noun's usual object verbs with their forms", () => {
   const practice = toVerbGapPractice(PAGE, [...OBJECTS, objectPair("mitteilen")], FORMS);
   assert.deepEqual(practice?.verbs.map((entry) => entry.verb), ["treffen", "fällen", "prüfen", "mitteilen"]);
-  assert.deepEqual(practice?.verbs[3].forms, ["mitteilen", "mitgeteilt"]);
+  assert.ok(practice?.verbs[3].forms.includes("mitgeteilt"));
 });
 
 test("a subject error, a chance pair, a reflexive pair and an unknown verb are never called usual", () => {
@@ -117,9 +122,44 @@ test("a pair the check would not call usual is no gap", () => {
   assert.deepEqual(gapsWith(fallen, [...OBJECTS, objectPair("fallen", { subjectScore: 900, verbObjectShare: 0.15 })]), []);
 });
 
-test("separable, reflexive and non-object pairs are no gap", () => {
-  const separable = pagePair("mitteilen", "Der Rat hat gestern die Entscheidung mitgeteilt.", "mitgeteilt");
-  assert.deepEqual(gapsWith(separable, [...OBJECTS, objectPair("mitteilen")]), []);
+const mitteilenIn = (sentence: string, verbSurface: string) =>
+  gapsWith(pagePair("mitteilen", sentence, verbSurface), [...OBJECTS, objectPair("mitteilen")]);
+
+test("a separable verb is a gap where it is one written word, and names its particle (#140)", () => {
+  const [gap] = mitteilenIn("Der Rat hat gestern die Entscheidung mitgeteilt.", "mitgeteilt");
+  assert.deepEqual([gap.verb, gap.answer, gap.particle], ["mitteilen", "mitgeteilt", "mit"]);
+  assert.equal(mitteilenIn("Er sagt, dass der Rat die Entscheidung mitteilt.", "mitteilt").length, 1);
+  assert.equal(mitteilenIn("Der Rat kam, um die Entscheidung mitzuteilen.", "mitzuteilen").length, 1);
+});
+
+test("a separable verb written in two parts, or twice, is no gap (#140)", () => {
+  assert.deepEqual(mitteilenIn("Der Rat teilt morgen die Entscheidung mit.", "teilt"), []);
+  assert.deepEqual(mitteilenIn("Er will mitteilen, was die Entscheidung schon mitgeteilt hat.", "mitgeteilt"), []);
+});
+
+test("a verb whose forms are its separable twin's is neither asked nor called usual (#140)", () => {
+  const umgeben: VerbForms = { praesens: "gibt um", praeteritum: "gab um", partizip: "umgegeben", hilfsverb: "haben" };
+  const pair = pagePair("umgeben", "Viele Fragen umgeben bis heute diese Entscheidung.", "umgeben");
+  const practice = toVerbGapPractice([pair, ...PAGE], [objectPair("umgeben"), ...OBJECTS], new Map([...FORMS, ["umgeben", umgeben]]));
+  assert.ok(practice);
+  assert.ok(![...practice.gaps, ...practice.verbs].some((entry) => entry.verb === "umgeben"));
+});
+
+test("a participle after sein describes the noun as a subject, so it is no gap (#140)", () => {
+  assert.deepEqual(treffenIn("Die Entscheidung ist nach langer Zeit getroffen."), []);
+  assert.deepEqual(treffenIn("Seit Montag waren Entscheidung und Plan getroffen, sagt er."), []);
+  assert.equal(treffenIn("Die Entscheidung ist gestern im Rat getroffen worden.").length, 1);
+  assert.equal(treffenIn("Es war klar, dass er die Entscheidung getroffen hat.").length, 1);
+  assert.equal(treffenIn("Die Entscheidung wurde gestern im Rat getroffen.").length, 1);
+});
+
+test("the possessive sein does not make a state of a verb whose present is its participle (#140)", () => {
+  const own = (sentence: string) => gapsWith(pagePair("begründen", sentence, "begründet")).filter((gap) => gap.answer === "begründet");
+  assert.equal(own("Der Rat begründet heute sein Urteil und seine Entscheidung.").length, 1);
+  assert.deepEqual(own("Diese wichtige Entscheidung muss gut begründet sein."), []);
+});
+
+test("reflexive and non-object pairs are no gap", () => {
   const sentence = "Der Rat hat gestern eine Entscheidung getroffen.";
   assert.deepEqual(gapsWith(pagePair("sich treffen", sentence, "getroffen")), []);
   assert.deepEqual(gapsWith(pagePair("treffen", sentence, "getroffen", { relation: "nsubj" })), []);

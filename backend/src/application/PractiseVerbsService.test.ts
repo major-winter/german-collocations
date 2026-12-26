@@ -18,14 +18,16 @@ const SENTENCES: Record<string, [string, string, VerbForms]> = {
 /** In-memory store: "Entscheidung" has three verbs; "Entscheidungen" is its plural, "schnell" an adjective. */
 function memoryStore(): PracticeStore {
   const verbs = Object.keys(SENTENCES);
-  return {
+  const store: PracticeStore = {
     resolveHeadword: async (word) => {
       if (word === "Entscheidung" || word === "Entscheidungen") return { lemma: { id: 1, text: "Entscheidung" }, pos: "NOUN" };
       if (word === "Entscheidungs") return { lemma: null, pos: "NOUN" };
       if (word === "schnell") return { lemma: { id: 2, text: "Entscheidung" }, pos: "ADJ" };
       return null;
     },
-    findPagePairs: async (_side, noun) =>
+    // The page is one verb short: the practice looks further down (#140).
+    findPagePairs: async (side, noun) => (await store.findPracticePairs(side, noun)).slice(0, 2),
+    findPracticePairs: async (_side, noun) =>
       noun !== "Entscheidung" ? [] : verbs.map((verb): LabVerbPair => ({
         relation: "obj", verb, prep: "", noun, phraseNoun: "eine Entscheidung", nounArticle: "die", score: 9, pairFreq: 9,
         examples: [{ sentence: SENTENCES[verb][0], verbSurface: SENTENCES[verb][1], nounSurface: noun }],
@@ -38,6 +40,7 @@ function memoryStore(): PracticeStore {
     findOblPairs: async () => [],
     findFormsOfVerbs: async (asked) => new Map(asked.map((verb) => [verb, SENTENCES[verb][2]])),
   };
+  return store;
 }
 
 const service = new PractiseVerbsService(memoryStore());
@@ -57,8 +60,13 @@ test("an unknown word, a word that is no noun and a noun without pairs have no p
   assert.equal(await service.practise("Entscheidungs"), null);
 });
 
-test("isAvailable says whether practise would give a round, from the page's own pairs", async () => {
-  const pagePairs = await memoryStore().findPagePairs("noun", "Entscheidung");
-  assert.equal(await service.isAvailable("Entscheidung", pagePairs), true);
-  assert.equal(await service.isAvailable("Entscheidung", pagePairs.slice(1)), false);
+test("isAvailable says whether practise would give a round, from the practice's own pairs (#140)", async () => {
+  assert.equal(await service.isAvailable("noun", "Entscheidung"), true);
+  assert.equal(await service.isAvailable("noun", "Plan"), false);
+});
+
+test("the page's pairs decide which noun is meant, not the practice's (#140)", async () => {
+  const store = memoryStore();
+  const pageless = new PractiseVerbsService({ ...store, findPagePairs: async () => [] });
+  assert.equal(await pageless.practise("Entscheidung"), null);
 });

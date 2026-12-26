@@ -270,11 +270,12 @@ export interface VerbGap {
   after: string;
   nounWord: string;  // the noun as the sentence writes it, for highlighting
   phrase: string;    // "eine Entscheidung treffen", shown with the answer
+  particle: string | null; // "mit" for "mitteilen" (#140), null when the verb is not separable
 }
 
 export interface GapVerb {
   verb: string;
-  forms: string[];   // the infinitive and its one-word forms
+  forms: string[];   // the infinitive and its forms; a separable verb's also as "teilt mit"
 }
 
 export interface VerbGapPractice {

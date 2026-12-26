@@ -4,7 +4,7 @@ import type { GapVerb, PrepositionGap, VerbGap } from '@collocations/types';
 import { ROUND_SIZE, drawRound, gradePreposition, gradeVerb, infinitiveStart, knownCount } from './practice.ts';
 
 function gap(verb: string, answer: string, before = 'Der Rat hat eine Entscheidung '): VerbGap {
-    return { verb, before, answer, after: '.', nounWord: 'Entscheidung', phrase: `eine Entscheidung ${verb}` };
+    return { verb, before, answer, after: '.', nounWord: 'Entscheidung', phrase: `eine Entscheidung ${verb}`, particle: null };
 }
 
 const TREFFEN = gap('treffen', 'getroffen');
@@ -90,6 +90,11 @@ test('after an inseparable prefix it shows one letter more, since "b" or "v" say
     assert.equal(infinitiveStart('überprüfen'), 'überp');
 });
 
+test('after a separable particle it shows one letter more, since "a" could be ab, an, auf or aus (#140)', () => {
+    assert.equal(infinitiveStart('ausüben', 'aus'), 'ausü');
+    assert.equal(infinitiveStart('zurückgeben', 'zurück'), 'zurückg');
+});
+
 test('a verb that only looks prefixed shows one letter', () => {
     for (const verb of ['geben', 'ernten', 'beten', 'erben']) assert.equal(infinitiveStart(verb), verb[0], verb);
 });
@@ -145,4 +150,15 @@ test('only a correct answer without a hint counts as known', () => {
         { gap: TREFFEN, grade: { kind: 'skipped' }, hints: 0, typed: '' },
         { gap: TREFFEN, grade: { kind: 'shown' }, hints: 0, typed: 'x' },
     ]), 1);
+});
+
+test('no answer fills a round, even when only its phrases are left unseen (#140)', () => {
+    const phrasesWith = (preposition: string, count: number) => Array.from({ length: count }, (_, index) =>
+        prepositionGap(preposition, preposition, { phrase: `${preposition} ${index} stehen` }));
+    const others = [...phrasesWith('auf', 2), ...phrasesWith('zu', 2)];
+    const round = drawRound([...phrasesWith('in', 8), ...others], new Set(others), Math.random, (gap) => gap.preposition);
+    assert.equal(round.length, ROUND_SIZE);
+    assert.equal(round.filter((gap) => gap.preposition === 'in').length, 3);
+    // With nothing else to ask, the round is still full.
+    assert.equal(drawRound(phrasesWith('in', 8), new Set(), Math.random, (gap) => gap.preposition).length, ROUND_SIZE);
 });

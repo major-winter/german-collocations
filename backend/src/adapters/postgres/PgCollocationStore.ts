@@ -210,7 +210,7 @@ const WITHOUT_PMI_FILTER = Object.entries(RELATION_TRAITS)
 
 // Decision #60 (docs/decisions.md): collocation-lab pairs for one noun
 // ($1 matched against `noun`) or one verb ($1 against `verb`, plus its
-// reflexive "sich $1"). Best PER_SECTION_LIMIT per relation by LL score,
+// reflexive "sich $1"). Best $2 (PER_SECTION_LIMIT on a page) per relation by LL score,
 // ranked before the examples join so it can't skew ROW_NUMBER(), then
 // up to 3 examples each, rank 1 first. Decision #69: each pair's noun
 // carries its article from lab_noun_genders, null when the lab has none.
@@ -234,7 +234,7 @@ function buildLabVerbPairsQuery(side: PageSide): string {
     LEFT JOIN lab_verb_pair_examples ex
       ON (ex.relation, ex.verb, ex.prep, ex.noun) = (r.relation, r.verb, r.prep, r.noun)
       AND ex.rank <= 3
-    WHERE r.rn <= ${PER_SECTION_LIMIT}
+    WHERE r.rn <= $2
       AND (r.relation IN (${WITHOUT_PMI_FILTER})
         OR r.pmi IS NULL
         OR r.pmi >= ${MIN_PAIR_PMI}
@@ -471,9 +471,10 @@ export class PgCollocationStore implements CollocationStore {
 
   // One pair per (relation, verb, prep, noun); rows arrive in display
   // order, examples in rank order.
-  async findLabVerbPairs(side: PageSide, lemma: string): Promise<LabVerbPair[]> {
+  async findLabVerbPairs(side: PageSide, lemma: string, perRelation = PER_SECTION_LIMIT): Promise<LabVerbPair[]> {
     const result = await this.#pool.query<LabVerbPairRow>(LAB_VERB_PAIRS_QUERY[side], [
       lemma,
+      perRelation,
     ]);
     return foldRows(
       result.rows,

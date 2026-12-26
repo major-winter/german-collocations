@@ -417,14 +417,14 @@ const KRITIK_UEBEN: LabVerbPair = {
   score: 1, pairFreq: 2, examples: [],
 };
 
-test("a noun page says that it has a practice, asked with its lab noun and pairs (#137)", async () => {
-  const asked: [string, LabVerbPair[]][] = [];
+test("a noun page says that it has a practice, asked with its lab noun (#137)", async () => {
+  const asked: [string, string][] = [];
   const service = new LookupCollocationsService(
     fakeStore({ findLabVerbPairs: async (_side, lemma) => (lemma === "Kritik" ? [KRITIK_UEBEN] : []) }),
-    { isAvailable: async (noun, pagePairs) => { asked.push([noun, pagePairs]); return true; } },
+    { isAvailable: async (side, noun) => { asked.push([side, noun]); return true; } },
   );
   assert.equal((await service.lookup("Kritiken"))?.verbNounPairs?.practice, true);
-  assert.deepEqual(asked, [["Kritik", [KRITIK_UEBEN]]]);
+  assert.deepEqual(asked, [["noun", "Kritik"]]);
 });
 
 test("without a round, on a verb page or without pairs the page has no practice (#137)", async () => {
@@ -441,12 +441,12 @@ test("without a round, on a verb page or without pairs the page has no practice 
 
 test("noun and verb pages say whether they have a preposition practice, asked with their lab word (#139)", async () => {
   const no = { isAvailable: async () => false };
-  const asked: string[] = [];
-  const yes = { isAvailable: async (word: string) => { asked.push(word); return true; } };
+  const asked: [string, string][] = [];
+  const yes = { isAvailable: async (side: string, word: string) => { asked.push([side, word]); return true; } };
   const store = fakeStore({ findLabVerbPairs: async (_side, lemma) => (lemma === "Kritiken" ? [] : [KRITIK_UEBEN]) });
   assert.equal((await new LookupCollocationsService(store, no, yes).lookup("Kritiken"))?.verbNounPairs?.prepositionPractice, true);
   const verbStore = { ...store, resolveHeadword: async () => ({ lemma: { id: 1, text: "üben" }, pos: "VERB" }) };
   assert.equal((await new LookupCollocationsService(verbStore, no, yes).lookup("üben"))?.verbNounPairs?.prepositionPractice, true);
-  assert.deepEqual(asked, ["Kritik", "üben"]);
+  assert.deepEqual(asked, [["noun", "Kritik"], ["verb", "üben"]]);
   assert.equal((await new LookupCollocationsService(store, yes, no).lookup("Kritik"))?.verbNounPairs?.prepositionPractice, false);
 });

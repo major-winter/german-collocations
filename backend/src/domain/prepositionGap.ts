@@ -10,7 +10,7 @@ import { FIXED_CASE } from "./governedPrepositions.ts";
 import { isOwnForm } from "./ownForm.ts";
 import { endsClauseInParticle, practiceTokens, type Token } from "./practiceSentence.ts";
 import { MIN_OBL_SCORE, PREPOSITION_SHARE_OF_BEST, type OblPair } from "./prepositionCheck.ts";
-import { inflectedForms } from "./verbGap.ts";
+import { inflectedForms, separableForms } from "./verbGap.ts";
 import { phraseOf } from "./verbNounPhrases.ts";
 import { isPassiveAgent, type PairExample } from "./voice.ts";
 
@@ -59,15 +59,12 @@ const pairKey = (pair: { verb: string; noun: string }) => `${pair.verb}\u0000${p
 function showsVerb(verb: string, surface: string, forms: VerbForms, sentence: string, tokens: Token[]): boolean {
   const written = surface.toLowerCase();
   const isOneOf = (all: string[]) => all.some((form) => form.toLowerCase() === written);
-  const [finite, particle] = forms.praesens.split(" ");
-  if (!particle) return isOneOf(inflectedForms(verb, forms)) && !endsClauseInParticle(sentence, tokens);
+  const separable = separableForms(verb, forms);
+  if (!separable) return isOneOf(inflectedForms(verb, forms)) && !endsClauseInParticle(sentence, tokens);
 
-  const base = verb.slice(particle.length);
-  const baseForms = inflectedForms(base, { ...forms, praesens: finite, praeteritum: forms.praeteritum.split(" ")[0] })
-    .filter((form) => form !== forms.partizip);
-  if (isOneOf([verb, forms.partizip, `${particle}zu${base}`, ...baseForms.map((form) => particle + form)])) return true;
+  if (isOneOf(separable.oneWord)) return true;
   const verbIndex = tokens.findIndex((token) => token.text === surface);
-  return isOneOf(baseForms) && tokens.slice(verbIndex + 1).some((token) => token.text === particle);
+  return isOneOf(separable.split) && tokens.slice(verbIndex + 1).some((token) => token.text === separable.particle);
 }
 
 /** The token of the noun's own preposition: only an article, a number and adjectives may stand between them. */
@@ -122,19 +119,19 @@ function usualOf(pairs: OblPair[]): OblPair[] {
 
 /**
  * The practice for one noun or verb, or null when it has too few pairs with a
- * good sentence. `pagePairs` are the pairs its page shows, `oblPairs` every
+ * good sentence. `pairs` are its best pairs with their sentences, `oblPairs` every
  * prepositional pair of the same verbs and nouns, `formsByVerb` what verb_forms
  * knows, without "sich " (a verb without a row is mostly a broken lemma).
  */
 export function toPrepositionGapPractice(
   word: string,
-  pagePairs: LabVerbPair[],
+  pairs: LabVerbPair[],
   oblPairs: OblPair[],
   formsByVerb: ReadonlyMap<string, VerbForms>,
 ): PrepositionGapPractice | null {
   const byPair = new Map<string, OblPair[]>();
   for (const pair of oblPairs) byPair.set(pairKey(pair), [...(byPair.get(pairKey(pair)) ?? []), pair]);
-  const gaps = pagePairs.flatMap((pair) => {
+  const gaps = pairs.flatMap((pair) => {
     if (pair.relation !== "obl" || !ASKED.has(pair.prep) || isPassiveAgent(pair.prep, pair.verb, pair.examples)) return [];
     const forms = formsByVerb.get(pair.verb.replace(REFLEXIVE_PREFIX, ""));
     const usual = usualOf(byPair.get(pairKey(pair)) ?? []);

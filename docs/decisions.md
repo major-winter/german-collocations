@@ -7997,3 +7997,53 @@ were built at 22:43:02 and 22:43:31. Checks, all API requests with `X-Smoke-Test
 bundle contains "Welche Präposition fehlt". Both exercises ran in Chromium and
 WebKit, phone and desktop, on the public site. Backend log clean. Rollback target:
 `4700f0d`.
+
+## 140. Practice asks separable verbs and reads 30 pairs per relation (extends #137, #139)
+
+2026-12-27. Branch `backend-feature-wider-practice-coverage`. The user asked why some
+words have no exercise. Counting the first cause for each of the 7,957 object nouns:
+4,466 have fewer than three object verbs in the corpus, which nothing here changes;
+among the 500 most frequent nouns the largest single cause was separable verbs (68).
+
+**Measured first** (nouns with a verb round, 1,482 before):
+
+| Option | Nouns | Of the top 500 |
+|---|---|---|
+| 10 stored sentences per pair instead of 3 | 1,504 | 328 |
+| separable verbs written as one word | 2,014 | 389 |
+| the same, also split ("teilt … mit") | 2,097 | 394 |
+| one word, and the best 30 pairs instead of 10 | 2,035 | 408 |
+| two verbs instead of three | 2,804 | 396 |
+
+More sentences add variety, not words, and need a data load. Split forms need a
+two-gap screen for 83 nouns. Two verbs make a round of two questions. So: the
+fourth row, less what the new rules below remove.
+
+**Separable verbs.** Asked only where the sentence writes one word (*mitgeteilt*,
+*mitzuteilen*, *mitteilt*). Any form is correct, also "teilt mit". `VerbGap.particle`
+names the particle, and the shown start (#138) goes one letter past it (*ausü…*),
+since *a* alone could be *ab, an, auf* or *aus*.
+
+**30 pairs.** Only the practice reads them (`findPracticePairs`); the page keeps 10,
+and its pairs still decide which lab noun a word means. Both exercises use them.
+
+**Found by reading the cards.**
+- A participle with *sein* alone in its clause describes a state, whose noun is the
+  subject: *Karten waren vergriffen*, *Vorsicht ist angebracht*, *ein Baum war
+  gestürzt*. Now left out for every verb. This removed 935 of the 14,941 live cards,
+  some of them good (*der Vertrag ist unterschrieben*).
+- `NEVER_ASKED` got 21 more verbs: no object (*teilnehmen*), a time or measure
+  (*Jahre wohnen*), and verbs whose `verb_forms` row is the separable twin
+  (*umgeben* with "gibt um").
+- With more phrases, *stehen* had only *in* left after some rounds, so a round could
+  have one answer. `drawRound` now takes an answer at most three times while others are left.
+
+**Numbers (dev).** 1,982 nouns have a verb round (403 of the top 500, 327 before), 898
+of them with five or more verbs (460 before), 22,714 sentences. Prepositions: 1,487
+nouns (1,476) and 636 verbs (589), 27,055 sentences (20,024). Of 100 random new verb
+cards about 2 were weak, of 90 new preposition cards about 5. A practice takes about
+4 ms to build instead of 3, a page up to about 4 ms longer (*Entscheidung* 10 to 14).
+
+**Limits.** 20 nouns lost their verb round to the state rule, 9 of them in the top
+2,000 (*Haftung*, *Vorbereitung*, *Verlag*). *Rolle* still has none: all three
+sentences of *einnehmen* are split. No migration, no new table, no new count.
