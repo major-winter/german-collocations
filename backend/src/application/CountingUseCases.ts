@@ -1,6 +1,7 @@
-import type { CollocationCheck, CollocationResponse } from "@collocations/types";
+import type { CollocationCheck, CollocationResponse, VerbGapPractice } from "@collocations/types";
 import type { CheckCollocation } from "./ports/in/CheckCollocation.ts";
 import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
+import type { PractiseVerbs } from "./ports/in/PractiseVerbs.ts";
 import type { UsageCounter, UsageKind } from "./ports/out/UsageCounter.ts";
 
 // Decision #72: anonymous per-day usage counts, the baseline #71's gates
@@ -60,6 +61,25 @@ export class CountingCheckCollocation implements CheckCollocation {
     if (result.parsed) {
       countInBackground(this.#counter, KIND_OF_CHECK[result.relation], this.#log);
     }
+    return result;
+  }
+}
+
+// #137: one count per opened practice page, not per answer (those stay in the browser).
+export class CountingPractiseVerbs implements PractiseVerbs {
+  #inner: PractiseVerbs;
+  #counter: UsageCounter;
+  #log: ErrorLog;
+
+  constructor(inner: PractiseVerbs, counter: UsageCounter, log: ErrorLog = console) {
+    this.#inner = inner;
+    this.#counter = counter;
+    this.#log = log;
+  }
+
+  async practise(word: string): Promise<VerbGapPractice | null> {
+    const result = await this.#inner.practise(word);
+    if (result) countInBackground(this.#counter, "practice", this.#log);
     return result;
   }
 }

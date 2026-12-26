@@ -12,7 +12,7 @@ const MIN_TOKENS = 2;
 // wichtigen Sitzung teil" is 7 words.
 const MAX_TOKENS = 8;
 
-const SEPARABLE_PARTICLES = new Set([
+export const SEPARABLE_PARTICLES = new Set([
   "ab", "an", "auf", "aus", "bei", "ein", "fest", "mit", "nach", "vor", "weg", "zu", "zurück",
   // #78: every particle the lab examples write split from its verb at least
   // 50 times ("nimmt … teil" 482, "stellt … dar" 586). Not "statt": the noun
@@ -158,7 +158,7 @@ export function dropSubjectPronouns(tokens: string[]): { tokens: string[]; refle
   };
 }
 
-function looksAttributive(token: string): boolean {
+export function looksAttributive(token: string): boolean {
   return ATTRIBUTIVE_ENDING.test(token) || INTENSIFIERS.has(token.toLowerCase());
 }
 
@@ -338,7 +338,7 @@ export function checkPhraseOf(pair: CheckPair, relation: "obj" | "dat" = "obj"):
   };
 }
 
-function isSubjectError(pair: CheckPair): boolean {
+export function isSubjectError(pair: CheckPair): boolean {
   return (
     pair.subjectScore !== null &&
     pair.subjectScore > pair.score &&

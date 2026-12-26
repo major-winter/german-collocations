@@ -28,7 +28,8 @@ export function Datenschutz() {
                     Wenn Sie ein Wort suchen oder eine Verbindung prüfen, schickt Ihr Browser die Eingabe an
                     unseren Server, damit er antworten kann. Dabei wird technisch bedingt Ihre IP-Adresse
                     übertragen. Sie wird nur für die Dauer der Anfrage verwendet und nicht gespeichert. Ihre
-                    Eingaben werden ebenfalls nicht gespeichert.
+                    Eingaben werden ebenfalls nicht gespeichert. Was Sie in einer Übung eintippen, bleibt in
+                    Ihrem Browser und wird nicht an den Server geschickt.
                 </p>
             </section>
 
@@ -36,7 +37,7 @@ export function Datenschutz() {
                 <h3>Anonyme Nutzungszahlen</h3>
                 <p>
                     Um zu sehen, wie viel Wortnetz genutzt wird, zählt der Server pro Tag, wie oft eine
-                    Wortseite aufgerufen und wie oft eine Verbindung geprüft wurde. Gespeichert werden nur das
+                    Wortseite oder eine Übung aufgerufen und wie oft eine Verbindung geprüft wurde. Gespeichert werden nur das
                     Datum, die Art des Aufrufs und eine Zahl – kein Wort, das Sie gesucht haben, keine
                     IP-Adresse, keine Kennung. Diese Zahlen lassen sich keiner Person zuordnen. Dazu wird
                     nichts aus Ihrem Browser ausgelesen.

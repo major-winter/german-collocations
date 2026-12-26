@@ -49,7 +49,9 @@ Measured and dropped: adverb + adjective (47 partners on 30 random adjectives).
   user sets the A threshold from the `usage_counts` query in #72.
   Status: `idea`.
 - **B: gap-fill practice on saved object pairs.** Size **L**. Gated by
-  A1's measured repeat use. Status: `idea`.
+  A1's measured repeat use. Status: `idea`. Practice without saving, from the
+  noun page, came first: `built` (#137, branch
+  frontend-feature-verb-gap-practice); its `practice` count is a second signal.
 
 ## Shipped
 

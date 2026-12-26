@@ -4,6 +4,7 @@ import type { AddressInfo } from "node:net";
 import type { CollocationCheck, CollocationResponse } from "@collocations/types";
 import type { CheckCollocation } from "../../application/ports/in/CheckCollocation.ts";
 import type { LookupCollocations } from "../../application/ports/in/LookupCollocations.ts";
+import type { PractiseVerbs } from "../../application/ports/in/PractiseVerbs.ts";
 import { createHttpApp, SMOKE_HEADER } from "./app.ts";
 
 // Decision #131: a request with the smoke header goes to the uncounted use
@@ -15,14 +16,22 @@ const lookup = (name: string): LookupCollocations => ({ lookup: async () => { ca
 const check = (name: string): CheckCollocation => ({
   check: async () => { calls.push(name); return { parsed: false } as CollocationCheck; },
 });
+const practise = (name: string): PractiseVerbs => ({
+  practise: async () => { calls.push(name); return { noun: "x", gaps: [], verbs: [] }; },
+});
 const none = { search: async () => [] } as never;
 
 const server = createHttpApp({
   lookupCollocations: lookup("counted lookup"),
   checkCollocation: check("counted check"),
+  practiseVerbs: practise("counted practice"),
   searchWords: none,
   suggestLemmas: none,
-  uncounted: { lookupCollocations: lookup("uncounted lookup"), checkCollocation: check("uncounted check") },
+  uncounted: {
+    lookupCollocations: lookup("uncounted lookup"),
+    checkCollocation: check("uncounted check"),
+    practiseVerbs: practise("uncounted practice"),
+  },
 }).listen(0);
 const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 after(() => server.close());
@@ -41,11 +50,13 @@ test("the smoke header is X-Smoke-Test", () => {
 test("a request without the smoke header is counted", async () => {
   assert.equal(await get("/api/collocations/nehmen"), "counted lookup");
   assert.equal(await get("/api/check?q=Sport%20machen"), "counted check");
+  assert.equal(await get("/api/practice/Frage"), "counted practice");
 });
 
 test("a request with the smoke header is not counted", async () => {
   assert.equal(await get("/api/collocations/nehmen", { [SMOKE_HEADER]: "1" }), "uncounted lookup");
   assert.equal(await get("/api/check?q=Sport%20machen", { "x-smoke-test": "1" }), "uncounted check");
+  assert.equal(await get("/api/practice/Frage", { [SMOKE_HEADER]: "1" }), "uncounted practice");
 });
 
 test("an empty smoke header is counted", async () => {

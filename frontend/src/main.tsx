@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router';
 import { Home } from './routes/Home.tsx';
 import { Word } from './routes/Word.tsx';
+import { Practice } from './routes/Practice.tsx';
 import { Impressum } from './routes/Impressum.tsx';
 import { Datenschutz } from './routes/Datenschutz.tsx';
 import './index.css';
@@ -21,6 +22,7 @@ createRoot(container).render(
           <Route path="/impressum" element={<Impressum />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/wort/:word" element={<Word />} />
+          <Route path="/ueben/:word" element={<Practice />} />
         </Routes>
       </Layout>
     </BrowserRouter>
