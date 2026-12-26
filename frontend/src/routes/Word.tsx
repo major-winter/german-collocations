@@ -33,6 +33,8 @@ type LookupState =
 // Ankunft: the headword (or the not-found title) is the page's h1 and takes focus.
 const HEADING_ID = "lookup-heading";
 
+const PRACTICE_LINK = "inline-flex min-h-11 items-center text-[17px] underline decoration-signal decoration-2 underline-offset-4";
+
 function isAbortError(err: unknown): boolean {
     return err instanceof DOMException && err.name === "AbortError";
 }
@@ -284,14 +286,20 @@ function WordPage({
                         </span>
                     </p>
                 )}
-                {/* Decision #137: only where a round exists. */}
-                {data.verbNounPairs?.practice && (
-                    <Link
-                        to={`/ueben/${encodeURIComponent(data.word)}`}
-                        className="mt-2 inline-flex min-h-11 items-center text-[17px] underline decoration-signal decoration-2 underline-offset-4"
-                    >
-                        Verben zu „{data.word}“ üben
-                    </Link>
+                {/* Decisions #137, #139: only where a round exists. */}
+                {(data.verbNounPairs?.practice || data.verbNounPairs?.prepositionPractice) && (
+                    <p className="mt-2 flex flex-wrap gap-x-6">
+                        {data.verbNounPairs.practice && (
+                            <Link to={`/ueben/${encodeURIComponent(data.word)}`} className={PRACTICE_LINK}>
+                                Verben zu „{data.word}“ üben
+                            </Link>
+                        )}
+                        {data.verbNounPairs.prepositionPractice && (
+                            <Link to={`/ueben/${encodeURIComponent(data.word)}/praepositionen`} className={PRACTICE_LINK}>
+                                Präpositionen zu „{data.word}“ üben
+                            </Link>
+                        )}
+                    </p>
                 )}
             </div>
             <JumpStrip groups={page.groups} />

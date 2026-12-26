@@ -113,6 +113,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#135](#135) The adjective check shows its pairs in the nominative singular, built from the noun's gender (amends #74)
 - [#137](#137) Verb-gap practice on noun pages, without saving, before the saved list (amends #71)
 - [#138](#138) Every practice gap shows the start of its infinitive; one hint instead of two (amends #137)
+- [#139](#139) Preposition-gap practice on noun and verb pages (extends #137)
 
 ---
 
@@ -7934,3 +7935,53 @@ built at 17:23:13. Checks, all API requests with `X-Smoke-Test: 1`: `/` 200;
 `/api/practice/Entscheidung` 200; the bundle contains "Grundform: " and
 "Überspringen". Two rounds, one of them all skipped, ran in Chromium and WebKit,
 phone and desktop, on the public site. Backend log clean. Rollback target: `c50baff`.
+
+## 139. Preposition-gap practice on noun and verb pages (extends #137)
+
+2026-12-27. Branch `frontend-feature-preposition-gap-practice`. The second exercise
+type, asked for by the user: "Der Plan stieß ___ Kritik." at
+`/ueben/:word/praepositionen`, linked as "Präpositionen zu „…“ üben".
+
+**Noun and verb pages.** On a noun page the verbs differ (*auf Kritik stoßen*, *in
+die Kritik geraten*), on a verb page the nouns (*zur Seite*, *unter Druck stehen*).
+A word needs three pairs and two different prepositions: *bestehen* has only *aus*,
+so it has no round. A round takes the prepositions it has least first.
+
+**Which sentences** (`backend/src/domain/prepositionGap.ts`; the sentence rules of
+#137 moved to `practiceSentence.ts`). Prepositional pairs the page shows, with PMI
+>= 4.5: read in PMI bands, the pairs below are mostly free adjuncts (*im Restaurant
+geben*), where other prepositions fit too. The preposition must stand before the
+noun with only an article, a number or adjectives between, and the verb must be one
+of its own forms; a separable verb needs its particle. Left out:
+- a phrase at the start of the sentence, mostly an adjunct (*Nach der Saison
+  verließ er …*). It costs about 3,000 sentences, some good. The verb's own
+  preposition statistics (#99) did not separate them: *in Rechnung stellen* scores
+  as low as *im Interview sprechen*;
+- a sentence whose article shows another case than the pair's phrase (*auf eine
+  Plattform* under *auf der Plattform hochladen*);
+- *seit, ab, bis, während*, passive agents (#95), misread lemmas, and three
+  expressions the phrase does not show whole (*zu tun haben mit*, *Gebrauch machen
+  von*, *angewiesen sein auf*).
+
+**Grading, in the browser.** The preposition decides: *zu*, *zum* and *zu der* are
+correct for *zur*, and the feedback names the written form. Another preposition the
+check calls usual with the same verb and noun (#76, #123) is "auch üblich"
+(*auf / mit Kritik reagieren*); anything else is "Leider nicht". The answer shows
+the phrase and its case ("in + Dativ").
+
+**Hints** (after #138). The verb's infinitive is always shown, since it mostly decides
+the preposition and may stand far from the gap. "Tipp" adds the preposition's first
+letter. That leaves up to three (*an, auf, aus*) but often just one, so it is not
+shown from the start.
+
+**Numbers (dev).** 1,476 of 6,260 nouns and 589 of 1,940 verbs have a round, 19,963
+sentences. In a random 100, about 4 were clumsy or had a wrong phrase (*Kinder in
+Not sammeln*). A practice takes about 1 ms to build.
+
+**API.** `GET /api/practice/:word/prepositions` (404 without a round);
+`verbNounPairs.prepositionPractice` says whether the page shows the link. No
+migration. `usage_counts` gets the kind `practice_prep`.
+
+**Limits.** *nach* and *vor* an event can both make sense, and only the sentence's
+own one is correct. `PracticeRound` takes an `Exercise` (`frontend/src/lib/exercises.tsx`),
+so the next type is a new one of these.

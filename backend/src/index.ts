@@ -6,8 +6,9 @@ import { PgUsageCounter } from "./adapters/postgres/PgUsageCounter.ts";
 import { PgWordIndex } from "./adapters/postgres/PgWordIndex.ts";
 import { createHttpApp } from "./adapters/http/app.ts";
 import { CheckCollocationService } from "./application/CheckCollocationService.ts";
-import { CountingCheckCollocation, CountingLookupCollocations, CountingPractiseVerbs } from "./application/CountingUseCases.ts";
+import { CountingCheckCollocation, CountingLookupCollocations, CountingPractisePrepositions, CountingPractiseVerbs } from "./application/CountingUseCases.ts";
 import { LookupCollocationsService } from "./application/LookupCollocationsService.ts";
+import { PractisePrepositionsService } from "./application/PractisePrepositionsService.ts";
 import { PractiseVerbsService } from "./application/PractiseVerbsService.ts";
 import { SearchWordsService } from "./application/SearchWordsService.ts";
 import { SuggestLemmasService } from "./application/SuggestLemmasService.ts";
@@ -26,8 +27,10 @@ pool.on("error", (error) => console.error("idle database connection lost:", erro
 
 const usage = new PgUsageCounter(pool);
 
-const practiseVerbs = new PractiseVerbsService(new PgPracticeStore(pool));
-const lookupCollocations = new LookupCollocationsService(new PgCollocationStore(pool), practiseVerbs);
+const practiceStore = new PgPracticeStore(pool);
+const practiseVerbs = new PractiseVerbsService(practiceStore);
+const practisePrepositions = new PractisePrepositionsService(practiceStore);
+const lookupCollocations = new LookupCollocationsService(new PgCollocationStore(pool), practiseVerbs, practisePrepositions);
 const checkCollocation = new CheckCollocationService(new PgCollocationCheckStore(pool));
 
 const app = createHttpApp({
@@ -36,8 +39,9 @@ const app = createHttpApp({
   suggestLemmas: new SuggestLemmasService(new PgLemmaIndex(pool)),
   checkCollocation: new CountingCheckCollocation(checkCollocation, usage),
   practiseVerbs: new CountingPractiseVerbs(practiseVerbs, usage),
+  practisePrepositions: new CountingPractisePrepositions(practisePrepositions, usage),
   // Decision #131: requests with the smoke header are not counted.
-  uncounted: { lookupCollocations, checkCollocation, practiseVerbs },
+  uncounted: { lookupCollocations, checkCollocation, practiseVerbs, practisePrepositions },
 });
 
 app.listen(3000, () => console.log("listening on 3000"));

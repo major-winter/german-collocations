@@ -1,6 +1,7 @@
-import type { CollocationCheck, CollocationResponse, VerbGapPractice } from "@collocations/types";
+import type { CollocationCheck, CollocationResponse, PrepositionGapPractice, VerbGapPractice } from "@collocations/types";
 import type { CheckCollocation } from "./ports/in/CheckCollocation.ts";
 import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
+import type { PractisePrepositions } from "./ports/in/PractisePrepositions.ts";
 import type { PractiseVerbs } from "./ports/in/PractiseVerbs.ts";
 import type { UsageCounter, UsageKind } from "./ports/out/UsageCounter.ts";
 
@@ -80,6 +81,25 @@ export class CountingPractiseVerbs implements PractiseVerbs {
   async practise(word: string): Promise<VerbGapPractice | null> {
     const result = await this.#inner.practise(word);
     if (result) countInBackground(this.#counter, "practice", this.#log);
+    return result;
+  }
+}
+
+// #139: as above, under its own kind.
+export class CountingPractisePrepositions implements PractisePrepositions {
+  #inner: PractisePrepositions;
+  #counter: UsageCounter;
+  #log: ErrorLog;
+
+  constructor(inner: PractisePrepositions, counter: UsageCounter, log: ErrorLog = console) {
+    this.#inner = inner;
+    this.#counter = counter;
+    this.#log = log;
+  }
+
+  async practise(word: string): Promise<PrepositionGapPractice | null> {
+    const result = await this.#inner.practise(word);
+    if (result) countInBackground(this.#counter, "practice_prep", this.#log);
     return result;
   }
 }

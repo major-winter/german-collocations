@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CollocationCheck, CollocationResponse } from "@collocations/types";
 import type { UsageCounter, UsageKind } from "./ports/out/UsageCounter.ts";
-import { CountingCheckCollocation, CountingLookupCollocations, CountingPractiseVerbs } from "./CountingUseCases.ts";
+import { CountingCheckCollocation, CountingLookupCollocations, CountingPractisePrepositions, CountingPractiseVerbs } from "./CountingUseCases.ts";
 
 function recorder(behaviour: "ok" | "reject" | "hang" = "ok") {
   const kinds: UsageKind[] = [];
@@ -93,4 +93,13 @@ test("an opened practice is counted once as practice; a word without one is not 
   assert.equal(await practise.practise("Frage"), practice);
   assert.equal(await practise.practise("Rolle"), null);
   assert.deepEqual(kinds, ["practice"]);
+});
+
+test("an opened preposition practice has its own kind (#139)", async () => {
+  const { counter, kinds } = recorder();
+  const practice = { word: "Kritik", gaps: [] };
+  const practise = new CountingPractisePrepositions({ practise: async (word) => (word === "Kritik" ? practice : null) }, counter, quiet);
+  assert.equal(await practise.practise("Kritik"), practice);
+  assert.equal(await practise.practise("Rolle"), null);
+  assert.deepEqual(kinds, ["practice_prep"]);
 });

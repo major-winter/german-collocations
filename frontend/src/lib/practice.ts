@@ -1,22 +1,31 @@
-import type { GapVerb, VerbGap } from '@collocations/types';
+import type { GapVerb, PrepositionGap, VerbGap } from '@collocations/types';
 
-// Decision #137: verb-gap practice, graded in the browser. The grades follow
-// #71: any form of the pair's verb is correct, another usual verb of the noun
-// is named as such, and nothing is called wrong: a verb the corpus does not
-// list may still be good German (#123).
+// Decisions #137 (verbs) and #139 (prepositions): gap practice, graded in the
+// browser. The grades follow #71: any form of the pair's verb is correct, another
+// usual word is named as such, and nothing is called wrong: what the corpus does
+// not list may still be good German (#123).
 
 export const ROUND_SIZE = 5;
 
+/** What the round needs of a gap, whatever word is missing. */
+export interface PracticeGap {
+    before: string;
+    answer: string;
+    after: string;
+    nounWord: string;
+    phrase: string;
+}
+
 export type Grade =
     | { kind: 'correct'; exact: boolean } // exact: the form the sentence uses
-    | { kind: 'alsoUsual'; verb: string }
+    | { kind: 'alsoUsual'; word: string }
     | { kind: 'other' };
 
 /** How one gap ended; "shown" is the solution without an answer, "skipped" neither. */
-export interface GapResult {
-    gap: VerbGap;
+export interface GapResult<Gap extends PracticeGap = PracticeGap> {
+    gap: Gap;
     grade: Grade | { kind: 'shown' } | { kind: 'skipped' };
-    hints: number; // asked for: 1 when the whole infinitive was shown
+    hints: number; // asked for: 1 when "Tipp" was used
     typed: string; // as typed, without outer spaces; '' for "shown" and "skipped"
 }
 
@@ -31,13 +40,38 @@ function normalise(text: string): string {
 }
 
 /** null when nothing was typed. */
-export function gradeAnswer(typed: string, gap: VerbGap, verbs: GapVerb[]): Grade | null {
+export function gradeVerb(typed: string, gap: VerbGap, verbs: GapVerb[]): Grade | null {
     const answer = normalise(typed);
     if (answer === '') return null;
     if (answer === normalise(gap.answer)) return { kind: 'correct', exact: true };
     const matching = verbs.filter((entry) => entry.forms.some((form) => normalise(form) === answer));
     if (matching.some((entry) => entry.verb === gap.verb)) return { kind: 'correct', exact: false };
-    return matching.length > 0 ? { kind: 'alsoUsual', verb: matching[0].verb } : { kind: 'other' };
+    return matching.length > 0 ? { kind: 'alsoUsual', word: matching[0].verb } : { kind: 'other' };
+}
+
+// Keyed as `normalise` writes them.
+const CONTRACTIONS: Record<string, string> = {
+    am: 'an', ans: 'an', im: 'in', ins: 'in', beim: 'bei', vom: 'von', zum: 'zu', zur: 'zu', aufs: 'auf',
+    fuers: 'fuer', ums: 'um', uebers: 'ueber', durchs: 'durch', unters: 'unter', unterm: 'unter', vors: 'vor', vorm: 'vor',
+};
+const ARTICLES = new Set(['der', 'die', 'das', 'dem', 'den']);
+
+/**
+ * null when nothing was typed. The preposition decides: "zu" and "zu der" are
+ * correct where the sentence writes "zur", and the feedback names the written form.
+ */
+export function gradePreposition(typed: string, gap: PrepositionGap): Grade | null {
+    const answer = normalise(typed);
+    if (answer === '') return null;
+    const written = normalise(gap.answer);
+    if (answer === written) return { kind: 'correct', exact: true };
+    const words = answer.split(' ');
+    if (words.length === 2 && written in CONTRACTIONS && ARTICLES.has(words[1])) words.pop();
+    if (words.length > 1) return { kind: 'other' };
+    const preposition = CONTRACTIONS[words[0]] ?? words[0];
+    if (preposition === normalise(gap.preposition)) return { kind: 'correct', exact: false };
+    const rival = gap.alsoUsual.find((other) => normalise(other) === preposition);
+    return rival ? { kind: 'alsoUsual', word: rival } : { kind: 'other' };
 }
 
 function shuffled<Item>(items: Item[], random: () => number): Item[] {
@@ -50,16 +84,32 @@ function shuffled<Item>(items: Item[], random: () => number): Item[] {
 }
 
 /**
- * Up to ROUND_SIZE gaps with different verbs, in random order. Verbs not asked
- * yet come first, and a verb's sentences not shown yet before the others.
+ * Up to ROUND_SIZE gaps with different phrases, in random order. Phrases not
+ * asked yet come first, and a phrase's sentences not shown yet before the
+ * others. Among equals, the round takes the answer it has least (`answerOf`),
+ * so a verb with mostly "aus" still asks for another preposition.
  */
-export function drawRound(gaps: VerbGap[], shown: ReadonlySet<VerbGap>, random: () => number): VerbGap[] {
-    const askedVerbs = new Set([...shown].map((gap) => gap.verb));
-    const byVerb = new Map<string, VerbGap>();
+export function drawRound<Gap extends PracticeGap>(
+    gaps: Gap[],
+    shown: ReadonlySet<Gap>,
+    random: () => number,
+    answerOf: (gap: Gap) => string = (gap) => gap.phrase,
+): Gap[] {
+    const askedPhrases = new Set([...shown].map((gap) => gap.phrase));
+    const byPhrase = new Map<string, Gap>();
     const unseenFirst = shuffled(gaps, random).sort((first, second) => Number(shown.has(first)) - Number(shown.has(second)));
-    for (const gap of unseenFirst) if (!byVerb.has(gap.verb)) byVerb.set(gap.verb, gap);
-    const rank = (gap: VerbGap) => (shown.has(gap) ? 2 : askedVerbs.has(gap.verb) ? 1 : 0);
-    const chosen = shuffled([...byVerb.values()], random).sort((first, second) => rank(first) - rank(second)).slice(0, ROUND_SIZE);
+    for (const gap of unseenFirst) if (!byPhrase.has(gap.phrase)) byPhrase.set(gap.phrase, gap);
+
+    const rank = (gap: Gap) => (shown.has(gap) ? 2 : askedPhrases.has(gap.phrase) ? 1 : 0);
+    const left = shuffled([...byPhrase.values()], random);
+    const chosen: Gap[] = [];
+    const timesAsked = (gap: Gap) => chosen.filter((other) => answerOf(other) === answerOf(gap)).length;
+    while (chosen.length < ROUND_SIZE && left.length > 0) {
+        const best = left.reduce((first, second) =>
+            (rank(second) - rank(first) || timesAsked(second) - timesAsked(first)) < 0 ? second : first);
+        chosen.push(best);
+        left.splice(left.indexOf(best), 1);
+    }
     return shuffled(chosen, random);
 }
 
@@ -75,7 +125,7 @@ export function infinitiveStart(verb: string): string {
     return verb.slice(0, prefix.length + 1);
 }
 
-/** Correct without asking for the infinitive, in any form. */
+/** Correct without "Tipp", in any form. */
 export function knownCount(results: GapResult[]): number {
     return results.filter((result) => result.grade.kind === 'correct' && result.hints === 0).length;
 }

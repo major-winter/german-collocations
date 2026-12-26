@@ -1,6 +1,7 @@
 import { after, beforeEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { LookupCollocationsService } from "../../application/LookupCollocationsService.ts";
+import { PractisePrepositionsService } from "../../application/PractisePrepositionsService.ts";
 import { PractiseVerbsService } from "../../application/PractiseVerbsService.ts";
 import { PgCollocationStore } from "./PgCollocationStore.ts";
 import { PgPracticeStore } from "./PgPracticeStore.ts";
@@ -10,11 +11,14 @@ import { openTestDatabase, seeder } from "./testDatabase.ts";
 
 const db = await openTestDatabase();
 const practice = new PractiseVerbsService(new PgPracticeStore(db.pool));
-const pages = new LookupCollocationsService(new PgCollocationStore(db.pool), practice);
+const prepositions = new PractisePrepositionsService(new PgPracticeStore(db.pool));
+const pages = new LookupCollocationsService(new PgCollocationStore(db.pool), practice, prepositions);
+
+let seed: ReturnType<typeof seeder>; // one per test: it numbers the words
 
 beforeEach(async () => {
   await db.reset();
-  const seed = seeder(db.pool);
+  seed = seeder(db.pool);
   await seed.word("Entscheidung", { pos: "NOUN" });
   await seed.word("Entscheidungen", { lemma: "Entscheidung", pos: "NOUN" });
   const verbs = [
@@ -46,4 +50,39 @@ test("the noun page offers the practice exactly when there is one", async () => 
   await db.pool.query("DELETE FROM verb_forms WHERE verb = 'prüfen'");
   assert.equal((await pages.lookup("Entscheidung"))?.verbNounPairs?.practice, false);
   assert.equal(await practice.practise("Entscheidung"), null);
+});
+
+// Decision #139: the same verbs' prepositional pairs with "Kritik".
+async function seedKritik() {
+  await seed.word("Kritik", { pos: "NOUN" });
+  await seed.word("stoßen", { pos: "VERB" });
+  const pairs = [
+    ["stoßen", "stößt", "stieß", "gestoßen", "auf", "Der Plan stieß im Rat auf Kritik."],
+    ["sorgen", "sorgt", "sorgte", "gesorgt", "für", "Das Urteil sorgte gestern für Kritik."],
+    ["reagieren", "reagiert", "reagierte", "reagiert", "auf", "Der Rat reagierte gestern auf Kritik."],
+  ];
+  for (const [position, [verb, praesens, praeteritum, partizip, prep, sentence]] of pairs.entries()) {
+    await seed.labPair(verb, "Kritik", { relation: "obl", prep, score: 900 - position, pmi: 7, phraseNoun: `${prep} Kritik` });
+    await seed.labPairExample(verb, "Kritik", 1, sentence, { verb: praeteritum, noun: "Kritik" }, "obl", prep);
+    await seed.verbForms(verb, { praesens, praeteritum, partizip, hilfsverb: "haben" });
+  }
+  // The rival preposition of one pair, and noise of another verb.
+  await seed.labPair("reagieren", "Kritik", { relation: "obl", prep: "mit", score: 400, pmi: 6, phraseNoun: "mit Kritik" });
+  await seed.labPair("stehen", "Kritik", { relation: "obl", prep: "in", score: 5, pmi: 6, phraseNoun: "in Kritik" });
+}
+
+test("a noun's preposition practice comes from its prepositional pairs, with the usual rivals (#139)", async () => {
+  await seedKritik();
+  const result = await prepositions.practise("Kritik");
+  assert.deepEqual(result?.gaps.map((gap) => [gap.phrase, gap.answer, gap.alsoUsual]), [
+    ["auf Kritik stoßen", "auf", []], ["für Kritik sorgen", "für", []], ["auf Kritik reagieren", "auf", ["mit"]],
+  ]);
+  assert.equal(await prepositions.practise("stoßen"), null); // one pair only
+});
+
+test("a page offers the preposition practice exactly when there is one (#139)", async () => {
+  await seedKritik();
+  assert.equal((await pages.lookup("Kritik"))?.verbNounPairs?.prepositionPractice, true);
+  assert.equal((await pages.lookup("stoßen"))?.verbNounPairs?.prepositionPractice, false);
+  assert.equal((await pages.lookup("Entscheidung"))?.verbNounPairs?.prepositionPractice, false);
 });
