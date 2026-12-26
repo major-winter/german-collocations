@@ -430,7 +430,7 @@ test("a noun page never shows adjacent verbs, even with no lab pairs (#60)", asy
 
   const result = await lookup.lookup("Kritik");
   assert.deepEqual(result!.collocations, []);
-  assert.deepEqual(result!.verbNounPairs, { side: "noun", lemma: "Kritik", article: null, pairs: [], forms: null, practice: false });
+  assert.deepEqual(result!.verbNounPairs, { side: "noun", lemma: "Kritik", article: null, pairs: [], forms: null, practice: false, prepositionPractice: false });
 });
 
 test("a verb page shows each noun's article on its chip (#69)", async () => {

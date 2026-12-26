@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import type { GapVerb, VerbGap } from '@collocations/types';
-import { ROUND_SIZE, drawRound, gradeAnswer, infinitiveStart, knownCount } from './practice.ts';
+import type { GapVerb, PrepositionGap, VerbGap } from '@collocations/types';
+import { ROUND_SIZE, drawRound, gradePreposition, gradeVerb, infinitiveStart, knownCount } from './practice.ts';
 
 function gap(verb: string, answer: string, before = 'Der Rat hat eine Entscheidung '): VerbGap {
     return { verb, before, answer, after: '.', nounWord: 'Entscheidung', phrase: `eine Entscheidung ${verb}` };
@@ -15,44 +15,44 @@ const VERBS: GapVerb[] = [
 ];
 
 test('the written form is correct, whatever its capitals and spaces', () => {
-    assert.deepEqual(gradeAnswer(' Getroffen ', TREFFEN, VERBS), { kind: 'correct', exact: true });
-    assert.deepEqual(gradeAnswer('treffen', gap('treffen', 'Treffen', ''), VERBS), { kind: 'correct', exact: true });
+    assert.deepEqual(gradeVerb(' Getroffen ', TREFFEN, VERBS), { kind: 'correct', exact: true });
+    assert.deepEqual(gradeVerb('treffen', gap('treffen', 'Treffen', ''), VERBS), { kind: 'correct', exact: true });
 });
 
 test('another form of the right verb is correct, but not exact', () => {
-    assert.deepEqual(gradeAnswer('treffen', TREFFEN, VERBS), { kind: 'correct', exact: false });
+    assert.deepEqual(gradeVerb('treffen', TREFFEN, VERBS), { kind: 'correct', exact: false });
 });
 
 test("another usual verb of the noun is named, not called wrong", () => {
-    assert.deepEqual(gradeAnswer('gefällt', TREFFEN, VERBS), { kind: 'alsoUsual', verb: 'fällen' });
+    assert.deepEqual(gradeVerb('gefällt', TREFFEN, VERBS), { kind: 'alsoUsual', word: 'fällen' });
 });
 
 test('any other verb is just not the one asked for', () => {
-    assert.deepEqual(gradeAnswer('gemacht', TREFFEN, VERBS), { kind: 'other' });
+    assert.deepEqual(gradeVerb('gemacht', TREFFEN, VERBS), { kind: 'other' });
 });
 
 test('umlauts and ß may be typed as ae, oe, ue and ss, or as combining marks', () => {
-    assert.equal(gradeAnswer('gefaellt', gap('fällen', 'gefällt'), VERBS).kind, 'correct');
-    assert.equal(gradeAnswer('begruesst', gap('begrüßen', 'begrüßt'), VERBS).kind, 'correct');
-    assert.equal(gradeAnswer('gefa\u0308llt', gap('fällen', 'gefällt'), VERBS).kind, 'correct');
+    assert.equal(gradeVerb('gefaellt', gap('fällen', 'gefällt'), VERBS).kind, 'correct');
+    assert.equal(gradeVerb('begruesst', gap('begrüßen', 'begrüßt'), VERBS).kind, 'correct');
+    assert.equal(gradeVerb('gefa\u0308llt', gap('fällen', 'gefällt'), VERBS).kind, 'correct');
 });
 
 test('a missing umlaut is a different word', () => {
-    assert.equal(gradeAnswer('gefallt', gap('fällen', 'gefällt'), VERBS).kind, 'other');
+    assert.equal(gradeVerb('gefallt', gap('fällen', 'gefällt'), VERBS).kind, 'other');
 });
 
 test('a typed final full stop does not count', () => {
-    assert.equal(gradeAnswer('getroffen.', TREFFEN, VERBS).kind, 'correct');
+    assert.equal(gradeVerb('getroffen.', TREFFEN, VERBS).kind, 'correct');
 });
 
 test('the asked verb wins when its form also belongs to another usual verb', () => {
     const verbs = [{ verb: 'fahren', forms: ['führen'] }, { verb: 'führen', forms: ['führen'] }];
-    assert.equal(gradeAnswer('führen', gap('führen', 'führen'), verbs).kind, 'correct');
+    assert.equal(gradeVerb('führen', gap('führen', 'führen'), verbs).kind, 'correct');
 });
 
 test('nothing typed is no answer', () => {
-    assert.equal(gradeAnswer('  ', TREFFEN, VERBS), null);
-    assert.equal(gradeAnswer('.', TREFFEN, VERBS), null);
+    assert.equal(gradeVerb('  ', TREFFEN, VERBS), null);
+    assert.equal(gradeVerb('.', TREFFEN, VERBS), null);
 });
 
 const POOL = ['a', 'b', 'c', 'd', 'e', 'f', 'g'].flatMap((verb) => [gap(verb, `${verb}1`), gap(verb, `${verb}2`)]);
@@ -94,11 +94,54 @@ test('a verb that only looks prefixed shows one letter', () => {
     for (const verb of ['geben', 'ernten', 'beten', 'erben']) assert.equal(infinitiveStart(verb), verb[0], verb);
 });
 
+function prepositionGap(preposition: string, answer = preposition, options: Partial<PrepositionGap> = {}): PrepositionGap {
+    return {
+        verb: 'stehen', before: 'Er steht ', answer, after: ' Kritik.', nounWord: 'Kritik',
+        phrase: `${answer} Kritik stehen`, preposition, case: null, alsoUsual: [], ...options,
+    };
+}
+
+test('a preposition is correct as written, whatever its capitals and umlauts', () => {
+    assert.deepEqual(gradePreposition(' In ', prepositionGap('in')), { kind: 'correct', exact: true });
+    assert.deepEqual(gradePreposition('ueber', prepositionGap('über')), { kind: 'correct', exact: true });
+    assert.deepEqual(gradePreposition('fürs', prepositionGap('für', 'fürs')), { kind: 'correct', exact: true });
+});
+
+test('the preposition decides, with or without its article', () => {
+    for (const typed of ['zu', 'zum', 'zu der']) {
+        assert.deepEqual(gradePreposition(typed, prepositionGap('zu', 'zur')), { kind: 'correct', exact: false }, typed);
+    }
+    assert.deepEqual(gradePreposition('uebers', prepositionGap('über')), { kind: 'correct', exact: false });
+});
+
+test('an article the sentence already has makes the answer another one', () => {
+    assert.deepEqual(gradePreposition('in der', prepositionGap('in')), { kind: 'other' });
+    assert.deepEqual(gradePreposition('zu groß', prepositionGap('zu', 'zur')), { kind: 'other' });
+});
+
+test('another usual preposition is named, any other is just not the one asked for', () => {
+    const gap = prepositionGap('auf', 'auf', { alsoUsual: ['mit', 'über'] });
+    assert.deepEqual(gradePreposition('mit', gap), { kind: 'alsoUsual', word: 'mit' });
+    assert.deepEqual(gradePreposition('ueber', gap), { kind: 'alsoUsual', word: 'über' });
+    assert.deepEqual(gradePreposition('bei', gap), { kind: 'other' });
+    assert.equal(gradePreposition(' ', gap), null);
+});
+
+test('a round takes the answers it has least first', () => {
+    const gaps = ['a', 'b', 'c', 'd', 'e', 'f'].map((letter) => prepositionGap('aus', 'aus', { phrase: `aus ${letter} bestehen` }));
+    const rare = [prepositionGap('auf', 'auf', { phrase: 'auf g bestehen' }), prepositionGap('in', 'in', { phrase: 'in h bestehen' })];
+    for (const random of [() => 0, () => 0.5, () => 0.999, Math.random]) {
+        const round = drawRound([...gaps, ...rare], new Set(), random, (gap) => gap.preposition);
+        assert.equal(round.length, ROUND_SIZE);
+        for (const gap of rare) assert.ok(round.includes(gap));
+    }
+});
+
 test('only a correct answer without a hint counts as known', () => {
     assert.equal(knownCount([
         { gap: TREFFEN, grade: { kind: 'correct', exact: false }, hints: 0, typed: 'x' },
         { gap: TREFFEN, grade: { kind: 'correct', exact: true }, hints: 1, typed: 'x' },
-        { gap: TREFFEN, grade: { kind: 'alsoUsual', verb: 'fällen' }, hints: 0, typed: 'x' },
+        { gap: TREFFEN, grade: { kind: 'alsoUsual', word: 'fällen' }, hints: 0, typed: 'x' },
         { gap: TREFFEN, grade: { kind: 'skipped' }, hints: 0, typed: '' },
         { gap: TREFFEN, grade: { kind: 'shown' }, hints: 0, typed: 'x' },
     ]), 1);

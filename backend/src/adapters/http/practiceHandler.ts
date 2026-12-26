@@ -1,8 +1,9 @@
 import type { Request, Response } from "express";
+import type { PractisePrepositions } from "../../application/ports/in/PractisePrepositions.ts";
 import type { PractiseVerbs } from "../../application/ports/in/PractiseVerbs.ts";
 
-// GET /api/practice/:word (#137); 404 when the word has no practice.
-export function createPracticeHandler(useCase: PractiseVerbs) {
+// GET /api/practice/:word (#137) and /api/practice/:word/prepositions (#139); 404 when the word has no practice.
+export function createPracticeHandler(useCase: PractiseVerbs | PractisePrepositions) {
   return async (req: Request, res: Response): Promise<void> => {
     const wordParam = req.params.word;
     const word = Array.isArray(wordParam) ? wordParam[0] : wordParam;

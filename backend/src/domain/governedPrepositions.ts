@@ -50,7 +50,7 @@ const GENITIVE_PREPOSITIONS = new Set([
 
 // The case of a one-case preposition is fixed by German grammar, so the
 // corpus's stray rows (parser errors) are ignored.
-const FIXED_CASE: Record<string, "Akkusativ" | "Dativ"> = {
+export const FIXED_CASE: Record<string, "Akkusativ" | "Dativ"> = {
   für: "Akkusativ", um: "Akkusativ", durch: "Akkusativ", gegen: "Akkusativ", ohne: "Akkusativ",
   aus: "Dativ", bei: "Dativ", mit: "Dativ", nach: "Dativ", seit: "Dativ", von: "Dativ",
   zu: "Dativ", außer: "Dativ", gegenüber: "Dativ",

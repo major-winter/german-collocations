@@ -4,11 +4,13 @@ import type { Headword } from "../../application/ports/out/CollocationStore.ts";
 import type { PracticeStore } from "../../application/ports/out/PracticeStore.ts";
 import type { CheckPair } from "../../domain/collocationCheck.ts";
 import type { LabVerbPair } from "../../domain/collocations.ts";
+import type { OblPair } from "../../domain/prepositionCheck.ts";
+import type { PageSide } from "../../domain/verbNounPhrases.ts";
 import { PgCollocationCheckStore } from "./PgCollocationCheckStore.ts";
 import { PgCollocationStore } from "./PgCollocationStore.ts";
 import { resolveHeadword } from "./headword.ts";
 
-// Driven adapter for verb-gap practice (#137). The pairs come from the page's
+// Driven adapter for the gap practices (#137, #139). The pairs come from the page's
 // and the check's own queries, so all three always agree on them.
 export class PgPracticeStore implements PracticeStore {
   #pool: Pool;
@@ -24,12 +26,25 @@ export class PgPracticeStore implements PracticeStore {
     return resolveHeadword(this.#pool, word);
   }
 
-  findPagePairs(noun: string): Promise<LabVerbPair[]> {
-    return this.#page.findLabVerbPairs("noun", noun);
+  findPagePairs(side: PageSide, word: string): Promise<LabVerbPair[]> {
+    return this.#page.findLabVerbPairs(side, word);
   }
 
   findObjectPairs(noun: string): Promise<CheckPair[]> {
     return this.#check.findObjectPairs(noun);
+  }
+
+  // Through the primary key (relation, verb, ...), one range per pair.
+  async findOblPairs(pairs: { verb: string; noun: string }[]): Promise<OblPair[]> {
+    const result = await this.#pool.query<OblPair>(
+      `SELECT p.verb, p.prep, p.noun, p.phrase_noun AS "phraseNoun", p.score, p.pair_freq AS "pairFreq",
+              p.noun_share AS "nounShare", p.pmi, p.phrase_case AS "phraseCase"
+       FROM (SELECT DISTINCT * FROM unnest($1::text[], $2::text[]) AS asked(verb, noun)) asked
+       JOIN lab_verb_pairs p ON p.relation = 'obl' AND p.verb = asked.verb AND p.noun = asked.noun
+       ORDER BY p.score DESC, p.verb, p.noun, p.prep`,
+      [pairs.map((pair) => pair.verb), pairs.map((pair) => pair.noun)],
+    );
+    return result.rows;
   }
 
   async findFormsOfVerbs(verbs: string[]): Promise<Map<string, VerbForms>> {

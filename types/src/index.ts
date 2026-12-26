@@ -76,6 +76,8 @@ export interface VerbNounPairs {
   // Decision #137: true on a noun page whose practice (/ueben/:word) has a round.
   // Optional like forms; the API always sends it.
   practice?: boolean;
+  // Decision #139: true when /ueben/:word/praepositionen has a round, on noun and verb pages.
+  prepositionPractice?: boolean;
 }
 
 // Decision #99: a preposition a verb governs ("warten auf + Akk."); the case is
@@ -279,4 +281,23 @@ export interface VerbGapPractice {
   noun: string;      // the lab noun
   gaps: VerbGap[];   // best pair first; one verb can have several sentences
   verbs: GapVerb[];  // every usual object verb of the noun, best first
+}
+
+// Decision #139: preposition-gap practice for a noun or a verb,
+// GET /api/practice/:word/prepositions. Graded in the browser like #137.
+export interface PrepositionGap {
+  verb: string;         // "stehen", "sich wehren"
+  before: string;
+  answer: string;       // as the sentence writes it: "in", "zur", "Bei"
+  after: string;
+  nounWord: string;
+  phrase: string;       // "in der Kritik stehen", shown with the answer
+  preposition: string;  // the lemma: "zu" for "zur"
+  case: 'Akkusativ' | 'Dativ' | null; // the case `phrase` shows (#108)
+  alsoUsual: string[];  // other prepositions the check calls usual for this verb and noun
+}
+
+export interface PrepositionGapPractice {
+  word: string;         // the lab noun or verb
+  gaps: PrepositionGap[]; // best pair first; one pair can have several sentences
 }

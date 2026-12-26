@@ -18,7 +18,7 @@ export class PractiseVerbsService implements PractiseVerbs {
     if (headword === null || pageSide(headword.pos) !== "noun") return null;
     // The same order as the page (#60), so both are about the same lab noun.
     for (const noun of lookupCandidates(word, headword.lemma?.text ?? null)) {
-      const pagePairs = await this.#store.findPagePairs(noun);
+      const pagePairs = await this.#store.findPagePairs("noun", noun);
       if (pagePairs.length > 0) return this.#practiceOf(noun, pagePairs);
     }
     return null;

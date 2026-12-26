@@ -5,27 +5,21 @@
 
 import type { GapVerb, VerbForms, VerbGap, VerbGapPractice } from "@collocations/types";
 import { MIN_USUAL_PMI } from "./checkEvidence.ts";
-import { SEPARABLE_PARTICLES, isDeterminer, isSubjectError, looksAttributive, prepositionOf, type CheckPair } from "./collocationCheck.ts";
+import { isDeterminer, isSubjectError, looksAttributive, prepositionOf, type CheckPair } from "./collocationCheck.ts";
 import type { LabVerbPair } from "./collocations.ts";
 import { isOwnForm } from "./ownForm.ts";
 import { phraseOf } from "./verbNounPhrases.ts";
+import { endsClauseInParticle, practiceTokens, type Token } from "./practiceSentence.ts";
 import type { PairExample } from "./voice.ts";
 
 /** Fewer different verbs than this make no round. */
 export const MIN_GAP_VERBS = 3;
-/** Four words or fewer are mostly headlines and fragments (#119). */
-const MIN_SENTENCE_WORDS = 5;
-const MAX_SENTENCE_WORDS = 16;
 
 const REFLEXIVE_PREFIX = "sich ";
-const WORD = /[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu;
-const FULL_SENTENCE = /^[\p{Lu}\p{N}„"»].*[.!?]["“«]?$/u;
-const CLAUSE_END = /^\s*(?:[.,;:!?)–"“«]|(?:und|oder|aber|sowie)\s|$)/;
 // After these a regular du-form needs an extra letter or none ("arbeitest",
 // "liest"); no form is better than a misspelled one that counts as right.
 const NO_PLAIN_DU_FORM = /[tdsßzx]t$/;
 
-const EMPTY_BRACKET = /\(\P{L}*\)/u;
 const BROKEN_ICH = /^ich $/i;
 
 // Verbs that never make a good "object + verb" card, found by reading the
@@ -64,30 +58,6 @@ export function inflectedForms(verb: string, forms: VerbForms): string[] {
   return [...new Set(all)];
 }
 
-interface Token {
-  text: string;
-  start: number;
-  end: number;
-}
-
-function tokensIn(sentence: string): Token[] {
-  return [...sentence.matchAll(WORD)].map((match) => ({
-    text: match[0],
-    start: match.index,
-    end: match.index + match[0].length,
-  }));
-}
-
-function hasBalancedQuotes(sentence: string): boolean {
-  const count = (pattern: RegExp) => (sentence.match(pattern) ?? []).length;
-  return count(/["“”„«»]/g) % 2 === 0 && count(/\(/g) === count(/\)/g);
-}
-
-/** "nimmt … an.": the parser may have read a separable verb as its base. */
-function endsClauseInParticle(sentence: string, tokens: Token[]): boolean {
-  return tokens.some((token) => SEPARABLE_PARTICLES.has(token.text) && CLAUSE_END.test(sentence.slice(token.end)));
-}
-
 // "um eine Entscheidung zu treffen": the noun is still the object.
 const INFINITIVE_OPENERS = new Set(["um", "ohne", "statt", "anstatt"]);
 
@@ -108,11 +78,8 @@ const isLowercase = (word: string) => word === word.toLowerCase();
 
 function gapOf(pair: LabVerbPair, example: PairExample, forms: string[]): VerbGap | null {
   const { sentence, verbSurface, nounSurface } = example;
-  if (EMPTY_BRACKET.test(sentence)) return null; // the corpus lost a link or a name here
-  if (!FULL_SENTENCE.test(sentence) || !hasBalancedQuotes(sentence) || !isOwnForm(pair.noun, nounSurface)) return null;
-
-  const tokens = tokensIn(sentence);
-  if (tokens.length < MIN_SENTENCE_WORDS || tokens.length > MAX_SENTENCE_WORDS) return null;
+  const tokens = practiceTokens(sentence);
+  if (tokens === null || !isOwnForm(pair.noun, nounSurface)) return null;
   if (endsClauseInParticle(sentence, tokens)) return null;
 
   // Any second form of the verb would give the answer away or make the gap ambiguous.

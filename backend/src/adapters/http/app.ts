@@ -2,6 +2,7 @@ import express, { type Express, type Request, type RequestHandler } from "expres
 import cors from "cors";
 import type { CheckCollocation } from "../../application/ports/in/CheckCollocation.ts";
 import type { LookupCollocations } from "../../application/ports/in/LookupCollocations.ts";
+import type { PractisePrepositions } from "../../application/ports/in/PractisePrepositions.ts";
 import type { PractiseVerbs } from "../../application/ports/in/PractiseVerbs.ts";
 import type { SearchWords } from "../../application/ports/in/SearchWords.ts";
 import type { SuggestLemmas } from "../../application/ports/in/SuggestLemmas.ts";
@@ -32,8 +33,14 @@ export function createHttpApp(useCases: {
   suggestLemmas: SuggestLemmas;
   checkCollocation: CheckCollocation;
   practiseVerbs: PractiseVerbs;
+  practisePrepositions: PractisePrepositions;
   /** The same use cases without the usage count; without them every request is counted. */
-  uncounted?: { lookupCollocations: LookupCollocations; checkCollocation: CheckCollocation; practiseVerbs: PractiseVerbs };
+  uncounted?: {
+    lookupCollocations: LookupCollocations;
+    checkCollocation: CheckCollocation;
+    practiseVerbs: PractiseVerbs;
+    practisePrepositions: PractisePrepositions;
+  };
 }): Express {
   const { uncounted } = useCases;
   const app = express();
@@ -59,6 +66,13 @@ export function createHttpApp(useCases: {
     bySmokeHeader(
       createPracticeHandler(useCases.practiseVerbs),
       uncounted && createPracticeHandler(uncounted.practiseVerbs),
+    ),
+  );
+  app.get(
+    "/api/practice/:word/prepositions",
+    bySmokeHeader(
+      createPracticeHandler(useCases.practisePrepositions),
+      uncounted && createPracticeHandler(uncounted.practisePrepositions),
     ),
   );
   return app;

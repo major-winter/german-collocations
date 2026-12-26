@@ -438,3 +438,15 @@ test("without a round, on a verb page or without pairs the page has no practice 
   assert.equal((await verbPage.lookup("üben"))?.verbNounPairs?.practice, false);
   assert.equal((await new LookupCollocationsService(fakeStore(), never).lookup("Kritik"))?.verbNounPairs?.practice, false);
 });
+
+test("noun and verb pages say whether they have a preposition practice, asked with their lab word (#139)", async () => {
+  const no = { isAvailable: async () => false };
+  const asked: string[] = [];
+  const yes = { isAvailable: async (word: string) => { asked.push(word); return true; } };
+  const store = fakeStore({ findLabVerbPairs: async (_side, lemma) => (lemma === "Kritiken" ? [] : [KRITIK_UEBEN]) });
+  assert.equal((await new LookupCollocationsService(store, no, yes).lookup("Kritiken"))?.verbNounPairs?.prepositionPractice, true);
+  const verbStore = { ...store, resolveHeadword: async () => ({ lemma: { id: 1, text: "üben" }, pos: "VERB" }) };
+  assert.equal((await new LookupCollocationsService(verbStore, no, yes).lookup("üben"))?.verbNounPairs?.prepositionPractice, true);
+  assert.deepEqual(asked, ["Kritik", "üben"]);
+  assert.equal((await new LookupCollocationsService(store, yes, no).lookup("Kritik"))?.verbNounPairs?.prepositionPractice, false);
+});

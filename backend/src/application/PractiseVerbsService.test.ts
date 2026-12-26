@@ -25,7 +25,7 @@ function memoryStore(): PracticeStore {
       if (word === "schnell") return { lemma: { id: 2, text: "Entscheidung" }, pos: "ADJ" };
       return null;
     },
-    findPagePairs: async (noun) =>
+    findPagePairs: async (_side, noun) =>
       noun !== "Entscheidung" ? [] : verbs.map((verb): LabVerbPair => ({
         relation: "obj", verb, prep: "", noun, phraseNoun: "eine Entscheidung", nounArticle: "die", score: 9, pairFreq: 9,
         examples: [{ sentence: SENTENCES[verb][0], verbSurface: SENTENCES[verb][1], nounSurface: noun }],
@@ -35,6 +35,7 @@ function memoryStore(): PracticeStore {
         verb, noun, phraseNoun: "eine Entscheidung", score: 9, pairFreq: 9, nounShare: null, pmi: null, phraseCase: null,
         subjectScore: null, verbObjectShare: null,
       })),
+    findOblPairs: async () => [],
     findFormsOfVerbs: async (asked) => new Map(asked.map((verb) => [verb, SENTENCES[verb][2]])),
   };
 }
@@ -57,7 +58,7 @@ test("an unknown word, a word that is no noun and a noun without pairs have no p
 });
 
 test("isAvailable says whether practise would give a round, from the page's own pairs", async () => {
-  const pagePairs = await memoryStore().findPagePairs("Entscheidung");
+  const pagePairs = await memoryStore().findPagePairs("noun", "Entscheidung");
   assert.equal(await service.isAvailable("Entscheidung", pagePairs), true);
   assert.equal(await service.isAvailable("Entscheidung", pagePairs.slice(1)), false);
 });
