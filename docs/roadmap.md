@@ -50,8 +50,8 @@ Measured and dropped: adverb + adjective (47 partners on 30 random adjectives).
   Status: `idea`.
 - **B: gap-fill practice on saved object pairs.** Size **L**. Gated by
   A1's measured repeat use. Status: `idea`. Practice without saving, from the
-  word page, came first: verbs `shipped` (#137, #138), prepositions `built`
-  (#139, branch frontend-feature-preposition-gap-practice); their `practice` and
+  word page, came first: verbs `shipped` (#137, #138), prepositions `shipped`
+  (#139); their `practice` and
   `practice_prep` counts are a second signal.
 
 ## Shipped

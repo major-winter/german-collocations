@@ -7985,3 +7985,15 @@ migration. `usage_counts` gets the kind `practice_prep`.
 **Limits.** *nach* and *vor* an event can both make sense, and only the sentence's
 own one is correct. `PracticeRound` takes an `Exercise` (`frontend/src/lib/exercises.tsx`),
 so the next type is a new one of these.
+
+### Follow-up: deployed to production (2026-12-27)
+
+Merge commit `4fe898c`. `backend` and `frontend` were built and restarted (no
+migration, no data change); both started 22:43 UTC on 2026-12-26, after their images
+were built at 22:43:02 and 22:43:31. Checks, all API requests with `X-Smoke-Test: 1`:
+`/` 200; *Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen`
+200; `/api/practice/Entscheidung` 200; the preposition practice of *Kritik* and
+*stehen* 200, of *bestehen* 404, matching the pages' `prepositionPractice`; the
+bundle contains "Welche Präposition fehlt". Both exercises ran in Chromium and
+WebKit, phone and desktop, on the public site. Backend log clean. Rollback target:
+`4700f0d`.
