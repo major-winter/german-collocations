@@ -10,6 +10,10 @@ import { PgCollocationCheckStore } from "./PgCollocationCheckStore.ts";
 import { PgCollocationStore } from "./PgCollocationStore.ts";
 import { resolveHeadword } from "./headword.ts";
 
+// Decision #140: ranks 11-30 hold more parser artefacts than the page may show (#60),
+// but the practice's own sentence rules leave most of them out.
+const PRACTICE_PAIRS_PER_RELATION = 30;
+
 // Driven adapter for the gap practices (#137, #139). The pairs come from the page's
 // and the check's own queries, so all three always agree on them.
 export class PgPracticeStore implements PracticeStore {
@@ -28,6 +32,10 @@ export class PgPracticeStore implements PracticeStore {
 
   findPagePairs(side: PageSide, word: string): Promise<LabVerbPair[]> {
     return this.#page.findLabVerbPairs(side, word);
+  }
+
+  findPracticePairs(side: PageSide, word: string): Promise<LabVerbPair[]> {
+    return this.#page.findLabVerbPairs(side, word, PRACTICE_PAIRS_PER_RELATION);
   }
 
   findObjectPairs(noun: string): Promise<CheckPair[]> {

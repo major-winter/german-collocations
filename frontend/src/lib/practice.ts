@@ -6,6 +6,8 @@ import type { GapVerb, PrepositionGap, VerbGap } from '@collocations/types';
 // not list may still be good German (#123).
 
 export const ROUND_SIZE = 5;
+// Decision #140: "stehen" has "in" in 8 of 18 phrases; they would end up as a round of their own.
+const MAX_SAME_ANSWER = 3;
 
 /** What the round needs of a gap, whatever word is missing. */
 export interface PracticeGap {
@@ -87,7 +89,8 @@ function shuffled<Item>(items: Item[], random: () => number): Item[] {
  * Up to ROUND_SIZE gaps with different phrases, in random order. Phrases not
  * asked yet come first, and a phrase's sentences not shown yet before the
  * others. Among equals, the round takes the answer it has least (`answerOf`),
- * so a verb with mostly "aus" still asks for another preposition.
+ * so a verb with mostly "aus" still asks for another preposition. An answer comes
+ * more than MAX_SAME_ANSWER times only when nothing else is left.
  */
 export function drawRound<Gap extends PracticeGap>(
     gaps: Gap[],
@@ -104,9 +107,10 @@ export function drawRound<Gap extends PracticeGap>(
     const left = shuffled([...byPhrase.values()], random);
     const chosen: Gap[] = [];
     const timesAsked = (gap: Gap) => chosen.filter((other) => answerOf(other) === answerOf(gap)).length;
+    const isWornOut = (gap: Gap) => Number(timesAsked(gap) >= MAX_SAME_ANSWER);
     while (chosen.length < ROUND_SIZE && left.length > 0) {
         const best = left.reduce((first, second) =>
-            (rank(second) - rank(first) || timesAsked(second) - timesAsked(first)) < 0 ? second : first);
+            (isWornOut(second) - isWornOut(first) || rank(second) - rank(first) || timesAsked(second) - timesAsked(first)) < 0 ? second : first);
         chosen.push(best);
         left.splice(left.indexOf(best), 1);
     }
@@ -118,10 +122,11 @@ const INSEPARABLE_PREFIX = /^(?:be|emp|ent|er|ge|miss|ver|zer|über|unter|wider|
 
 /**
  * Decision #138: the start of the infinitive every gap shows: its first letter,
- * and after an inseparable prefix the first one of the stem ("beg", "vert").
+ * and after an inseparable prefix or a separable particle (#140) the first one
+ * of the stem ("beg", "vert", "ausü").
  */
-export function infinitiveStart(verb: string): string {
-    const prefix = verb.match(INSEPARABLE_PREFIX)?.[0] ?? '';
+export function infinitiveStart(verb: string, particle: string | null = null): string {
+    const prefix = particle ?? verb.match(INSEPARABLE_PREFIX)?.[0] ?? '';
     return verb.slice(0, prefix.length + 1);
 }
 

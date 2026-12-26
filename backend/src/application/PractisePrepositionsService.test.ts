@@ -25,8 +25,8 @@ const VERB_PAGE = [
   pair("sorgen", "mit", "Mut", "Der Rat sorgt sich mit Mut.", "sorgt"),
 ];
 
-/** In-memory store with one noun page and one verb page; counts its pair queries. */
-function memoryStore() {
+/** In-memory store with one noun page and one verb page, whose pages are one pair short (#140); counts its pair queries. */
+function memoryStore(nounPairs = NOUN_PAGE) {
   const queries: string[] = [];
   const store: PracticeStore = {
     resolveHeadword: async (word) => {
@@ -35,7 +35,8 @@ function memoryStore() {
       if (word === "schnell") return { lemma: { id: 3, text: "Kritik" }, pos: "ADJ" };
       return null;
     },
-    findPagePairs: async (side, word) => (side === "noun" && word === "Kritik" ? NOUN_PAGE : side === "verb" && word === "sorgen" ? VERB_PAGE : []),
+    findPagePairs: async (side, word) => (await store.findPracticePairs(side, word)).slice(0, 2),
+    findPracticePairs: async (side, word) => (side === "noun" && word === "Kritik" ? nounPairs : side === "verb" && word === "sorgen" ? VERB_PAGE : []),
     findObjectPairs: async () => assert.fail("the object pairs are the verb practice's"),
     findOblPairs: async (asked) => {
       queries.push("oblPairs");
@@ -64,10 +65,10 @@ test("an unknown word and a word that is neither noun nor verb have no practice"
   assert.equal(await service.practise("schnell"), null);
 });
 
-test("isAvailable judges the page's own pairs, without a query when they are too few", async () => {
-  const { store, queries } = memoryStore();
-  const available = new PractisePrepositionsService(store);
-  assert.equal(await available.isAvailable("Kritik", NOUN_PAGE.slice(1)), false);
+test("isAvailable judges the practice's own pairs, without another query when they are too few", async () => {
+  const { store, queries } = memoryStore(NOUN_PAGE.slice(1));
+  assert.equal(await new PractisePrepositionsService(store).isAvailable("noun", "Kritik"), false);
   assert.deepEqual(queries, []);
-  assert.equal(await available.isAvailable("Kritik", NOUN_PAGE), true);
+  assert.equal(await service.isAvailable("noun", "Kritik"), true);
+  assert.equal(await service.isAvailable("verb", "sorgen"), true);
 });

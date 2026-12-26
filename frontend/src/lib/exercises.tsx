@@ -26,7 +26,7 @@ export function verbExercise({ noun, verbs }: VerbGapPractice): Exercise<VerbGap
         inputLabel: 'Das fehlende Verb',
         placeholder: 'Verb eingeben',
         grade: (typed, gap) => gradeVerb(typed, gap, verbs),
-        clue: (gap, hinted) => [{ label: 'Grundform', text: hinted ? gap.verb : `${infinitiveStart(gap.verb)}…` }],
+        clue: (gap, hinted) => [{ label: 'Grundform', text: hinted ? gap.verb : `${infinitiveStart(gap.verb, gap.particle)}…` }],
         alsoUsualNote: (_gap, word) => <><i>{word}</i> passt auch zu <i>{noun}</i>.</>,
         otherFormNote: (gap) => <>Das Verb stimmt. In diesem Satz hat es die Form <i>{gap.answer}</i>.</>,
     };

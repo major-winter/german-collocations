@@ -52,6 +52,20 @@ test("the noun page offers the practice exactly when there is one", async () => 
   assert.equal(await practice.practise("Entscheidung"), null);
 });
 
+test("the practice reads 30 pairs per relation, the page 10 (#140)", async () => {
+  // Ten better pairs without a sentence push the three verbs off the page.
+  for (let rank = 0; rank < 10; rank++) await seed.labPair(`verb${rank}en`, "Entscheidung", { score: 2000 - rank });
+  const page = (await pages.lookup("Entscheidung"))?.verbNounPairs;
+  assert.equal(page?.pairs.filter((pair) => pair.relation === "obj").length, 10);
+  assert.ok(!page?.pairs.some((pair) => pair.phrase.includes("treffen")));
+  assert.equal(page?.practice, true);
+  assert.deepEqual((await practice.practise("Entscheidung"))?.gaps.map((gap) => gap.verb), ["treffen", "fällen", "prüfen"]);
+
+  for (let rank = 0; rank < 20; rank++) await seed.labPair(`fernverb${rank}en`, "Entscheidung", { score: 1500 - rank });
+  assert.equal(await practice.practise("Entscheidung"), null);
+  assert.equal((await pages.lookup("Entscheidung"))?.verbNounPairs?.practice, false);
+});
+
 // Decision #139: the same verbs' prepositional pairs with "Kritik".
 async function seedKritik() {
   await seed.word("Kritik", { pos: "NOUN" });
