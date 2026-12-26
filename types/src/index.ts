@@ -73,6 +73,9 @@ export interface VerbNounPairs {
   // Verb side only (#94); null on a noun page or when unknown. Optional in the
   // type so frontend fixtures written before #94 still compile; the API always sends it.
   forms?: VerbForms | null;
+  // Decision #137: true on a noun page whose practice (/ueben/:word) has a round.
+  // Optional like forms; the API always sends it.
+  practice?: boolean;
 }
 
 // Decision #99: a preposition a verb governs ("warten auf + Akk."); the case is
@@ -254,3 +257,26 @@ export type CollocationCheck =
       formCorrection: CheckFormCorrection | null; // #124
       suggestions: CheckPhrase[];
     };
+
+// Decision #137: verb-gap practice for a noun, GET /api/practice/:word. The
+// sentence is before + answer + after. Graded in the browser, so a typed
+// answer never leaves it.
+export interface VerbGap {
+  verb: string;      // the infinitive asked for ("treffen"), one of the practice's `verbs`
+  before: string;
+  answer: string;    // the verb as the sentence writes it ("getroffen")
+  after: string;
+  nounWord: string;  // the noun as the sentence writes it, for highlighting
+  phrase: string;    // "eine Entscheidung treffen", shown with the answer
+}
+
+export interface GapVerb {
+  verb: string;
+  forms: string[];   // the infinitive and its one-word forms
+}
+
+export interface VerbGapPractice {
+  noun: string;      // the lab noun
+  gaps: VerbGap[];   // best pair first; one verb can have several sentences
+  verbs: GapVerb[];  // every usual object verb of the noun, best first
+}

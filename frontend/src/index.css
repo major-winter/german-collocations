@@ -37,6 +37,8 @@
   --color-field-border: var(--field-border);
   --color-ring: var(--ring);
   --color-signal: var(--signal);
+  --color-correct: var(--correct);
+  --color-incorrect: var(--incorrect);
   --color-rule: var(--rule);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
@@ -86,6 +88,9 @@
   --accent: oklch(0.93 0.01 90);
   --accent-foreground: oklch(0.16 0.02 260);
   --signal: oklch(0.55 0.2 33);
+  /* Practice answers only (#137), always with an icon and a word. */
+  --correct: oklch(0.48 0.13 150);
+  --incorrect: oklch(0.5 0.2 25);
   --rule: oklch(0.16 0.02 260 / 0.25);
   --destructive: oklch(0.577 0.245 27.325);
   --border: var(--rule);
@@ -130,6 +135,8 @@
   --accent: oklch(0.29 0.045 262);
   --accent-foreground: oklch(0.95 0.012 85);
   --signal: oklch(0.78 0.15 45);
+  --correct: oklch(0.8 0.15 150);
+  --incorrect: oklch(0.74 0.16 22);
   --rule: oklch(0.95 0.012 85 / 0.28);
   --destructive: oklch(0.704 0.191 22.216);
   --border: var(--rule);

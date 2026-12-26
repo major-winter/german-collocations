@@ -2,11 +2,13 @@ import express, { type Express, type Request, type RequestHandler } from "expres
 import cors from "cors";
 import type { CheckCollocation } from "../../application/ports/in/CheckCollocation.ts";
 import type { LookupCollocations } from "../../application/ports/in/LookupCollocations.ts";
+import type { PractiseVerbs } from "../../application/ports/in/PractiseVerbs.ts";
 import type { SearchWords } from "../../application/ports/in/SearchWords.ts";
 import type { SuggestLemmas } from "../../application/ports/in/SuggestLemmas.ts";
 import { createSuggestHandler } from "./suggestHandler.ts";
 import { createCheckHandler } from "./checkHandler.ts";
 import { createCollocationsHandler } from "./collocationsHandler.ts";
+import { createPracticeHandler } from "./practiceHandler.ts";
 import { createSearchHandler } from "./searchHandler.ts";
 
 /**
@@ -29,8 +31,9 @@ export function createHttpApp(useCases: {
   searchWords: SearchWords;
   suggestLemmas: SuggestLemmas;
   checkCollocation: CheckCollocation;
+  practiseVerbs: PractiseVerbs;
   /** The same use cases without the usage count; without them every request is counted. */
-  uncounted?: { lookupCollocations: LookupCollocations; checkCollocation: CheckCollocation };
+  uncounted?: { lookupCollocations: LookupCollocations; checkCollocation: CheckCollocation; practiseVerbs: PractiseVerbs };
 }): Express {
   const { uncounted } = useCases;
   const app = express();
@@ -49,6 +52,13 @@ export function createHttpApp(useCases: {
     bySmokeHeader(
       createCheckHandler(useCases.checkCollocation),
       uncounted && createCheckHandler(uncounted.checkCollocation),
+    ),
+  );
+  app.get(
+    "/api/practice/:word",
+    bySmokeHeader(
+      createPracticeHandler(useCases.practiseVerbs),
+      uncounted && createPracticeHandler(uncounted.practiseVerbs),
     ),
   );
   return app;

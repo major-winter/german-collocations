@@ -1,7 +1,7 @@
 import type { AdjectiveForms, AdverbVerbPairs, CollocationResponse, GovernedPreposition, NounCompound, NounDeclension, NounForms, ParticleVerbFamily, VerbForms, VerbNounPairs } from "@collocations/types";
 import { governedPrepositions } from "../domain/governedPrepositions.ts";
 import { toAdverbVerbPairs, withoutAdverbDuplicates } from "../domain/adverbVerbs.ts";
-import { mergeSections, toVerbNounPairs } from "../domain/collocations.ts";
+import { mergeSections, toVerbNounPairs, type LabVerbPair } from "../domain/collocations.ts";
 import { lookupCandidates, pageSide, type PageSide } from "../domain/verbNounPhrases.ts";
 import type { CollocationStore } from "./ports/out/CollocationStore.ts";
 import type { LookupCollocations } from "./ports/in/LookupCollocations.ts";
@@ -16,10 +16,18 @@ export const MIN_ADVERB_SCORE = 30;
 // Decision #130: like the compounds (#104), 12 show and the rest fold.
 export const PARTICLE_VERB_LIMIT = 24;
 
+/** Decision #137: whether a noun page can offer a practice, judged from the pairs it just read. */
+export interface PracticeAvailability {
+  isAvailable(noun: string, pagePairs: LabVerbPair[]): Promise<boolean>;
+}
+const NO_PRACTICE: PracticeAvailability = { isAvailable: async () => false };
+
 export class LookupCollocationsService implements LookupCollocations {
   #store: CollocationStore;
-  constructor(store: CollocationStore) {
+  #practice: PracticeAvailability;
+  constructor(store: CollocationStore, practice: PracticeAvailability = NO_PRACTICE) {
     this.#store = store;
+    this.#practice = practice;
   }
 
   async lookup(word: string): Promise<CollocationResponse | null> {
@@ -150,11 +158,12 @@ export class LookupCollocationsService implements LookupCollocations {
         // On a noun page every pair's noun is the headword (#69).
         const article = side === "noun" ? pairs[0].nounArticle : null;
         const forms = await this.#findForms(side, candidate);
-        return { side, lemma: candidate, article, pairs: toVerbNounPairs(pairs, side), forms };
+        const practice = side === "noun" && (await this.#practice.isAvailable(candidate, pairs));
+        return { side, lemma: candidate, article, pairs: toVerbNounPairs(pairs, side), forms, practice };
       }
     }
     const lemma = candidates[candidates.length - 1];
-    return { side, lemma, article: null, pairs: [], forms: await this.#findForms(side, lemma) };
+    return { side, lemma, article: null, pairs: [], forms: await this.#findForms(side, lemma), practice: false };
   }
 
   // Decision #94: only a verb page has forms; keyed without "sich ".

@@ -411,3 +411,30 @@ test("a verb without a family has null, and other pages never ask (#130)", async
     assert.equal(result?.particleVerbs, null);
   }
 });
+
+const KRITIK_UEBEN: LabVerbPair = {
+  relation: "obj", verb: "üben", prep: "", noun: "Kritik", phraseNoun: "Kritik", nounArticle: "die",
+  score: 1, pairFreq: 2, examples: [],
+};
+
+test("a noun page says that it has a practice, asked with its lab noun and pairs (#137)", async () => {
+  const asked: [string, LabVerbPair[]][] = [];
+  const service = new LookupCollocationsService(
+    fakeStore({ findLabVerbPairs: async (_side, lemma) => (lemma === "Kritik" ? [KRITIK_UEBEN] : []) }),
+    { isAvailable: async (noun, pagePairs) => { asked.push([noun, pagePairs]); return true; } },
+  );
+  assert.equal((await service.lookup("Kritiken"))?.verbNounPairs?.practice, true);
+  assert.deepEqual(asked, [["Kritik", [KRITIK_UEBEN]]]);
+});
+
+test("without a round, on a verb page or without pairs the page has no practice (#137)", async () => {
+  const withPair = fakeStore({ findLabVerbPairs: async () => [KRITIK_UEBEN] });
+  const none = new LookupCollocationsService(withPair, { isAvailable: async () => false });
+  assert.equal((await none.lookup("Kritik"))?.verbNounPairs?.practice, false);
+  const never = { isAvailable: () => assert.fail("asked") };
+  const verbPage = new LookupCollocationsService(
+    { ...withPair, resolveHeadword: async () => ({ lemma: { id: 1, text: "üben" }, pos: "VERB" }) }, never,
+  );
+  assert.equal((await verbPage.lookup("üben"))?.verbNounPairs?.practice, false);
+  assert.equal((await new LookupCollocationsService(fakeStore(), never).lookup("Kritik"))?.verbNounPairs?.practice, false);
+});

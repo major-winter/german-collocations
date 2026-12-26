@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CollocationCheck, CollocationResponse } from "@collocations/types";
 import type { UsageCounter, UsageKind } from "./ports/out/UsageCounter.ts";
-import { CountingCheckCollocation, CountingLookupCollocations } from "./CountingUseCases.ts";
+import { CountingCheckCollocation, CountingLookupCollocations, CountingPractiseVerbs } from "./CountingUseCases.ts";
 
 function recorder(behaviour: "ok" | "reject" | "hang" = "ok") {
   const kinds: UsageKind[] = [];
@@ -84,4 +84,13 @@ test("a dative check is counted as check, like the object check (#107)", async (
   const dative = { parsed: true, relation: "dat" } as unknown as CollocationCheck;
   await new CountingCheckCollocation({ check: async () => dative }, counter, quiet).check("der Frage nachgehen");
   assert.deepEqual(kinds, ["check"]);
+});
+
+test("an opened practice is counted once as practice; a word without one is not (#137)", async () => {
+  const { counter, kinds } = recorder();
+  const practice = { noun: "Frage", gaps: [], verbs: [] };
+  const practise = new CountingPractiseVerbs({ practise: async (word) => (word === "Frage" ? practice : null) }, counter, quiet);
+  assert.equal(await practise.practise("Frage"), practice);
+  assert.equal(await practise.practise("Rolle"), null);
+  assert.deepEqual(kinds, ["practice"]);
 });

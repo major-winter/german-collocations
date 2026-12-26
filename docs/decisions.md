@@ -111,6 +111,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#133](#133) Production builds the backend from `backend/Dockerfile.prod` (R4 of the 2026-11-27 architecture review)
 - [#134](#134) Backups: hand-made lab tables in git, production `usage_counts` dumped daily and pulled to the laptop (R3)
 - [#135](#135) The adjective check shows its pairs in the nominative singular, built from the noun's gender (amends #74)
+- [#137](#137) Verb-gap practice on noun pages, without saving, before the saved list (amends #71)
 
 ---
 
@@ -7832,3 +7833,55 @@ Mann* (suggesting *junger Mann*), *offene Frage* (suggesting *wichtige Frage*,
 *große Frage*) matched in the nominative singular, *schwerer Regen* suggests
 *starker*, *leichter*, *strömender Regen*, *erste Hilfe* matched as *Erste
 Hilfe*. Backend log clean. Rollback target: `00669f7`.
+
+## 137. Verb-gap practice on noun pages, without saving, before the saved list (amends #71)
+
+2026-12-27. Branch `frontend-feature-verb-gap-practice`. (#136 is on
+`backend-feature-idiomatic-example-ranking`.) #71 put practice after a saved list
+and its measured use. The user chose to build the drill first: it needs no
+storage, no consent and no account, and it measures interest in practice directly.
+The saved list and spaced reviews stay gated as in #71.
+
+**What.** A noun page with enough material links to `/ueben/:word`: five of the
+noun's own example sentences, each with another verb blanked. The learner types
+the verb. Two hints on request (first letter, infinitive), or the solution. The
+end lists the five phrases; "Noch eine Runde" takes other verbs and sentences first.
+
+**Grading, in the browser** (`frontend/src/lib/practice.ts`), as #71 designed:
+any form of the pair's verb is correct; another verb the check calls usual with
+the noun is "auch üblich"; anything else is "Leider nicht", with the sentence's
+own verb and never "falsch", since an unlisted verb may be good German (#123).
+A green check or a red cross marks the answer, in the feedback and in the summary
+(asked for by the user; the only two colours besides `--signal`, always with a
+word). The verb filled in is green, since `--signal` next to a cross reads as wrong. *ae/oe/ue/ss* count as
+umlauts and ß. Typed answers never reach the server.
+
+**Which sentences** (`backend/src/domain/verbGap.ts`). Only object pairs the page
+shows and the check calls usual (not a subject error, PMI >= 1), from the up to
+three stored examples. The blanked word must be a form derived from the verb's
+`verb_forms` row (#94); this alone drops most lemma errors (*gewährten* under
+*währen*, *siehe*). No separable or reflexive verbs. A sentence has 5 to 16 words,
+is a full sentence, and has the noun once and one form of the verb. Left out: a
+clause ending in a particle, a noun inside a prepositional phrase (*um Verständnis
+bitten*), empty brackets. A noun needs 3 different verbs, else there is no link.
+
+**Found by reading the cards.** Verbs with the perfect in *sein* were nearly all
+misread subjects (*ein Motorradfahrer ist gestorben*), so none is asked; that costs
+*einen Weg gehen*. `NEVER_ASKED` lists 20 more: another verb's form (*gehören*
+for *hören*, *missen* for *messen*) or no object (*zwei Punkte vorn liegen*).
+
+**Numbers (dev).** 1,482 of 7,957 object nouns have a practice, 460 of them with
+5 or more verbs, 14,967 sentences. *Rolle* and *Hilfe* have none: too few verbs.
+In a random 100 read before the prepositional rule, about 3 were broken or
+misread; the rule removed 156 sentences, some of them good.
+Building one takes about 1 ms, and the noun page is not measurably
+slower (*Zeit* 24 ms, *Jahr* 62 ms before and after).
+
+**API.** `GET /api/practice/:word` (404 without a round); `verbNounPairs.practice`
+says whether the noun page shows the link. No migration, no new table.
+`usage_counts` gets the kind `practice`, one per opened practice page; `check` is
+untouched, so the #71 baseline stays comparable. The Datenschutz page names both.
+
+**Limits.** Some corpus sentences are clumsy or broken in ways no rule sees. A
+gap often allows several verbs, which is why other usual verbs are not wrong.
+Prepositional pairs and case are the next exercise types.

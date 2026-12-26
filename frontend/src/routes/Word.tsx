@@ -284,6 +284,15 @@ function WordPage({
                         </span>
                     </p>
                 )}
+                {/* Decision #137: only where a round exists. */}
+                {data.verbNounPairs?.practice && (
+                    <Link
+                        to={`/ueben/${encodeURIComponent(data.word)}`}
+                        className="mt-2 inline-flex min-h-11 items-center text-[17px] underline decoration-signal decoration-2 underline-offset-4"
+                    >
+                        Verben zu „{data.word}“ üben
+                    </Link>
+                )}
             </div>
             <JumpStrip groups={page.groups} />
             {/* Decisions #70, #74, #76: "Passt das zusammen?" on noun pages, for verbs, adjectives and prepositional verbs. */}
