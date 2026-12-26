@@ -112,6 +112,7 @@ Decisions #1-32 predate this file and are not in this repository.
 - [#134](#134) Backups: hand-made lab tables in git, production `usage_counts` dumped daily and pulled to the laptop (R3)
 - [#135](#135) The adjective check shows its pairs in the nominative singular, built from the noun's gender (amends #74)
 - [#137](#137) Verb-gap practice on noun pages, without saving, before the saved list (amends #71)
+- [#138](#138) Every practice gap shows the start of its infinitive; one hint instead of two (amends #137)
 
 ---
 
@@ -7897,3 +7898,29 @@ machen` 200; `/api/practice/Entscheidung` 200 with 15 sentences and 48 verbs, as
 on dev; `/api/practice/Rolle` 404; the bundle contains "Welches Verb fehlt". A
 whole round ran in Chromium and WebKit, phone and desktop, on the public site.
 Backend log clean. Rollback target: `88bc1b5`.
+
+## 138. Every practice gap shows the start of its infinitive; one hint instead of two (amends #137)
+
+2026-12-27. Branch `frontend-feature-practice-start-hint`. The user found the gaps
+hard to guess, and asked for a hint, but not too much of one.
+
+**Measured** on all 14,967 dev sentences: how many of the noun's usual verbs still
+fit what the learner sees (meaning not considered).
+
+| Shown | Median | Mean | One verb fits | At most three |
+|---|---|---|---|---|
+| nothing (#137) | 12 | 16.2 | 0 % | 8 % |
+| first letter of the written form | 2 | 3.0 | 38 % | 73 % |
+| first letter of the infinitive | 2 | 2.4 | 45 % | 81 % |
+| infinitive up to the first letter of the stem | 1 | 1.4 | 77 % | 96 % |
+
+**Decision.** Each gap shows "Grundform: t…" from the start, and after an
+inseparable prefix one letter more (*beg…*, *vert…*). The infinitive, not the
+written form: *getroffen, gefällt, gestellt* all start with *g*. "Tipp" completes
+the infinitive and is now the only hint, since the old first one (the first letter
+of the written form) says less than what is shown. The shown start is free:
+"gewusst" still means correct without "Tipp". Grading is unchanged, so another
+usual verb is still "auch üblich" even when it does not fit the start.
+
+**Also: "Überspringen".** A sentence can be left without an answer and without its
+solution. The summary lists its phrase as "übersprungen", which is not "gewusst".

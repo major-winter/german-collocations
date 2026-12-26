@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { GapVerb, VerbGap } from '@collocations/types';
-import { ROUND_SIZE, drawRound, firstLetterHint, gradeAnswer, knownCount } from './practice.ts';
+import { ROUND_SIZE, drawRound, gradeAnswer, infinitiveStart, knownCount } from './practice.ts';
 
 function gap(verb: string, answer: string, before = 'Der Rat hat eine Entscheidung '): VerbGap {
     return { verb, before, answer, after: '.', nounWord: 'Entscheidung', phrase: `eine Entscheidung ${verb}` };
@@ -78,9 +78,20 @@ test('when every sentence was shown, a round still comes', () => {
     assert.equal(drawRound(POOL, new Set(POOL), Math.random).length, ROUND_SIZE);
 });
 
-test('the first hint is the first letter of the written form, in lower case', () => {
-    assert.equal(firstLetterHint(TREFFEN), 'g');
-    assert.equal(firstLetterHint(gap('äußern', 'Äußert')), 'ä');
+test('a sentence shows the first letter of the infinitive, not of the written form', () => {
+    assert.equal(infinitiveStart('treffen'), 't');
+    assert.equal(infinitiveStart('äußern'), 'ä');
+});
+
+test('after an inseparable prefix it shows one letter more, since "b" or "v" says little', () => {
+    assert.equal(infinitiveStart('begründen'), 'beg');
+    assert.equal(infinitiveStart('vertagen'), 'vert');
+    assert.equal(infinitiveStart('unterschreiben'), 'unters');
+    assert.equal(infinitiveStart('überprüfen'), 'überp');
+});
+
+test('a verb that only looks prefixed shows one letter', () => {
+    for (const verb of ['geben', 'ernten', 'beten', 'erben']) assert.equal(infinitiveStart(verb), verb[0], verb);
 });
 
 test('only a correct answer without a hint counts as known', () => {
@@ -88,6 +99,7 @@ test('only a correct answer without a hint counts as known', () => {
         { gap: TREFFEN, grade: { kind: 'correct', exact: false }, hints: 0, typed: 'x' },
         { gap: TREFFEN, grade: { kind: 'correct', exact: true }, hints: 1, typed: 'x' },
         { gap: TREFFEN, grade: { kind: 'alsoUsual', verb: 'fällen' }, hints: 0, typed: 'x' },
+        { gap: TREFFEN, grade: { kind: 'skipped' }, hints: 0, typed: '' },
         { gap: TREFFEN, grade: { kind: 'shown' }, hints: 0, typed: 'x' },
     ]), 1);
 });

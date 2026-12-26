@@ -1,15 +1,14 @@
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { Check, EqualApproximately, Eye, X } from 'lucide-react';
+import { Check, EqualApproximately, Eye, SkipForward, X } from 'lucide-react';
 import type { GapVerb, VerbGap } from '@collocations/types';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { HIGHLIGHT } from '@/lib/highlight.tsx';
 import { cn } from '@/lib/utils';
-import { firstLetterHint, gradeAnswer, knownCount, type GapResult } from '@/lib/practice.ts';
+import { gradeAnswer, infinitiveStart, knownCount, type GapResult } from '@/lib/practice.ts';
 
 const ACTION = 'h-11 px-5 text-base';
 const QUIET = 'min-h-11 text-[15px] text-muted-foreground underline underline-offset-4 hover:text-foreground';
-const MAX_HINTS = 2; // the first letter, then the infinitive
 
 /** The noun in signal italic, like in every example sentence (#103). */
 function WithNoun({ text, noun }: { text: string; noun: string }) {
@@ -38,13 +37,14 @@ function GapSentence({ gap, solved }: { gap: VerbGap; solved: boolean }) {
 
 type Outcome = GapResult['grade']['kind'];
 
-// Green check, red cross; neutral for a verb that is usual too and for the
-// solution. The words beside it say the same, so colour is never the only cue.
+// Green check, red cross; neutral for a verb that is usual too, the solution
+// and a skipped sentence. The words beside it say the same, so colour is never the only cue.
 const MARKS = {
     correct: { Icon: Check, circle: 'bg-correct', text: 'text-correct' },
     other: { Icon: X, circle: 'bg-incorrect', text: 'text-incorrect' },
     alsoUsual: { Icon: EqualApproximately, circle: 'bg-muted-foreground', text: 'text-foreground' },
     shown: { Icon: Eye, circle: 'bg-muted-foreground', text: 'text-foreground' },
+    skipped: { Icon: SkipForward, circle: 'bg-muted-foreground', text: 'text-foreground' },
 } satisfies Record<Outcome, unknown>;
 
 function Mark({ outcome, small = false }: { outcome: Outcome; small?: boolean }) {
@@ -95,6 +95,7 @@ function Feedback({ result, noun }: { result: GapResult; noun: string }) {
 function outcomeLabel({ grade, hints }: GapResult): string {
     if (grade.kind === 'correct') return hints === 0 ? 'gewusst' : 'mit Tipp';
     if (grade.kind === 'alsoUsual') return 'anderes übliches Verb';
+    if (grade.kind === 'skipped') return 'übersprungen';
     return 'noch üben';
 }
 
@@ -148,9 +149,15 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
     if (position >= gaps.length) return <Summary results={results} onNextRound={onNextRound} />;
     const gap = gaps[position];
 
-    function finish(grade: GapResult['grade']) {
+    function finish(grade: Exclude<GapResult['grade'], { kind: 'skipped' }>) {
         setResults([...results, { gap, grade, hints, typed: grade.kind === 'shown' ? '' : typed.trim() }]);
         setSolved(true);
+    }
+
+    // Straight to the next sentence; the summary still lists this one's phrase.
+    function skip() {
+        setResults([...results, { gap, grade: { kind: 'skipped' }, hints, typed: '' }]);
+        goOn();
     }
 
     function submit(event: FormEvent) {
@@ -158,6 +165,12 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
         const grade = gradeAnswer(typed, gap, verbs);
         if (grade) finish(grade);
         else input.current?.focus();
+    }
+
+    // The button goes away with its one use, so the focus moves on to the field.
+    function showInfinitive() {
+        setHints(1);
+        input.current?.focus();
     }
 
     function goOn() {
@@ -175,6 +188,13 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
         <section className="pad mt-5" aria-label="Übung">
             <p className="mb-3 text-[15px] text-muted-foreground">Satz {position + 1} von {gaps.length}</p>
             <GapSentence gap={gap} solved={solved} />
+            {/* Decision #138: always the infinitive's start; "Tipp" completes it. Live, so its change is heard. */}
+            {!solved && (
+                <p id="practice-infinitive" aria-live="polite" className="text-[17px] leading-snug">
+                    <span className="text-muted-foreground">Grundform: </span>
+                    <span lang="de" className="font-semibold">{hints > 0 ? gap.verb : `${infinitiveStart(gap.verb)}…`}</span>
+                </p>
+            )}
             {!solved && (
                 <form onSubmit={submit} onKeyDown={ignoreRepeat} className="mt-4 flex flex-wrap items-center gap-3">
                     <Input
@@ -182,6 +202,7 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
                         value={typed}
                         onChange={(event) => setTyped(event.target.value)}
                         aria-label="Das fehlende Verb"
+                        aria-describedby="practice-infinitive"
                         placeholder="Verb eingeben"
                         lang="de"
                         autoComplete="off"
@@ -194,21 +215,9 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
                     <Button type="submit" className={ACTION}>Prüfen</Button>
                 </form>
             )}
-            {/* Always mounted, so a screen reader hears each hint and result. */}
+            {/* Always mounted, so a screen reader hears each result. */}
             <div role="status" aria-live="polite" className="mt-4">
-                {solved ? (
-                    <Feedback result={results[position]} noun={noun} />
-                ) : (
-                    hints > 0 && (
-                        <p className="text-[15px] leading-snug">
-                            {hints === 1 ? (
-                                <>Das Wort beginnt mit <i>{firstLetterHint(gap)}</i>.</>
-                            ) : (
-                                <>Die Grundform ist <i>{gap.verb}</i>.</>
-                            )}
-                        </p>
-                    )
-                )}
+                {solved && <Feedback result={results[position]} noun={noun} />}
             </div>
             {solved ? (
                 <Button ref={next} className={`${ACTION} mt-4`} onClick={goOn} onKeyDown={ignoreRepeat}>
@@ -216,12 +225,11 @@ export function PracticeRound({ gaps, noun, verbs, focusOnStart, onNextRound }: 
                 </Button>
             ) : (
                 <div className="mt-2 flex flex-wrap gap-x-6">
-                    {hints < MAX_HINTS && (
-                        <button type="button" className={QUIET} onClick={() => setHints(hints + 1)}>
-                            {hints === 0 ? 'Tipp' : 'Noch ein Tipp'}
-                        </button>
+                    {hints === 0 && (
+                        <button type="button" className={QUIET} onClick={showInfinitive}>Tipp</button>
                     )}
                     <button type="button" className={QUIET} onClick={() => finish({ kind: 'shown' })}>Lösung zeigen</button>
+                    <button type="button" className={QUIET} onClick={skip}>Überspringen</button>
                 </div>
             )}
         </section>
