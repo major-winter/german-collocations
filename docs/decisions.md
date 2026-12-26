@@ -7924,3 +7924,13 @@ usual verb is still "auch üblich" even when it does not fit the start.
 
 **Also: "Überspringen".** A sentence can be left without an answer and without its
 solution. The summary lists its phrase as "übersprungen", which is not "gewusst".
+
+### Follow-up: deployed to production (2026-12-27)
+
+Merge commit `4700f0d`. Only `frontend` was built and restarted (no backend,
+migration or data change); started 17:23:14 UTC on 2026-12-26, after its image was
+built at 17:23:13. Checks, all API requests with `X-Smoke-Test: 1`: `/` 200;
+*Entscheidung* 200 with `treffen`; `zzzqqq` 404; `/api/check?q=Sport machen` 200;
+`/api/practice/Entscheidung` 200; the bundle contains "Grundform: " and
+"Überspringen". Two rounds, one of them all skipped, ran in Chromium and WebKit,
+phone and desktop, on the public site. Backend log clean. Rollback target: `c50baff`.
