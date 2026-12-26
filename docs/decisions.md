@@ -7885,3 +7885,15 @@ untouched, so the #71 baseline stays comparable. The Datenschutz page names both
 **Limits.** Some corpus sentences are clumsy or broken in ways no rule sees. A
 gap often allows several verbs, which is why other usual verbs are not wrong.
 Prepositional pairs and case are the next exercise types.
+
+### Follow-up: deployed to production (2026-12-27)
+
+Merge commit `c50baff`. `backend` and `frontend` were built and restarted (no
+migration, no data change); both started 17:09:05 UTC on 2026-12-26, after their
+images were built at 17:06:48 and 17:08:41. Checks, all API requests with
+`X-Smoke-Test: 1`: `/` 200; *Entscheidung* 200 with `treffen` and
+`practice: true`; *Rolle* `practice: false`; `zzzqqq` 404; `/api/check?q=Sport
+machen` 200; `/api/practice/Entscheidung` 200 with 15 sentences and 48 verbs, as
+on dev; `/api/practice/Rolle` 404; the bundle contains "Welches Verb fehlt". A
+whole round ran in Chromium and WebKit, phone and desktop, on the public site.
+Backend log clean. Rollback target: `88bc1b5`.
