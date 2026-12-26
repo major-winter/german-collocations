@@ -8047,3 +8047,16 @@ cards about 2 were weak, of 90 new preposition cards about 5. A practice takes a
 **Limits.** 20 nouns lost their verb round to the state rule, 9 of them in the top
 2,000 (*Haftung*, *Vorbereitung*, *Verlag*). *Rolle* still has none: all three
 sentences of *einnehmen* are split. No migration, no new table, no new count.
+
+### Follow-up: deployed to production (2026-12-27)
+
+Merge commit `9c03bd7`. `backend` and `frontend` were built and restarted (no
+migration, no data change); both started 23:06:50 UTC on 2026-12-26, after their
+images were built at 23:06:27 and 23:06:39. Checks, all API requests with
+`X-Smoke-Test: 1`: `/` 200; *Entscheidung* 200 with `treffen`; `zzzqqq` 404;
+`/api/check?q=Sport machen` 200; the verb practice of *Entscheidung*, *Antrag* and
+*Hilfe* 200 with as many sentences as on dev, of *Rolle* and *Haftung* 404, matching
+the pages' `practice`; the preposition practice of *stehen* and *Kritik* 200, of
+*bestehen* 404. Both exercises, and rounds with separable verbs, ran in Chromium and
+WebKit, phone and desktop, on the public site. Backend log clean. Rollback target:
+`4fe898c`.
