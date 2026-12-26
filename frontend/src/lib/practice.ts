@@ -12,12 +12,12 @@ export type Grade =
     | { kind: 'alsoUsual'; verb: string }
     | { kind: 'other' };
 
-/** How one gap ended; "shown" is the solution without an answer. */
+/** How one gap ended; "shown" is the solution without an answer, "skipped" neither. */
 export interface GapResult {
     gap: VerbGap;
-    grade: Grade | { kind: 'shown' };
-    hints: number;
-    typed: string; // as typed, without outer spaces; '' for "shown"
+    grade: Grade | { kind: 'shown' } | { kind: 'skipped' };
+    hints: number; // asked for: 1 when the whole infinitive was shown
+    typed: string; // as typed, without outer spaces; '' for "shown" and "skipped"
 }
 
 const UMLAUT_SPELLINGS: [RegExp, string][] = [[/ä/g, 'ae'], [/ö/g, 'oe'], [/ü/g, 'ue'], [/ß/g, 'ss']];
@@ -63,11 +63,19 @@ export function drawRound(gaps: VerbGap[], shown: ReadonlySet<VerbGap>, random: 
     return shuffled(chosen, random);
 }
 
-export function firstLetterHint(gap: VerbGap): string {
-    return gap.answer[0].toLowerCase();
+// Followed by at least five letters, so "geben", "ernten" and "beten" have none.
+const INSEPARABLE_PREFIX = /^(?:be|emp|ent|er|ge|miss|ver|zer|über|unter|wider|hinter)(?=.{5})/;
+
+/**
+ * Decision #138: the start of the infinitive every gap shows: its first letter,
+ * and after an inseparable prefix the first one of the stem ("beg", "vert").
+ */
+export function infinitiveStart(verb: string): string {
+    const prefix = verb.match(INSEPARABLE_PREFIX)?.[0] ?? '';
+    return verb.slice(0, prefix.length + 1);
 }
 
-/** Correct without a hint, in any form. */
+/** Correct without asking for the infinitive, in any form. */
 export function knownCount(results: GapResult[]): number {
     return results.filter((result) => result.grade.kind === 'correct' && result.hints === 0).length;
 }
